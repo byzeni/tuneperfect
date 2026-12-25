@@ -439,6 +439,11 @@ const en = {
           "Scan the QR code on the home screen to join the lobby. Pick a singer for this slot after choosing a song. Their phone becomes the mic when the song starts.",
         reloadDevices: "Reload microphones",
         devicesFailed: "Couldn't list the microphones",
+        measureDelay: "Measure delay (hold the mic to the speakers)",
+        measuringDelay: "Listening to the melody...",
+        delayMeasured: "Delay set to {{delay}} ms. Save to keep it.",
+        delayNotMeasured:
+          "Couldn't hear the melody clearly. Turn up the volume and hold the mic closer to the speakers.",
         retry: "Try again",
       },
       localPlayers: {

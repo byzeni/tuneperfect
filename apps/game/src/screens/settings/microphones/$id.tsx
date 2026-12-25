@@ -1,5 +1,16 @@
 import { getRouteApi, useNavigate } from "@tanstack/solid-router";
-import { affects, createMemo, createStore, Errored, isPending, Loading, refresh, untrack } from "solid-js";
+import {
+  affects,
+  createMemo,
+  createSignal,
+  createStore,
+  Errored,
+  isPending,
+  Loading,
+  onCleanup,
+  refresh,
+  untrack,
+} from "solid-js";
 import IconLoaderCircle from "~icons/ph/spinner-gap-bold";
 
 import Layout from "~/components/layout";
@@ -7,6 +18,7 @@ import Menu, { select, type MenuItem } from "~/components/menu";
 import MicLevelMeter from "~/components/mic-level-meter";
 import SettingsFooter from "~/components/settings-footer";
 import TitleBar from "~/components/title-bar";
+import { measureMicDelay } from "~/lib/audio/mic-delay";
 import { t } from "~/lib/i18n";
 import { native } from "~/lib/native/client";
 import type { Microphone as Device } from "~/lib/native/types.gen";
@@ -167,6 +179,33 @@ function MicrophoneEditor(props: MicrophoneEditorProps) {
     props.onBack();
   };
 
+  const [measuring, setMeasuring] = createSignal(false);
+  const leaving = new AbortController();
+  onCleanup(() => leaving.abort());
+  /** Listens through the level meter's recording, which runs as long as this screen is open. */
+  const findDelay = async () => {
+    if (measuring()) return;
+    setMeasuring(true);
+    const delay = await measureMicDelay({
+      volume: settingsStore.getVolume("game"),
+      outputLatency: settingsStore.general().outputLatency,
+      signal: leaving.signal,
+    }).catch((error: unknown) => {
+      console.error("Failed to measure the microphone's delay:", error);
+      return undefined;
+    });
+    if (leaving.signal.aborted) return;
+    setMeasuring(false);
+    if (delay === undefined) {
+      notify({ message: t("settings.sections.microphones.delayNotMeasured"), intent: "warning" });
+      return;
+    }
+    setDraft((mic) => {
+      mic.delay = delay;
+    });
+    notify({ message: t("settings.sections.microphones.delayMeasured", { delay }), intent: "success" });
+  };
+
   const menuItems = createMemo((): MenuItem[] => [
     select({
       label: t("settings.sections.microphones.microphone"),
@@ -238,6 +277,18 @@ function MicrophoneEditor(props: MicrophoneEditorProps) {
           mic.delay = delay;
         });
       },
+    },
+    {
+      type: "button",
+      label: (
+        <span class="flex items-center gap-3">
+          {measuring()
+            ? t("settings.sections.microphones.measuringDelay")
+            : t("settings.sections.microphones.measureDelay")}
+          {measuring() && <IconLoaderCircle class="animate-spin" />}
+        </span>
+      ),
+      action: () => void findDelay(),
     },
     {
       type: "slider",
