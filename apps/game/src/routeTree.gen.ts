@@ -36,6 +36,8 @@ import { Route as PartyTicTacToeSettingsRouteImport } from './routes/party/tic-t
 import { Route as PartyVersusIndexRouteImport } from './routes/party/versus/index'
 import { Route as PartyVersusSettingsRouteImport } from './routes/party/versus/settings'
 import { Route as SettingsGeneralIndexRouteImport } from './routes/settings/general/index'
+import { Route as SettingsLicensesIndexRouteImport } from './routes/settings/licenses/index'
+import { Route as SettingsLicensesIdRouteImport } from './routes/settings/licenses/$id'
 import { Route as SettingsLocalPlayersIndexRouteImport } from './routes/settings/local-players/index'
 import { Route as SettingsLocalPlayersIdRouteImport } from './routes/settings/local-players/$id'
 import { Route as SettingsMicrophonesIndexRouteImport } from './routes/settings/microphones/index'
@@ -180,6 +182,16 @@ const SettingsGeneralIndexRoute = SettingsGeneralIndexRouteImport.update({
   path: '/settings/general/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsLicensesIndexRoute = SettingsLicensesIndexRouteImport.update({
+  id: '/settings/licenses/',
+  path: '/settings/licenses/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsLicensesIdRoute = SettingsLicensesIdRouteImport.update({
+  id: '/settings/licenses/$id',
+  path: '/settings/licenses/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsLocalPlayersIndexRoute =
   SettingsLocalPlayersIndexRouteImport.update({
     id: '/settings/local-players/',
@@ -249,12 +261,14 @@ export interface FileRoutesByFullPath {
   '/lobby/local/$id': typeof LobbyLocalIdRoute
   '/party/tic-tac-toe/settings': typeof PartyTicTacToeSettingsRoute
   '/party/versus/settings': typeof PartyVersusSettingsRoute
+  '/settings/licenses/$id': typeof SettingsLicensesIdRoute
   '/settings/local-players/$id': typeof SettingsLocalPlayersIdRoute
   '/settings/microphones/$id': typeof SettingsMicrophonesIdRoute
   '/settings/songs/$path': typeof SettingsSongsPathRoute
   '/party/tic-tac-toe/': typeof PartyTicTacToeIndexRoute
   '/party/versus/': typeof PartyVersusIndexRoute
   '/settings/general/': typeof SettingsGeneralIndexRoute
+  '/settings/licenses/': typeof SettingsLicensesIndexRoute
   '/settings/local-players/': typeof SettingsLocalPlayersIndexRoute
   '/settings/microphones/': typeof SettingsMicrophonesIndexRoute
   '/settings/songs/': typeof SettingsSongsIndexRoute
@@ -286,12 +300,14 @@ export interface FileRoutesByTo {
   '/lobby/local/$id': typeof LobbyLocalIdRoute
   '/party/tic-tac-toe/settings': typeof PartyTicTacToeSettingsRoute
   '/party/versus/settings': typeof PartyVersusSettingsRoute
+  '/settings/licenses/$id': typeof SettingsLicensesIdRoute
   '/settings/local-players/$id': typeof SettingsLocalPlayersIdRoute
   '/settings/microphones/$id': typeof SettingsMicrophonesIdRoute
   '/settings/songs/$path': typeof SettingsSongsPathRoute
   '/party/tic-tac-toe': typeof PartyTicTacToeIndexRoute
   '/party/versus': typeof PartyVersusIndexRoute
   '/settings/general': typeof SettingsGeneralIndexRoute
+  '/settings/licenses': typeof SettingsLicensesIndexRoute
   '/settings/local-players': typeof SettingsLocalPlayersIndexRoute
   '/settings/microphones': typeof SettingsMicrophonesIndexRoute
   '/settings/songs': typeof SettingsSongsIndexRoute
@@ -324,12 +340,14 @@ export interface FileRoutesById {
   '/lobby/local/$id': typeof LobbyLocalIdRoute
   '/party/tic-tac-toe/settings': typeof PartyTicTacToeSettingsRoute
   '/party/versus/settings': typeof PartyVersusSettingsRoute
+  '/settings/licenses/$id': typeof SettingsLicensesIdRoute
   '/settings/local-players/$id': typeof SettingsLocalPlayersIdRoute
   '/settings/microphones/$id': typeof SettingsMicrophonesIdRoute
   '/settings/songs/$path': typeof SettingsSongsPathRoute
   '/party/tic-tac-toe/': typeof PartyTicTacToeIndexRoute
   '/party/versus/': typeof PartyVersusIndexRoute
   '/settings/general/': typeof SettingsGeneralIndexRoute
+  '/settings/licenses/': typeof SettingsLicensesIndexRoute
   '/settings/local-players/': typeof SettingsLocalPlayersIndexRoute
   '/settings/microphones/': typeof SettingsMicrophonesIndexRoute
   '/settings/songs/': typeof SettingsSongsIndexRoute
@@ -363,12 +381,14 @@ export interface FileRouteTypes {
     | '/lobby/local/$id'
     | '/party/tic-tac-toe/settings'
     | '/party/versus/settings'
+    | '/settings/licenses/$id'
     | '/settings/local-players/$id'
     | '/settings/microphones/$id'
     | '/settings/songs/$path'
     | '/party/tic-tac-toe/'
     | '/party/versus/'
     | '/settings/general/'
+    | '/settings/licenses/'
     | '/settings/local-players/'
     | '/settings/microphones/'
     | '/settings/songs/'
@@ -400,12 +420,14 @@ export interface FileRouteTypes {
     | '/lobby/local/$id'
     | '/party/tic-tac-toe/settings'
     | '/party/versus/settings'
+    | '/settings/licenses/$id'
     | '/settings/local-players/$id'
     | '/settings/microphones/$id'
     | '/settings/songs/$path'
     | '/party/tic-tac-toe'
     | '/party/versus'
     | '/settings/general'
+    | '/settings/licenses'
     | '/settings/local-players'
     | '/settings/microphones'
     | '/settings/songs'
@@ -437,12 +459,14 @@ export interface FileRouteTypes {
     | '/lobby/local/$id'
     | '/party/tic-tac-toe/settings'
     | '/party/versus/settings'
+    | '/settings/licenses/$id'
     | '/settings/local-players/$id'
     | '/settings/microphones/$id'
     | '/settings/songs/$path'
     | '/party/tic-tac-toe/'
     | '/party/versus/'
     | '/settings/general/'
+    | '/settings/licenses/'
     | '/settings/local-players/'
     | '/settings/microphones/'
     | '/settings/songs/'
@@ -475,12 +499,14 @@ export interface RootRouteChildren {
   LobbyLocalIdRoute: typeof LobbyLocalIdRoute
   PartyTicTacToeSettingsRoute: typeof PartyTicTacToeSettingsRoute
   PartyVersusSettingsRoute: typeof PartyVersusSettingsRoute
+  SettingsLicensesIdRoute: typeof SettingsLicensesIdRoute
   SettingsLocalPlayersIdRoute: typeof SettingsLocalPlayersIdRoute
   SettingsMicrophonesIdRoute: typeof SettingsMicrophonesIdRoute
   SettingsSongsPathRoute: typeof SettingsSongsPathRoute
   PartyTicTacToeIndexRoute: typeof PartyTicTacToeIndexRoute
   PartyVersusIndexRoute: typeof PartyVersusIndexRoute
   SettingsGeneralIndexRoute: typeof SettingsGeneralIndexRoute
+  SettingsLicensesIndexRoute: typeof SettingsLicensesIndexRoute
   SettingsLocalPlayersIndexRoute: typeof SettingsLocalPlayersIndexRoute
   SettingsMicrophonesIndexRoute: typeof SettingsMicrophonesIndexRoute
   SettingsSongsIndexRoute: typeof SettingsSongsIndexRoute
@@ -679,6 +705,20 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof SettingsGeneralIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings/licenses/': {
+      id: '/settings/licenses/'
+      path: '/settings/licenses'
+      fullPath: '/settings/licenses/'
+      preLoaderRoute: typeof SettingsLicensesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings/licenses/$id': {
+      id: '/settings/licenses/$id'
+      path: '/settings/licenses/$id'
+      fullPath: '/settings/licenses/$id'
+      preLoaderRoute: typeof SettingsLicensesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings/local-players/': {
       id: '/settings/local-players/'
       path: '/settings/local-players'
@@ -763,12 +803,14 @@ const rootRouteChildren: RootRouteChildren = {
   LobbyLocalIdRoute: LobbyLocalIdRoute,
   PartyTicTacToeSettingsRoute: PartyTicTacToeSettingsRoute,
   PartyVersusSettingsRoute: PartyVersusSettingsRoute,
+  SettingsLicensesIdRoute: SettingsLicensesIdRoute,
   SettingsLocalPlayersIdRoute: SettingsLocalPlayersIdRoute,
   SettingsMicrophonesIdRoute: SettingsMicrophonesIdRoute,
   SettingsSongsPathRoute: SettingsSongsPathRoute,
   PartyTicTacToeIndexRoute: PartyTicTacToeIndexRoute,
   PartyVersusIndexRoute: PartyVersusIndexRoute,
   SettingsGeneralIndexRoute: SettingsGeneralIndexRoute,
+  SettingsLicensesIndexRoute: SettingsLicensesIndexRoute,
   SettingsLocalPlayersIndexRoute: SettingsLocalPlayersIndexRoute,
   SettingsMicrophonesIndexRoute: SettingsMicrophonesIndexRoute,
   SettingsSongsIndexRoute: SettingsSongsIndexRoute,

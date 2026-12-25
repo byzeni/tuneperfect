@@ -28,21 +28,6 @@ export default function CreditsScreen() {
       type: "button",
       label: "Karol Szcześniak",
     },
-    {
-      type: "button",
-      label: t("settings.sections.credits.soundsKenney"),
-      action: () => window.open("https://kenney.nl"),
-    },
-    {
-      type: "button",
-      label: t("settings.sections.credits.soundsFreesound"),
-      action: () => window.open("https://freesound.org"),
-    },
-    {
-      type: "button",
-      label: t("settings.sections.credits.voiceRecordings"),
-      action: () => window.open("https://github.com/byzeni/tuneperfect/blob/main/packages/pitch/MODEL.md"),
-    },
   ]);
 
   return (

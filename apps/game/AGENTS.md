@@ -67,6 +67,7 @@ Needs Rust and `.env`, on Linux also `libasound2-dev`, and `libcups2t64` for pac
 
 ## Main process and addon
 
+- The licenses screen lists what's really in the build: `scripts/licenses.ts` collects it from Vite, esbuild and Cargo. Add new fonts, icons, sounds and the like to its `assets`
 - The renderer only reaches the main process through `native` (`~/lib/native/client`). To add a call: extend `src/lib/native/contract.ts`, implement it in `electron/rpc/`, and export it from `native/src/napi_api.rs` if it needs Rust
 - Types shared with Rust derive `specta::Type` and are registered in `native/src/typescript.rs`. Never edit `types.gen.ts` or `native/index.*`
 - **Return binary data as a stream event, even a single one.** Plain results travel as JSON, where a typed array arrives as an object

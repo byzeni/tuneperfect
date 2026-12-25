@@ -235,6 +235,7 @@ const platform =
   process.platform === "darwin" ? Platform.MAC : process.platform === "win32" ? Platform.WINDOWS : Platform.LINUX;
 
 run("bun", ["run", "build:vite"]);
+run("bun", ["run", "build:licenses", "--target", native.rustTarget]);
 run("bun", ["run", "build:electron"]);
 run("bun", ["run", "native:build:release", "--target", native.rustTarget]);
 stage();

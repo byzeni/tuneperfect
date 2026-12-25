@@ -6,9 +6,10 @@
   "main": "dist-electron/main.cjs",
   "scripts": {
     "dev": "bun scripts/dev.ts",
-    "build": "vite build && bun run build:electron && bun run native:build:release",
+    "build": "bun run build:vite && bun run build:licenses && bun run build:electron && bun run native:build:release",
     "dev:vite": "vite",
     "build:vite": "vite build",
+    "build:licenses": "bun scripts/licenses.ts",
     "build:electron": "bun scripts/build-electron.ts",
     "native:build": "napi build --platform --manifest-path native/Cargo.toml --output-dir native --js index.cjs --dts index.d.ts",
     "native:build:release": "bun run native:build --release",

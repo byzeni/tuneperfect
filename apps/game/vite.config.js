@@ -39,5 +39,7 @@ export default defineConfig({
     minify: false,
     // Packaged with the app: error reports name the original files and lines (`electron/source-maps.ts`).
     sourcemap: "hidden",
+    // Turned into the licenses screen's list by scripts/licenses.ts.
+    license: { fileName: "licenses-renderer.json" },
   },
 });

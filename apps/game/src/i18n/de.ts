@@ -504,9 +504,10 @@ const de = {
       },
       credits: {
         title: "Credits",
-        soundsKenney: "Soundeffekte von Kenney",
-        soundsFreesound: "Soundeffekte von Freesound (CC0)",
-        voiceRecordings: "Stimmaufnahmen für die Tonerkennung: VocalSet und LibriSpeech (CC BY 4.0)",
+      },
+      licenses: {
+        title: "Lizenzen",
+        unavailable: "Die Liste entsteht beim Bauen des Spiels. In der Entwicklung gibt es sie nicht.",
       },
     },
   },

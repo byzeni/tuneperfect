@@ -1,6 +1,6 @@
 # Sound sources
 
-All sounds listed here are CC0 (public domain). The source of `confirm.mp3` and `select.mp3` isn't recorded. Credit is optional but given in Settings → Credits.
+All sounds listed here are CC0 (public domain). The source of `confirm.mp3` and `select.mp3` isn't recorded. Credit is optional but given in Settings → Licenses.
 
 ## Kenney ([kenney.nl](https://kenney.nl))
 
