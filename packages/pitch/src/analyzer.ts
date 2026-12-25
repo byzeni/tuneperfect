@@ -30,7 +30,7 @@ export class PitchAnalyzer {
 
   /** `module` is the compiled `pitch.wasm`; `threshold` is in percent of full scale, like a microphone's setting. */
   static create(module: WebAssembly.Module, sampleRate: number, threshold: number): PitchAnalyzer {
-    // Synchronous on purpose: it also runs in an AudioWorklet, where nothing can be awaited. The module is about 20 KB.
+    // Synchronous on purpose: it also runs in an AudioWorklet, where nothing can be awaited. The module is about 90 KB.
     const instance = new WebAssembly.Instance(module, {});
     const exports = instance.exports as unknown as PitchExports;
     return new PitchAnalyzer(exports, exports.pitch_create(sampleRate, threshold));

@@ -478,6 +478,7 @@ const en = {
         title: "Credits",
         soundsKenney: "Sound effects by Kenney",
         soundsFreesound: "Sound effects from Freesound (CC0)",
+        voiceRecordings: "Voice recordings for pitch detection: VocalSet and LibriSpeech (CC BY 4.0)",
       },
     },
   },

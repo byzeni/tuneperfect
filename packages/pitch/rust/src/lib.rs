@@ -2,7 +2,8 @@
 //! singing into the game (WebAssembly, see `wasm`).
 
 mod analyzer;
+mod voice;
 #[cfg(target_arch = "wasm32")]
 mod wasm;
 
-pub use analyzer::{Analyzer, FRAME_RATE, Frame, WINDOW};
+pub use analyzer::{Analyzer, FRAME_RATE, Frame};

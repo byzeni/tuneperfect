@@ -483,6 +483,7 @@ const de = {
         title: "Credits",
         soundsKenney: "Soundeffekte von Kenney",
         soundsFreesound: "Soundeffekte von Freesound (CC0)",
+        voiceRecordings: "Stimmaufnahmen für die Tonerkennung: VocalSet und LibriSpeech (CC BY 4.0)",
       },
     },
   },

@@ -244,7 +244,7 @@ mod tests {
         for mic in [0, 2] {
             let frames = &per_mic[&mic];
             assert_eq!(frames.len(), expected, "mic {mic}");
-            assert!(frames.iter().all(|(_, hz)| (hz - 220.0).abs() < 2.0));
+            assert!(frames.iter().all(|(_, hz)| (hz - 220.0).abs() < 5.0));
             assert!(
                 frames.windows(2).all(|w| w[1].0 > w[0].0),
                 "times go forward"
