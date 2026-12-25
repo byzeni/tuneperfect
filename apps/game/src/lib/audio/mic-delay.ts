@@ -15,7 +15,8 @@ const MELODY = [57, 64, 60, 67, 62, 69, 59, 65, 61, 68];
 const NOTE_MS = 500;
 /** A little less than its slot, so every note has a start and an end to line up. */
 const TONE_MS = 450;
-const LEAD_MS = 300;
+/** Time to bring the microphone to the speakers. */
+const LEAD_MS = 2500;
 
 interface MelodyNote {
   start: number;
@@ -57,6 +58,19 @@ export function findDelay(frames: readonly HeardFrame[], notes: readonly MelodyN
   return best.delays[best.delays.length >> 1];
 }
 
+/**
+ * How far the context's clock is ahead of `performance.now()`, in ms. It moves in steps of up to 20 ms, so it's only
+ * right just after one: the furthest ahead it's seen.
+ */
+async function contextOffset(context: AudioContext): Promise<number> {
+  let offset = -Infinity;
+  for (let i = 0; i < 25; i++) {
+    offset = Math.max(offset, context.currentTime * 1000 - performance.now());
+    await new Promise((resolve) => setTimeout(resolve, 4));
+  }
+  return offset;
+}
+
 interface MeasureOptions {
   /** 0 to 1. */
   volume: number;
@@ -72,6 +86,7 @@ interface MeasureOptions {
 export async function measureMicDelay({ volume, outputLatency, signal }: MeasureOptions): Promise<number | undefined> {
   const context = getAudioContext();
   await context.resume();
+  const contextAhead = await contextOffset(context);
   signal.throwIfAborted();
 
   const clock = new DeliveryClock();
@@ -85,8 +100,9 @@ export async function measureMicDelay({ volume, outputLatency, signal }: Measure
     }
   });
 
-  const notes = melodyNotes(performance.now() + LEAD_MS);
-  const contextStart = context.currentTime + LEAD_MS / 1000;
+  const melodyStart = performance.now() + LEAD_MS;
+  const notes = melodyNotes(melodyStart);
+  const contextStart = (melodyStart + contextAhead) / 1000;
   const output = context.createGain();
   output.gain.value = volume * 0.5;
   output.connect(context.destination);
