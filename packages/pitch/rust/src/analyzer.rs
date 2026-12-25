@@ -149,12 +149,11 @@ mod tests {
 
     #[test]
     fn detects_a_steady_pitch_in_every_frame() {
-        for hz in [165.0, 220.0, 440.0] {
-            let frames = frames_in_chunks(&sine(hz, 1.0, 0.5), 256);
+        for hz in [110.0, 220.0, 440.0] {
+            let frames = frames_in_chunks(&voice(RATE, hz, 1.0), 256);
             assert!(!frames.is_empty());
             for frame in &frames {
                 assert!(
-                    // A bare tone is no voice: roughly right is enough.
                     cents(frame.hz, hz).abs() < 40.0,
                     "{} Hz detected as {}",
                     hz,

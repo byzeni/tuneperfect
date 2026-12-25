@@ -12,6 +12,14 @@ function sine(hz: number, seconds: number, amplitude: number) {
   return samples;
 }
 
+/** Something like a sung vowel: overtones that get weaker, as loud as `peak`. */
+function voice(hz: number, seconds: number, peak = 0.5) {
+  const samples = new Float32Array(Math.round(seconds * RATE));
+  for (let n = 1; n <= 8; n++) sine(hz * n, seconds, 1 / n).forEach((sample, i) => (samples[i]! += sample));
+  const loudest = samples.reduce((max, sample) => Math.max(max, Math.abs(sample)), 0);
+  return samples.map((sample) => (sample / loudest) * peak);
+}
+
 function frames(samples: Float32Array, chunk: number, threshold = 1) {
   const analyzer = PitchAnalyzer.create(module, RATE, threshold);
   const out: { endSample: number; hz: number; level: number }[] = [];
@@ -28,10 +36,9 @@ const cents = (a: number, b: number) => 1200 * Math.log2(a / b);
 
 describe("PitchAnalyzer (WebAssembly)", () => {
   test("detects a steady pitch in every frame", () => {
-    for (const hz of [165, 220, 440]) {
-      const result = frames(sine(hz, 1, 0.5), 128);
+    for (const hz of [110, 220, 440]) {
+      const result = frames(voice(hz, 1), 128);
       expect(result.length).toBeGreaterThan(0);
-      // A bare tone is no voice: roughly right is enough.
       for (const frame of result) expect(Math.abs(cents(frame.hz, hz))).toBeLessThan(40);
     }
   });
@@ -50,9 +57,9 @@ describe("PitchAnalyzer (WebAssembly)", () => {
 
   test("silence and sound under the threshold have no pitch", () => {
     expect(frames(new Float32Array(RATE), 128).every((frame) => frame.hz === -1 && frame.level === 0)).toBe(true);
-    expect(frames(sine(220, 0.5, 0.005), 128).every((frame) => frame.hz === -1)).toBe(true);
-    // The same quiet sine counts with a lower threshold.
-    expect(frames(sine(220, 0.5, 0.005), 128, 0.1).every((frame) => frame.hz > 0)).toBe(true);
+    expect(frames(voice(220, 0.5, 0.005), 128).every((frame) => frame.hz === -1)).toBe(true);
+    // The same quiet voice counts with a lower threshold.
+    expect(frames(voice(220, 0.5, 0.005), 128, 0.1).every((frame) => frame.hz > 0)).toBe(true);
   });
 
   test("limits handling spikes by window energy without attenuating a sustained note", () => {
@@ -63,7 +70,7 @@ describe("PitchAnalyzer (WebAssembly)", () => {
     const clicks = new Float32Array(RATE);
     for (let i = 0; i < clicks.length; i += 256) clicks[i] = 0.1;
     expect(frames(clicks, 128)[0]!.level).toBeCloseTo((3 * 0.1) / Math.sqrt(256), 5);
-    const held = frames(sine(220, 0.5, 0.03), 128);
+    const held = frames(voice(220, 0.5, 0.03), 128);
     expect(held.every((frame) => frame.level > 0.029 && frame.hz > 0)).toBe(true);
   });
 

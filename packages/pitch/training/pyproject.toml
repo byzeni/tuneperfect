@@ -1,0 +1,13 @@
+[project]
+name = "tuneperfect-voice-model"
+version = "0.0.0"
+description = "Trains and tests Tune Perfect's voice model (packages/pitch)"
+requires-python = ">=3.12"
+dependencies = ["numpy", "scipy", "soundfile", "soxr"]
+
+[dependency-groups]
+train = ["torch", "pyarrow"]
+
+[tool.uv]
+package = false
+default-groups = []
