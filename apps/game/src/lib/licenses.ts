@@ -1,11 +1,4 @@
-/** Something in the game that others made. */
-export interface License {
-  name: string;
-  /** SPDX expression, like `MIT OR Apache-2.0`. */
-  license: string;
-  url?: string;
-  text: string;
-}
+import type { License } from "@tuneperfect/licenses";
 
 /** `licenses.json`, made by `scripts/licenses.ts` at build time: each entry's `text` is an index into `texts`. */
 export interface LicenseFile {

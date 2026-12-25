@@ -44,6 +44,7 @@
     "@solidjs/vite-plugin": "catalog:",
     "@tanstack/router-plugin": "catalog:",
     "@tanstack/solid-router-devtools": "catalog:",
+    "@tuneperfect/licenses": "workspace:*",
     "@tuneperfect/typescript-config": "workspace:*",
     "@types/d3-shape": "^3.1.8",
     "typescript": "catalog:",

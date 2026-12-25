@@ -49,6 +49,9 @@ export default function Footer(props: FooterProps) {
             <Link to="/terms-of-service" class={linkClass}>
               Terms of Service
             </Link>
+            <a href="/licenses.txt" class={linkClass}>
+              Licenses
+            </a>
           </Column>
         </div>
       </div>

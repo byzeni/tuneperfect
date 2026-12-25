@@ -2,6 +2,9 @@
   "$schema": "https://turbo.build/schema.json",
   "extends": ["//"],
   "tasks": {
+    "build": {
+      "passThroughEnv": ["CARGO_HOME", "RUSTUP_HOME"]
+    },
     "dev": {
       "dependsOn": ["@tuneperfect/pitch#build"]
     }

@@ -10,6 +10,7 @@ import IconLockKey from "~icons/ph/lock-key-bold";
 import IconMicrophone from "~icons/ph/microphone-stage-bold";
 import IconPaperPlane from "~icons/ph/paper-plane-tilt-bold";
 import IconPencil from "~icons/ph/pencil-simple-bold";
+import IconScales from "~icons/ph/scales-bold";
 import IconSignOut from "~icons/ph/sign-out-bold";
 
 import PageHeader from "~/components/page-header";
@@ -249,6 +250,15 @@ export default function EditProfileScreen() {
           <span class="grow">{t("editProfile.devices")}</span>
           <IconCaretRight class="text-white/40" />
         </Link>
+        <a
+          href="/licenses.txt"
+          target="_blank"
+          class="flex min-h-14 items-center gap-3 rounded-[12px] bg-white/7 px-4 font-bold transition-colors hover:bg-white/10"
+        >
+          <IconScales class="text-xl text-white/60" />
+          <span class="grow">{t("editProfile.licenses")}</span>
+          <IconCaretRight class="text-white/40" />
+        </a>
         <button
           type="button"
           class="flex min-h-14 cursor-pointer items-center gap-3 rounded-[12px] bg-white/7 px-4 text-start font-bold text-red-300 transition-colors hover:bg-red-400/10"

@@ -89,6 +89,7 @@
         "@solidjs/vite-plugin": "catalog:",
         "@tanstack/router-plugin": "catalog:",
         "@tanstack/solid-router-devtools": "catalog:",
+        "@tuneperfect/licenses": "workspace:*",
         "@tuneperfect/typescript-config": "workspace:*",
         "@types/d3-shape": "^3.1.8",
         "typescript": "catalog:",
@@ -139,6 +140,7 @@
         "@noble/curves": "^2.5.0",
         "@noble/hashes": "^2.5.0",
         "@solidjs/vite-plugin": "catalog:",
+        "@tuneperfect/licenses": "workspace:*",
         "@tuneperfect/typescript-config": "workspace:*",
         "@types/howler": "^2.2.13",
         "@types/node": "catalog:",
@@ -170,6 +172,7 @@
       },
       "devDependencies": {
         "@solidjs/vite-plugin": "catalog:",
+        "@tuneperfect/licenses": "workspace:*",
         "@tuneperfect/typescript-config": "workspace:*",
         "nitro": "^3.0.261211-rc",
         "typescript": "catalog:",
@@ -216,6 +219,15 @@
         "@types/react": "^19.3.3",
         "react-email": "^6.11.21",
         "typescript": "catalog:",
+      },
+    },
+    "packages/licenses": {
+      "name": "@tuneperfect/licenses",
+      "devDependencies": {
+        "@tuneperfect/typescript-config": "workspace:*",
+        "@types/node": "catalog:",
+        "typescript": "catalog:",
+        "vite": "catalog:",
       },
     },
     "packages/oracles": {
@@ -1189,6 +1201,8 @@
     "@tuneperfect/email": ["@tuneperfect/email@workspace:packages/email"],
 
     "@tuneperfect/game": ["@tuneperfect/game@workspace:apps/game"],
+
+    "@tuneperfect/licenses": ["@tuneperfect/licenses@workspace:packages/licenses"],
 
     "@tuneperfect/oracles": ["@tuneperfect/oracles@workspace:packages/oracles"],
 

@@ -1,6 +1,8 @@
 import solid from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
+import { lato, phosphor } from "@tuneperfect/licenses/assets";
+import { licensesPage } from "@tuneperfect/licenses/vite";
 import { nitro } from "nitro/vite";
 import icons from "unplugin-icons/vite";
 import { defineConfig } from "vite";
@@ -15,6 +17,7 @@ export default defineConfig({
     }),
 
     tailwindcss(),
+    licensesPage(import.meta.url, () => [lato(import.meta.url), phosphor(import.meta.url)]),
   ],
   resolve: {
     tsconfigPaths: true,
