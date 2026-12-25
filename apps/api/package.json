@@ -16,7 +16,6 @@
     "db:up": "drizzle-kit up"
   },
   "dependencies": {
-    "@orpc/client": "catalog:",
     "@orpc/openapi": "^1.17.3",
     "@orpc/server": "catalog:",
     "@orpc/valibot": "^1.17.3",
@@ -37,7 +36,6 @@
     "valibot": "catalog:"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.7",
     "@tuneperfect/typescript-config": "workspace:*",
     "@types/bun": "catalog:",
     "@types/jsonwebtoken": "^9.0.10",
