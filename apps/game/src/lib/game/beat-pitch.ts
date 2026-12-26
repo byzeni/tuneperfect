@@ -23,6 +23,6 @@ export function beatPitch(timeline: PitchTimeline | undefined, endMs: number, be
   if (voiced.length === 0) return -1;
 
   voiced.sort((a, b) => a - b);
-  const middle = voiced.length >> 1;
-  return voiced.length % 2 === 1 ? voiced[middle]! : (voiced[middle - 1]! + voiced[middle]!) / 2;
+  // The lower of the middle two, never their average: an octave apart, that's a pitch nobody sang.
+  return voiced[(voiced.length - 1) >> 1]!;
 }
