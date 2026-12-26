@@ -5,7 +5,6 @@ uv run --group train train.py [--minutes 45] [--seed 1]
 
 import argparse
 import math
-import os
 import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import NamedTuple
@@ -16,7 +15,7 @@ import torch
 from audio import HOP, RATE, WINDOW
 from benchmark import track
 from dataset import Recordings, prepare_all
-from model import LOWEST_HZ, PITCHES, STEPS_PER_OCTAVE, Evidence, Network, decode, weights
+from model import LOWEST_HZ, MIN_CONFIDENCE, PITCHES, STEPS_PER_OCTAVE, Evidence, Network, decode, weights
 from sources import HERE
 
 BATCH = 32
@@ -181,25 +180,24 @@ def check(network: Network, mixes: list[tuple[torch.Tensor, torch.Tensor]]) -> s
         semitones = 12 * torch.log2(hz / pitches.clamp_min(1))
         off = ((semitones + 6) % 12 - 6).abs()
         sung += (pitches > 0).sum().item()
-        right += ((pitches > 0) & (off <= 0.5)).sum().item()
+        voiced = confidence >= MIN_CONFIDENCE
+        right += ((pitches > 0) & voiced & (off <= 0.5)).sum().item()
         silent += (pitches == 0).sum().item()
-        false += ((pitches == 0) & (confidence > 0.5)).sum().item()
+        false += ((pitches == 0) & voiced).sum().item()
     network.train()
     return f"{right / sung:.1%} of sung frames right, voice in {false / silent:.1%} of silent ones"
 
 
 @torch.no_grad()
-def check_rust(evidence: Evidence, network: Network, voices: np.ndarray) -> None:
-    """The game must hear what was trained. The noise keeps the clips above its silence threshold."""
+def sounds_the_same(evidence: Evidence, network: Network, voices: np.ndarray) -> bool:
+    """Whether the game hears what was trained. The noise keeps the clips above its silence threshold."""
     clips = voices + 0.03 * np.random.default_rng(1).standard_normal(voices.shape)
     clips = clips.astype("f4")
     first = -WINDOW % HOP
     windows = torch.from_numpy(clips[:, first:]).unfold(1, WINDOW, HOP)
     hz, confidence = decode(network.cpu().eval()(evidence.cpu()(windows)))
-    expected = torch.where(confidence >= 0.3, hz, -1).numpy()
-    same = np.isclose(track("voice", clips), expected, rtol=1e-3).mean()
-    if same < 0.99:
-        raise SystemExit(f"Only {same:.1%} of the frames are the same in voice.rs. Does it still match model.py?")
+    expected = torch.where(confidence >= MIN_CONFIDENCE, hz, -1).numpy()
+    return np.isclose(track("voice", clips), expected, rtol=1e-3).mean() >= 0.99
 
 
 def main() -> None:
@@ -250,10 +248,11 @@ def main() -> None:
     runs = HERE / "runs"
     runs.mkdir(exist_ok=True)
     torch.save(network.state_dict(), runs / f"{time.strftime('%Y-%m-%d-%H%M')}.pt")
-    temporary = MODEL.with_suffix(".tmp")
-    temporary.write_bytes(weights(network))
-    os.replace(temporary, MODEL)
-    check_rust(evidence, network, unheard.draw(0).voices[:4])
+    before = MODEL.read_bytes()
+    MODEL.write_bytes(weights(network))
+    if not sounds_the_same(evidence, network, unheard.draw(0).voices[:4]):
+        MODEL.write_bytes(before)
+        raise SystemExit("voice.rs gives other pitches than the trained network. Does it still match model.py?")
     print(f"Wrote {MODEL}. Now run `uv run benchmark.py`.")
 
 

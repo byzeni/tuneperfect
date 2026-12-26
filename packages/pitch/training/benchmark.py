@@ -39,8 +39,11 @@ def singer(archive: zipfile.ZipFile, number: int, semitones: float) -> tuple[np.
 
 
 def pink_noise(random: np.random.Generator) -> np.ndarray:
-    white = random.standard_normal(LENGTH)
-    return scipy.signal.lfilter([0.05, -0.096, 0.05, -0.0044], [1, -2.495, 2.017, -0.522], white)
+    """As loud in every octave, from 20 Hz up."""
+    frequencies = np.fft.rfftfreq(LENGTH, 1 / RATE)
+    spectrum = np.fft.rfft(random.standard_normal(LENGTH))
+    spectrum *= np.where(frequencies >= 20, 1 / np.sqrt(np.maximum(frequencies, 20)), 0)
+    return np.fft.irfft(spectrum, LENGTH)
 
 
 def track(tracker: str, clips: np.ndarray) -> np.ndarray:
@@ -80,6 +83,16 @@ def beats_right(tracked: np.ndarray, truths: list[np.ndarray]) -> tuple[float, f
             semitones = 12 * np.log2(np.median(heard) / np.median(expected)) if len(heard) else 6
             off.append(abs((semitones + 6) % 12 - 6))
     return float(np.mean(np.array(off) <= 1)), float(np.mean(np.array(off) <= 0.5))
+
+
+def heard_in_silence(tracked: np.ndarray, truths: list[np.ndarray]) -> float:
+    """Share of the frames with a pitch while the singer is silent."""
+    first = -(-WINDOW // HOP) * HOP
+    heard = []
+    for frames, truth in zip(tracked, truths):
+        ends = first + np.arange(len(frames)) * HOP
+        heard.append(frames[truth[np.round((ends - LAG) / HOP).astype(int)] <= 0] > 0)
+    return float(np.concatenate(heard).mean())
 
 
 def main() -> None:
@@ -123,8 +136,9 @@ def main() -> None:
                 voice = voice + noise * loudness / rms(noise) / 10 ** (quieter / 20)
             clips.append(voice)
         truths = [truth for _, truth in sets[voices_set]]
-        results = [beats_right(track(tracker, np.stack(clips)), truths) for tracker in TRACKERS]
-        print(f"| {name} | " + " | ".join(f"{a:.1%} / {b:.1%}" for a, b in results) + " |", flush=True)
+        tracked = [track(tracker, np.stack(clips)) for tracker in TRACKERS]
+        cells = [(*beats_right(frames, truths), heard_in_silence(frames, truths)) for frames in tracked]
+        print(f"| {name} | " + " | ".join(f"{a:.1%} / {b:.1%} / {c:.0%}" for a, b, c in cells) + " |", flush=True)
 
 
 if __name__ == "__main__":

@@ -108,6 +108,10 @@ class Network(nn.Module):
         return torch.cat([self.note(x)[:, 0], silence], -1)
 
 
+"""How sure it must be that someone sings, like MIN_CONFIDENCE in voice.rs."""
+MIN_CONFIDENCE = 0.4
+
+
 def decode(scores: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
     """The pitch in Hz and how sure it is that someone sings."""
     chances = torch.softmax(scores, -1)

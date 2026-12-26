@@ -39,8 +39,9 @@ const OVERTONE_STEPS: usize = OVERTONES[9] + PITCHES;
 /// The periods, the overtones and the candidate's own height.
 const INPUTS: usize = PERIODS.len() + OVERTONES.len() + 1;
 
-/// How sure the model must be that someone sings.
-const MIN_CONFIDENCE: f32 = 0.3;
+/// How sure the model must be that someone sings. Higher invents less while nobody does, but loses
+/// singers in loud rooms.
+const MIN_CONFIDENCE: f32 = 0.4;
 
 /// One value per candidate note.
 type Row = [f32; PITCHES];
