@@ -20,7 +20,7 @@ bun run native:types               # types.gen.ts, without the dev loop. CI fail
 bun run package:dir                # the packaged app without installers (`package` for installers)
 ```
 
-Needs Rust and `.env`, on Linux also `libasound2-dev`.
+Needs Rust and `.env`, on Linux also `libasound2-dev`, and `libcups2t64` for packaging.
 
 - Development has its own data folder, logs and instance lock (`Tune Perfect Dev`). `TUNEPERFECT_STORE_DIR` points the app at a copy
 - **Launching a packaged build by hand moves the data of a real Tauri install** unless `TUNEPERFECT_STORE_DIR` is set. Also clear `ELECTRON_RUN_AS_NODE`, which editor terminals may export
@@ -75,6 +75,14 @@ Needs Rust and `.env`, on Linux also `libasound2-dev`.
 - YouTube runs in a page on localhost (`electron/youtube-embed/`), because it only plays inside an http page
 - A failed update or Tauri move must leave the installed app and the player's data as they were. `updater.test.ts` and `tauri-migration.test.ts` break each step on purpose
 - Updates are verified with minisign and only work in packaged builds that got their endpoint and key at build time
+
+## Error reports and counts
+
+- `report(code, error)` (`~/lib/report`) next to the `console.error` where an error is caught. Codes are in `packages/telemetry`, and released ones stay
+- `count(event, value)` (`~/lib/report`) says that something happened. The list is in `packages/telemetry`, what a song and a start count in `~/lib/usage`. Count an outcome once per song or start, not per try, so one bad evening doesn't look like a trend
+- `electron/error-reports.ts` and `electron/counts.ts` are the only way out: they ask the settings (`shareReports`) and send without the lobby token. Never send anything about a player from somewhere else
+- Vite's source maps are packaged and only read by the main process, so reports name the original files
+- The crash reporter only writes dumps. One that's left at the next start becomes `game.crashed`, then it's deleted
 
 ## Phones
 

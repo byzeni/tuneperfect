@@ -14,6 +14,7 @@ Monorepo with Bun workspaces and Turborepo. TypeScript everywhere, Rust for audi
 | `packages/webrtc`            | Phone ↔ game connection and its oRPC contracts         |          |
 | `packages/pitch`             | Pitch analysis (Rust, native and WebAssembly)          |          |
 | `packages/solid`             | Solid helpers shared by game and app                   |          |
+| `packages/telemetry`         | What the game may send about errors and usage          |          |
 | `packages/email`             | Email templates (React Email)                          | 3003     |
 | `packages/cli`               | `bun run tuneperfect …`: setup and the dev environment |          |
 | `packages/oracles`           | Model-based tests for the queue, scoring, WebRTC, …    |          |
@@ -33,7 +34,7 @@ bun run lint .                 # Oxlint, type-aware
 bun run format                 # Oxfmt
 bun run typecheck
 bun run test
-bun run test:e2e               # needs Docker, see README.md
+bun run test:e2e               # needs Docker, see docs/development.md
 ```
 
 - After a fresh clone, `bun run --cwd apps/game native:build` generates the declarations the type checks need
