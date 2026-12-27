@@ -455,6 +455,7 @@ const en = {
         measuringDelay: "Hold the mic to the speakers",
         measuringPhoneDelay: "Hold the phone to the speakers",
         phoneDelayMeasured: "{{name}}'s phone now has a delay of {{delay}} ms",
+        phoneNoAnswer: "{{name}}'s phone didn't answer. Open the app on it and check that the microphone is allowed.",
         phoneDelayNotMeasured:
           "{{name}}'s phone couldn't hear the melody clearly. Turn up the volume and hold it closer to the speakers.",
         delayMeasured: "Delay set to {{delay}} ms. Save to keep it.",

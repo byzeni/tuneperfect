@@ -65,12 +65,14 @@ export function SelectPlayerPopup(props: SelectPlayerPopupProps) {
       if (leaving.signal.aborted) return undefined;
       console.error("Failed to measure the phone's delay:", error);
       report("microphones.measure", error);
-      return undefined;
+      return "no-answer" as const;
     });
-    if (leaving.signal.aborted) return;
+    if (leaving.signal.aborted || delay === undefined) return;
     setMeasuring(false);
     const name = username ?? t("lobby.unknownPlayer");
-    if (delay === undefined) {
+    if (delay === "no-answer") {
+      notify({ message: t("settings.sections.microphones.phoneNoAnswer", { name }), intent: "warning" });
+    } else if (delay === "not-heard") {
       notify({ message: t("settings.sections.microphones.phoneDelayNotMeasured", { name }), intent: "warning" });
     } else {
       notify({ message: t("settings.sections.microphones.phoneDelayMeasured", { name, delay }), intent: "success" });

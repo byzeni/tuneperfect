@@ -1,5 +1,10 @@
 import type { JSX } from "@solidjs/web";
-import { microphoneConstraints, type PitchCapture, startPitchCapture } from "@tuneperfect/pitch/capture";
+import {
+  microphoneConstraints,
+  type PitchCapture,
+  readsMicrophoneDirectly,
+  startPitchCapture,
+} from "@tuneperfect/pitch/capture";
 import wasmUrl from "@tuneperfect/pitch/pitch.wasm?url";
 import workerUrl from "@tuneperfect/pitch/worker?worker&url";
 import workletUrl from "@tuneperfect/pitch/worklet?worker&url";
@@ -189,7 +194,8 @@ export function createPhoneMic(connection: GameConnection): PhoneMic {
   );
 
   const clock = new GameClock();
-  let context: AudioContext | undefined;
+  /** One start of the microphone. Without an AudioContext where the browser reads the microphone directly. */
+  let session: { audio?: AudioContext } | undefined;
   let stream: MediaStream | undefined;
   let pitch: PitchCapture | undefined;
   let wasmBytes: ArrayBuffer | undefined;
@@ -228,32 +234,32 @@ export function createPhoneMic(connection: GameConnection): PhoneMic {
     pitch = undefined;
     for (const track of stream?.getTracks() ?? []) track.stop();
     stream = undefined;
-    void context?.close().catch(() => {});
-    context = undefined;
+    void session?.audio?.close().catch(() => {});
+    session = undefined;
     pending = [];
     peak = 0;
     setLevel(0);
   };
 
-  const resume = async (audio: AudioContext) => {
-    const running = await resumeAudio(audio);
-    if (context === audio) setCapture(running ? "running" : "needs-tap");
+  const resume = async (current: { audio?: AudioContext }) => {
+    const running = !current.audio || (await resumeAudio(current.audio));
+    if (session === current) setCapture(running ? "running" : "needs-tap");
   };
 
   const start = async () => {
-    if (context || !untrack(singing)) return;
+    if (session || !untrack(singing)) return;
     setCapture("starting");
-    let audio: AudioContext;
+    let current: { audio?: AudioContext };
     try {
-      audio = new AudioContext({ latencyHint: "interactive" });
-      context = audio;
+      current = readsMicrophoneDirectly() ? {} : { audio: new AudioContext({ latencyHint: "interactive" }) };
+      session = current;
     } catch {
       setCapture("unavailable");
       return;
     }
 
     const interrupted = () => {
-      if (context !== audio) return;
+      if (session !== current) return;
       release();
       setCapture("unavailable");
     };
@@ -261,7 +267,7 @@ export function createPhoneMic(connection: GameConnection): PhoneMic {
       const [media, wasm] = await Promise.all([
         navigator.mediaDevices.getUserMedia({ audio: microphoneConstraints() }).then((media) => {
           // Permission may arrive after the download failed or this song ended.
-          if (context !== audio) {
+          if (session !== current) {
             for (const track of media.getTracks()) track.stop();
             return;
           }
@@ -271,14 +277,14 @@ export function createPhoneMic(connection: GameConnection): PhoneMic {
         }),
         wasmBytes ?? loadWasm(),
       ]);
-      if (!media || context !== audio) return;
+      if (!media || session !== current) return;
       // Chrome reports it; TypeScript's types don't have it yet.
       const settings = media.getAudioTracks()[0]?.getSettings() as { latency?: unknown } | undefined;
       const latency = settings?.latency;
       inputLatencyMs = typeof latency === "number" && Number.isFinite(latency) ? latency * 1000 : 0;
 
       const processor = await startPitchCapture({
-        context: audio,
+        context: current.audio,
         stream: media,
         workletUrl,
         workerUrl,
@@ -289,15 +295,15 @@ export function createPhoneMic(connection: GameConnection): PhoneMic {
           interrupted();
         },
       });
-      if (context !== audio) {
+      if (session !== current) {
         processor.stop();
         return;
       }
       wasmBytes = wasm;
       pitch = processor;
-      await resume(audio);
+      await resume(current);
     } catch (error) {
-      if (context !== audio) return;
+      if (session !== current) return;
       release();
       const denied = error instanceof DOMException && error.name === "NotAllowedError";
       if (!denied) {
@@ -314,10 +320,10 @@ export function createPhoneMic(connection: GameConnection): PhoneMic {
   };
 
   const tap = () => {
-    const audio = context;
-    if (capture() === "needs-tap" && audio) {
+    const current = session;
+    if (capture() === "needs-tap" && current) {
       // Straight from the tap, before anything is awaited.
-      void resume(audio);
+      void resume(current);
       return;
     }
     if (capture() === "denied" || capture() === "unavailable") void start();
@@ -389,10 +395,11 @@ export function createPhoneMic(connection: GameConnection): PhoneMic {
   createEffect(
     () => capture() === "running",
     (running) => {
-      const audio = context;
-      if (!running || !audio) return;
+      const current = session;
+      const audio = current?.audio;
+      if (!running || !current || !audio) return;
       const recover = () => {
-        if (context === audio && audio.state !== "running") void resume(audio);
+        if (session === current && audio.state !== "running") void resume(current);
       };
       audio.addEventListener("statechange", recover);
       return () => audio.removeEventListener("statechange", recover);

@@ -1,4 +1,4 @@
-import { DEFAULT_PHONE_DELAY_MS, MAX_PHONE_DELAY_MS, PHONE_DELAY_STEP_MS } from "@tuneperfect/webrtc/contracts/game";
+import { MAX_PHONE_DELAY_MS, PHONE_DELAY_STEP_MS } from "@tuneperfect/webrtc/contracts/game";
 import IconReset from "~icons/ph/arrow-counter-clockwise-bold";
 import IconMinus from "~icons/ph/minus-bold";
 import IconPlus from "~icons/ph/plus-bold";
@@ -13,7 +13,7 @@ export default function PhoneTimingSheet(props: {
   onOpenChange: (open: boolean) => void;
   color?: string;
 }) {
-  const { delay, change } = phoneTiming;
+  const { delay, change, initial } = phoneTiming;
   const stepButton =
     "flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-white/10 text-xl transition-colors active:bg-white/20 disabled:opacity-30";
   return (
@@ -66,13 +66,9 @@ export default function PhoneTimingSheet(props: {
         <p class="text-[15px] leading-relaxed text-white/80 [@media(max-height:500px)]:text-sm">
           {t("mic.timingHint")}
         </p>
-        <Button
-          class="w-full"
-          disabled={delay() === DEFAULT_PHONE_DELAY_MS}
-          onClick={() => change(DEFAULT_PHONE_DELAY_MS)}
-        >
+        <Button class="w-full" disabled={delay() === initial} onClick={() => change(initial)}>
           <IconReset />
-          {t("mic.resetDelay", { delay: DEFAULT_PHONE_DELAY_MS })}
+          {t("mic.resetDelay", { delay: initial })}
         </Button>
       </div>
     </Dialog>
