@@ -49,7 +49,7 @@ describe("RoomGate", () => {
     expect(gate.filter(8030, 220, 0.02, 200)).toBe(220);
     for (let t = 8300; t < 8800; t += 10) gate.filter(t, 220, 0.1, 500);
     expect(gate.threshold).toBe(PHONE_MIN_LEVEL);
-    for (let t = 8800; t < 9300; t += 10) gate.filter(t, 220, 0.05, 500);
+    for (let t = 8800; t < 9300; t += 10) gate.filter(t, 220, 0.03, 500);
     expect(gate.threshold).toBeCloseTo(0.1);
   });
 
@@ -61,7 +61,7 @@ describe("RoomGate", () => {
 
   it("rises above a loud room measured before the first line", () => {
     const gate = new RoomGate(lines);
-    feed(gate, 0, 100, 0.05);
+    feed(gate, 0, 100, 0.03);
     expect(gate.threshold).toBeCloseTo(0.1);
     // The TV alone during a line: silence.
     expect(gate.filter(6000, 220, 0.06)).toBe(-1);
@@ -70,17 +70,24 @@ describe("RoomGate", () => {
 
   it("keeps measuring between lines, so a louder room raises it", () => {
     const gate = new RoomGate(lines);
-    feed(gate, 0, 100, 0.02);
+    feed(gate, 0, 100, 0.012);
     expect(gate.threshold).toBeCloseTo(0.04);
-    feed(gate, 9000, 250, 0.05);
+    feed(gate, 9000, 250, 0.03);
     expect(gate.threshold).toBeCloseTo(0.1);
   });
 
   it("ignores short handling spikes and a brief interruption during calibration", () => {
     const gate = new RoomGate(lines);
-    for (let i = 0; i < 100; i++) gate.filter(i * 10, 220, i % 5 === 0 ? 0.04 : 0.01);
+    for (let i = 0; i < 100; i++) gate.filter(i * 10, 220, i % 5 === 0 ? 0.04 : 0.007);
     feed(gate, 1000, 20, 0.8);
     expect(gate.threshold).toBe(PHONE_MIN_LEVEL);
+  });
+
+  it("doesn't take someone singing late or chanting into a break for the room", () => {
+    const gate = new RoomGate(lines);
+    feed(gate, 0, 100, 0.012);
+    for (let t = 8300; t < 11700; t += 10) gate.filter(t, 220, t % 1000 < 600 ? 0.3 : 0.012);
+    expect(gate.threshold).toBeCloseTo(0.04);
   });
 
   it("forgets a loud intro in real song time, not after collecting another intro's worth of gaps", () => {
@@ -95,18 +102,18 @@ describe("RoomGate", () => {
     expect(gate.threshold).toBeCloseTo(0.15);
     feed(gate, 4500, 2500, 0.3);
     expect(gate.threshold).toBeCloseTo(0.15);
-    feed(gate, 30300, 40, 0.02);
-    feed(gate, 45300, 40, 0.02);
+    feed(gate, 30300, 40, 0.012);
+    feed(gate, 45300, 40, 0.012);
     expect(gate.threshold).toBeCloseTo(0.04);
   });
 
   it("uses sustained unpitched ambience in dense verses, but not dropped audio or the singer", () => {
     const gate = new RoomGate([[-Infinity, 1000]]);
-    feed(gate, 0, 100, 0.05);
+    feed(gate, 0, 100, 0.03);
     feed(gate, 1000, 1000, 0.4);
     for (let i = 0; i < 200; i++) gate.filter(11000 + i * 10, -1, 0);
     expect(gate.threshold).toBeCloseTo(0.1);
-    for (let i = 0; i < 300; i++) gate.filter(13000 + i * 10, -1, 0.02);
+    for (let i = 0; i < 300; i++) gate.filter(13000 + i * 10, -1, 0.012);
     expect(gate.threshold).toBeCloseTo(0.04);
   });
 
