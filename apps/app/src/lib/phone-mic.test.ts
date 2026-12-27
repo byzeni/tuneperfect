@@ -113,7 +113,7 @@ it("stores timing in this browser, validates it and still works with blocked sto
     setItem: (key: string, value: string) => storage.set(key, value),
   });
   const first = createPhoneTiming();
-  expect(first.delay()).toBe(200);
+  expect(first.delay()).toBe(130);
   first.change(0);
   flush();
   const next = createPhoneTiming();
@@ -130,10 +130,30 @@ it("stores timing in this browser, validates it and still works with blocked sto
     },
   });
   const limited = createPhoneTiming();
-  expect(limited.delay()).toBe(200);
+  expect(limited.delay()).toBe(130);
   limited.change(70);
   flush();
   expect(limited.delay()).toBe(70);
+});
+
+it("starts with the delay of the browser's way to the microphone, and forgets one set for another way", () => {
+  const storage = new Map([["phone-mic-delay-ms", "220"]]);
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, value),
+  });
+  expect(createPhoneTiming().delay()).toBe(220);
+  vi.stubGlobal("MediaStreamTrackProcessor", function () {});
+  const direct = createPhoneTiming();
+  expect(direct.delay()).toBe(130);
+  direct.change(150);
+  flush();
+  expect(createPhoneTiming().delay()).toBe(150);
+  vi.stubGlobal("MediaStreamTrackProcessor", undefined);
+  expect(createPhoneTiming().delay()).toBe(220);
+  storage.clear();
+  vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (Android 16; Mobile; rv:162.0) Gecko/162.0 Firefox/162.0" });
+  expect(createPhoneTiming().delay()).toBe(60);
 });
 
 it("sends the phone setting on connect and return without turning on the mic", async () => {
