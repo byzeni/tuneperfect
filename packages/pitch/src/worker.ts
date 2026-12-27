@@ -14,21 +14,26 @@ declare const self: {
   postMessage(message: FramesMessage, transfer: Transferable[]): void;
 };
 
-self.onmessage = ({ data: { sound, wasm, threshold } }) => {
+self.onmessage = ({ data: { sound, wasm, threshold, gain } }) => {
   if ("port" in sound) {
-    const hear = createAnalysis(wasm, sound.sampleRate, threshold);
+    const hear = createAnalysis(wasm, sound.sampleRate, threshold, gain);
     sound.port.onmessage = (event: MessageEvent<SoundMessage>) => hear(event.data);
     return;
   }
   // A rejection stays inside the worker, a thrown error reaches the page.
-  readMicrophone(sound.microphone, wasm, threshold).catch((error: unknown) => {
+  readMicrophone(sound.microphone, wasm, threshold, gain).catch((error: unknown) => {
     setTimeout(() => {
       throw error;
     });
   });
 };
 
-async function readMicrophone(microphone: ReadableStream<AudioData>, wasm: ArrayBuffer, threshold: number) {
+async function readMicrophone(
+  microphone: ReadableStream<AudioData>,
+  wasm: ArrayBuffer,
+  threshold: number,
+  gain: number,
+) {
   const reader = microphone.getReader();
   const clock = new MicrophoneClock();
   let hear: ((sound: SoundMessage) => void) | undefined;
@@ -36,7 +41,7 @@ async function readMicrophone(microphone: ReadableStream<AudioData>, wasm: Array
     const { value, done } = await reader.read();
     if (done) return;
     const { timestamp, numberOfFrames, sampleRate } = value;
-    hear ??= createAnalysis(wasm, sampleRate, threshold);
+    hear ??= createAnalysis(wasm, sampleRate, threshold, gain);
     const samples = new Float32Array(numberOfFrames);
     value.copyTo(samples, { planeIndex: 0, format: "f32-planar" });
     value.close();
@@ -45,7 +50,7 @@ async function readMicrophone(microphone: ReadableStream<AudioData>, wasm: Array
 }
 
 /** Posts the frames of the sound it's given, in order. */
-function createAnalysis(wasm: ArrayBuffer, sampleRate: number, threshold: number) {
+function createAnalysis(wasm: ArrayBuffer, sampleRate: number, threshold: number, gain: number) {
   const queue = new SoundQueue(PitchAnalyzer.create(new WebAssembly.Module(wasm), sampleRate, threshold));
 
   // One sound per task: what arrived in the meantime gets in line first, so the queue knows how far behind it is.
@@ -68,6 +73,7 @@ function createAnalysis(wasm: ArrayBuffer, sampleRate: number, threshold: number
   };
 
   return (sound: SoundMessage) => {
+    if (gain !== 1) for (let i = 0; i < sound.samples.length; i++) sound.samples[i]! *= gain;
     queue.add(sound, performance.timeOrigin + performance.now());
     schedule();
   };

@@ -16,6 +16,8 @@ export interface WorkerSetup {
   sound: { port: MessagePort; sampleRate: number } | { microphone: ReadableStream<AudioData> };
   /** The bytes of `pitch.wasm`; the worker compiles them itself. */
   wasm: ArrayBuffer;
+  /** Multiplies the sound. */
+  gain: number;
   /** Percent of full scale a window must exceed to have a pitch. */
   threshold: number;
 }

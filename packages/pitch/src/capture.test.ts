@@ -1,6 +1,16 @@
 import { describe, expect, test } from "bun:test";
 
-import { ContextClock } from "./capture";
+import { ContextClock, microphoneGain } from "./capture";
+
+test("only Firefox on Android gets its quiet microphone turned up", () => {
+  expect(microphoneGain("Mozilla/5.0 (Android 16; Mobile; rv:162.0) Gecko/162.0 Firefox/162.0")).toBeGreaterThan(1);
+  for (const other of [
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:162.0) Gecko/20100101 Firefox/162.0",
+    "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36",
+  ]) {
+    expect(microphoneGain(other)).toBe(1);
+  }
+});
 
 describe("ContextClock", () => {
   test("takes the fastest recent delivery as the offset", () => {

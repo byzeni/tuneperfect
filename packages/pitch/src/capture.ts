@@ -25,6 +25,14 @@ export function microphoneConstraints(deviceId?: string): MediaTrackConstraints 
   };
 }
 
+/**
+ * Firefox on Android records from a far quieter source than Chrome, about this much on the same phone. Its automatic
+ * gain would even that out too, but it also turns up the speakers whenever nobody sings.
+ */
+const QUIET_FIREFOX_GAIN = 32;
+export const isAndroidFirefox = (userAgent: string) => /Android.*Firefox\//.test(userAgent);
+export const microphoneGain = (userAgent: string) => (isAndroidFirefox(userAgent) ? QUIET_FIREFOX_GAIN : 1);
+
 /** How long a fast delivery keeps counting as the reference. */
 const CLOCK_WINDOW_MS = 5000;
 
@@ -112,7 +120,12 @@ export async function startPitchCapture(options: PitchCaptureOptions): Promise<P
     if (out.length > 0) options.onFrames(out);
   };
   worker.addEventListener("error", options.onError);
-  const setup: WorkerSetup = { sound: source.sound, wasm: options.wasm, threshold: options.threshold ?? 1 };
+  const setup: WorkerSetup = {
+    sound: source.sound,
+    wasm: options.wasm,
+    threshold: options.threshold ?? 1,
+    gain: microphoneGain(navigator.userAgent),
+  };
   worker.postMessage(setup, [source.transfer]);
 
   return {
