@@ -250,8 +250,14 @@ def main() -> None:
     torch.save(network.state_dict(), runs / f"{time.strftime('%Y-%m-%d-%H%M')}.pt")
     before = MODEL.read_bytes()
     MODEL.write_bytes(weights(network))
-    if not sounds_the_same(evidence, network, unheard.draw(0).voices[:4]):
-        MODEL.write_bytes(before)
+    same = False
+    try:
+        same = sounds_the_same(evidence, network, unheard.draw(0).voices[:4])
+    finally:
+        # Also when Rust doesn't build or panics: a model that wasn't checked never stays.
+        if not same:
+            MODEL.write_bytes(before)
+    if not same:
         raise SystemExit("voice.rs gives other pitches than the trained network. Does it still match model.py?")
     print(f"Wrote {MODEL}. Now run `uv run benchmark.py`.")
 
