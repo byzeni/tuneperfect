@@ -31,6 +31,8 @@ async function setup(
     pendingPermission?: boolean;
     legacy?: boolean;
     idle?: boolean;
+    /** The browser hands out the microphone's sound itself. */
+    direct?: boolean;
   } = {},
 ) {
   vi.useFakeTimers();
@@ -56,6 +58,11 @@ async function setup(
   vi.stubGlobal("AudioWorkletNode", function () {
     return processor;
   });
+  if (options.direct) {
+    vi.stubGlobal("MediaStreamTrackProcessor", function () {
+      return { readable: {} };
+    });
+  }
   let unlock = false;
   vi.stubGlobal(
     "AudioContext",
@@ -218,6 +225,19 @@ it.each([true, false])("stops tracks if WASM fails with pending permission: %s",
   allow();
   await vi.advanceTimersByTimeAsync(0);
   expect(stop).toHaveBeenCalledOnce();
+});
+
+it("reads the microphone directly where it can, which needs no tap", async () => {
+  // Its AudioContext would wait for one.
+  const { mic, worker, stop } = await setup({ direct: true, suspended: true });
+  expect(mic.capture()).toBe("running");
+  worker.dispatchEvent(new Event("error"));
+  flush();
+  expect(stop).toHaveBeenCalledOnce();
+  expect(mic.capture()).toBe("unavailable");
+  mic.tap();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(mic.capture()).toBe("running");
 });
 
 it("offers a tap when resume never settles and retries from the gesture", async () => {
