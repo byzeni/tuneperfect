@@ -19,6 +19,8 @@ WORKDIR /usr/src/app
 COPY --from=rust:1-slim /usr/local/cargo /usr/local/cargo
 COPY --from=rust:1-slim /usr/local/rustup /usr/local/rustup
 ENV CARGO_HOME=/usr/local/cargo RUSTUP_HOME=/usr/local/rustup PATH=/usr/local/cargo/bin:$PATH
+# Some crates run a build script, which Rust links with gcc.
+RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev && rm -rf /var/lib/apt/lists/*
 RUN rustup target add wasm32-unknown-unknown
 
 COPY --from=builder /usr/src/app/out/json/ .

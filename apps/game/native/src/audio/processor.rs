@@ -31,16 +31,20 @@ pub struct AudioInput {
     gain: f32,
     /// When the newest samples arrived ([`now_ns`]), for timing the frames made from them.
     last_push_ns: Arc<AtomicU64>,
+    /// Samples that didn't fit because the analysis fell behind.
+    dropped: Arc<AtomicU64>,
 }
 
 impl AudioInput {
     pub fn push_audio_data(&mut self, data: &[f32]) {
         // Stamped before the samples go in: whoever drains them sees this time or a later one.
         self.last_push_ns.store(now_ns(), Ordering::Release);
-        for &sample in data {
-            let _ = self
-                .producer
-                .try_push((sample * self.gain).clamp(-1.0, 1.0));
+        let gain = self.gain;
+        let mut samples = data.iter().map(|&sample| (sample * gain).clamp(-1.0, 1.0));
+        let kept = self.producer.push_iter(&mut samples);
+        if kept < data.len() {
+            self.dropped
+                .fetch_add((data.len() - kept) as u64, Ordering::Release);
         }
     }
 }
@@ -65,6 +69,9 @@ pub struct Processor {
     analyzer: Analyzer,
     frames: Vec<TimedFrame>,
     last_push_ns: Arc<AtomicU64>,
+    dropped: Arc<AtomicU64>,
+    /// Dropped samples before the ones analysed now: they took time too, so later frames move on.
+    skipped: u64,
     /// Times the frames from the sample count, smoothing out callback jitter.
     sample_clock: SampleClock,
     last_frame_ns: u64,
@@ -89,6 +96,8 @@ impl Processor {
         let gain = options.gain;
         let last_push_ns = Arc::new(AtomicU64::new(now_ns()));
 
+        let dropped = Arc::new(AtomicU64::new(0));
+
         let processor = Self {
             consumer,
             window: Vec::with_capacity(capacity),
@@ -99,6 +108,8 @@ impl Processor {
             sample_rate,
             frames: Vec::new(),
             last_push_ns: last_push_ns.clone(),
+            dropped: dropped.clone(),
+            skipped: 0,
             sample_clock: SampleClock::default(),
             last_frame_ns: 0,
             new_frames: Vec::new(),
@@ -108,6 +119,7 @@ impl Processor {
             producer,
             gain,
             last_push_ns,
+            dropped,
         };
 
         (processor, input)
@@ -116,6 +128,8 @@ impl Processor {
     /// Move newly captured samples from the queue into the sliding window,
     /// dropping the oldest beyond `capacity`, and into the continuous analysis.
     fn drain_into_window(&mut self) {
+        // Read before draining: what's still queued came before the gap.
+        let dropped = self.dropped.load(Ordering::Acquire);
         let mut tmp = [0.0f32; 1024];
         loop {
             let n = self.consumer.pop_slice(&mut tmp);
@@ -130,7 +144,7 @@ impl Processor {
         // only make the estimate later than the truth, which the sample clock ignores (it keeps
         // the earliest), never earlier, which it would keep.
         let newest_ns = self.last_push_ns.load(Ordering::Acquire);
-        let total = self.analyzer.total();
+        let total = self.analyzer.total() + dropped;
         if total > 0 {
             self.sample_clock
                 .observe(newest_ns, total, self.sample_rate);
@@ -139,7 +153,7 @@ impl Processor {
             // The estimate only ever moves earlier by a little; never let a frame go back in time.
             let time_ns = self
                 .sample_clock
-                .time_of(frame.end_sample, self.sample_rate)
+                .time_of(frame.end_sample + self.skipped, self.sample_rate)
                 .max(self.last_frame_ns + 1);
             self.last_frame_ns = time_ns;
             self.frames.push(TimedFrame {
@@ -148,6 +162,8 @@ impl Processor {
                 level: frame.level,
             });
         }
+
+        self.skipped = dropped;
 
         if self.window.len() > self.capacity {
             let excess = self.window.len() - self.capacity;
@@ -259,5 +275,39 @@ fn median(values: &mut [f32]) -> f32 {
         (values[mid - 1] + values[mid]) / 2.0
     } else {
         values[mid]
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dropped_samples_still_take_time() {
+        let rate = 48_000;
+        let options = MicrophoneOptions {
+            device_id: None,
+            name: "Mic".into(),
+            channel: 0,
+            gain: 1.0,
+            threshold: 1.0,
+            delay: 0.0,
+        };
+        let (mut processor, mut input) = Processor::new(options, rate);
+        let sound = vec![0.0; 12_000];
+        let mut frames = Vec::new();
+
+        // The analysis falls behind by 250 ms, about twice what the queue holds.
+        std::thread::sleep(std::time::Duration::from_millis(250));
+        input.push_audio_data(&sound);
+        processor.take_frames(&mut frames);
+        let behind = frames.len();
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        input.push_audio_data(&sound[..4800]);
+        processor.take_frames(&mut frames);
+
+        // The first frame ends 50 ms in, the first one after the gap just past 250 ms.
+        let ms = (frames[behind].time_ns - frames[0].time_ns) / 1_000_000;
+        assert!((190..215).contains(&ms), "{ms} ms");
     }
 }

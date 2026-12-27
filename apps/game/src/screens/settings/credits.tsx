@@ -38,6 +38,11 @@ export default function CreditsScreen() {
       label: t("settings.sections.credits.soundsFreesound"),
       action: () => window.open("https://freesound.org"),
     },
+    {
+      type: "button",
+      label: t("settings.sections.credits.voiceRecordings"),
+      action: () => window.open("https://github.com/byzeni/tuneperfect/blob/main/packages/pitch/MODEL.md"),
+    },
   ]);
 
   return (

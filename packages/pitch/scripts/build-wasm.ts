@@ -11,7 +11,13 @@ const crate = join(root, "rust");
 
 const build = Bun.spawnSync(
   ["cargo", "rustc", "--release", "--target", "wasm32-unknown-unknown", "--crate-type", "cdylib"],
-  { cwd: crate, stdout: "inherit", stderr: "inherit" },
+  {
+    cwd: crate,
+    // Every browser the app's CSS supports has SIMD, and the voice model runs twice as fast with it.
+    env: { ...process.env, RUSTFLAGS: "-C target-feature=+simd128" },
+    stdout: "inherit",
+    stderr: "inherit",
+  },
 );
 if (build.exitCode !== 0) {
   console.error("Building pitch.wasm failed. Is the target installed? rustup target add wasm32-unknown-unknown");

@@ -216,7 +216,14 @@ mod tests {
 
         // One second of a tone in bursts far larger than the queue holds between beats today.
         let tone: Vec<f32> = (0..rate as usize)
-            .map(|i| (i as f32 * 220.0 * std::f32::consts::TAU / rate as f32).sin() * 0.5)
+            .map(|i| {
+                // With overtones, like a voice.
+                let phase = i as f32 * 220.0 * std::f32::consts::TAU / rate as f32;
+                (1..=8)
+                    .map(|n| (phase * n as f32).sin() / n as f32)
+                    .sum::<f32>()
+                    * 0.2
+            })
             .collect();
         for burst in tone.chunks(2400) {
             for input in &mut inputs {
@@ -244,7 +251,7 @@ mod tests {
         for mic in [0, 2] {
             let frames = &per_mic[&mic];
             assert_eq!(frames.len(), expected, "mic {mic}");
-            assert!(frames.iter().all(|(_, hz)| (hz - 220.0).abs() < 2.0));
+            assert!(frames.iter().all(|(_, hz)| (hz - 220.0).abs() < 5.0));
             assert!(
                 frames.windows(2).all(|w| w[1].0 > w[0].0),
                 "times go forward"

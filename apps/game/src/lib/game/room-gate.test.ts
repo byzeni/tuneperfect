@@ -110,27 +110,23 @@ describe("RoomGate", () => {
     expect(gate.threshold).toBeCloseTo(0.04);
   });
 
-  it("lets a note taper briefly without admitting unrelated pitches or making up missing ones", () => {
+  it("stays open for softer singing after a clear moment, but only with a pitch and not for long", () => {
     const gate = new RoomGate([]);
     expect(gate.filter(0, 220, 0.02)).toBe(-1);
     expect(gate.filter(10, 220, 0.03)).toBe(220);
+    // Softer, on another note, and after a breath.
     expect(gate.filter(20, 226, 0.02)).toBe(226);
-    expect(gate.filter(30, 330, 0.02)).toBe(-1);
-    expect(gate.filter(40, -1, 0.05)).toBe(-1);
-    expect(gate.filter(50, 220, 0.008)).toBe(-1);
-    expect(gate.filter(90, 220, 0.02)).toBe(220);
-    expect(gate.filter(100, 220, 0.02)).toBe(-1);
+    expect(gate.filter(200, 330, 0.013)).toBe(330);
+    expect(gate.filter(210, -1, 0.02)).toBe(-1);
+    // Far softer than the voice, or too long after it was last clear: that may be the TV.
+    expect(gate.filter(220, 330, 0.01)).toBe(-1);
+    expect(gate.filter(410, 330, 0.02)).toBe(330);
+    expect(gate.filter(420, 330, 0.02)).toBe(-1);
   });
 
-  it("learns how much a soft singer can taper without lowering the threshold for new notes", () => {
-    const soft = new RoomGate([]);
-    const loud = new RoomGate([]);
-    feed(soft, 0, 100, 0.03);
-    feed(loud, 0, 100, 0.3);
-    expect(soft.filter(1000, 220, 0.017)).toBe(220);
-    expect(loud.filter(1000, 220, 0.017)).toBe(-1);
-    expect(soft.filter(1100, 220, 0.017)).toBe(-1);
-    expect(soft.threshold).toBe(loud.threshold);
+  it("never opens for a player who stays below the threshold", () => {
+    const gate = new RoomGate([]);
+    for (let t = 0; t < 5000; t += 10) expect(gate.filter(t, 220, 0.024)).toBe(-1);
   });
 
   it("only offers help for persistent weak singing during this player's own notes", () => {

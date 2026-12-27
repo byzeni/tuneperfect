@@ -11,6 +11,11 @@ publish = false
 crate-type = ["rlib"]
 
 [dependencies]
+# FFTs without a planner: it would be most of the WebAssembly module.
+microfft = { version = "0.6", default-features = false, features = ["size-4096"] }
+
+[dev-dependencies]
+# Only for the comparison in training/benchmark.py.
 dywapitchtrack = "0.2.0"
 
 [profile.release]
@@ -18,3 +23,7 @@ opt-level = 3
 lto = true
 codegen-units = 1
 panic = "abort"
+
+# The model runs for every frame, the tests would crawl without optimizations.
+[profile.dev]
+opt-level = 2

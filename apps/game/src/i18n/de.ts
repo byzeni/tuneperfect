@@ -456,6 +456,11 @@ const de = {
           "Scanne den QR-Code auf dem Startbildschirm, um der Lobby beizutreten. Nach der Liedauswahl legst du fest, wer hier singt. Das Handy wird beim Liedstart zum Mikro.",
         reloadDevices: "Mikrofone neu laden",
         devicesFailed: "Die Mikrofone konnten nicht aufgelistet werden",
+        measureDelay: "Verzögerung messen",
+        measuringDelay: "Halte das Mikrofon an die Lautsprecher",
+        delayMeasured: "Verzögerung auf {{delay}} ms gestellt. Zum Behalten speichern.",
+        delayNotMeasured:
+          "Die Melodie war nicht deutlich zu hören. Mach lauter und halte das Mikrofon näher an die Lautsprecher.",
         retry: "Erneut versuchen",
       },
       localPlayers: {
@@ -495,6 +500,7 @@ const de = {
         title: "Credits",
         soundsKenney: "Soundeffekte von Kenney",
         soundsFreesound: "Soundeffekte von Freesound (CC0)",
+        voiceRecordings: "Stimmaufnahmen für die Tonerkennung: VocalSet und LibriSpeech (CC BY 4.0)",
       },
     },
   },

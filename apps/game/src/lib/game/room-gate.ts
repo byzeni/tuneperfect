@@ -28,9 +28,14 @@ const MIN_BLOCKS = 5;
 /** A short, quieter rest can undo a stale high threshold, but can't set a louder one. */
 const MIN_REST_BLOCKS = 3;
 const HISTORY_MS = 8000;
-const HOLD_MS = 80;
-/** About a semitone and a half either side of the last clear pitch, including vibrato. */
-const CONTINUATION_RATIO = 1.09;
+/**
+ * After a clearly loud frame the voice counts as there for this long, down to this share of the threshold: singing
+ * gets softer all the time, within a note and between two. Someone who doesn't sing never gets this far.
+ */
+const HOLD_MS = 400;
+const HOLD_LEVEL = 0.5;
+/** Frames further apart than this don't add up to continuous singing. */
+const MAX_GAP_MS = 80;
 const HINT_AFTER_MS = 1600;
 const HINT_DURATION_MS = 5000;
 
@@ -111,10 +116,8 @@ export class RoomGate {
   private span = 0;
   private note = 0;
   private lastMs = -Infinity;
-  private anchorMs = -Infinity;
-  private anchorHz = 0;
+  private heardMs = -Infinity;
   private clearMs = 0;
-  private singerLevel = 0;
   private weakMs = 0;
   private hintSince = -Infinity;
   private advice: "closer" | "room" | undefined;
@@ -132,7 +135,7 @@ export class RoomGate {
     return this.advice;
   }
 
-  /** A soft continuation must still be a real detected pitch. It never prolongs its own hold. */
+  /** The pitch if it's the singer's, or -1. A soft frame must still have a pitch, and never prolongs its own hold. */
   filter(songMs: number, hz: number, level: number, delayMs = 0): number {
     if (songMs <= this.lastMs) return -1;
     const elapsed = songMs - this.lastMs;
@@ -143,27 +146,18 @@ export class RoomGate {
     const clear = hz > 0 && level >= this.threshold;
     const expected = !quiet && this.inNote(chartMs);
     const step = Math.min(elapsed, 20);
-    if (elapsed > HOLD_MS) {
+    if (elapsed > MAX_GAP_MS) {
       this.clearMs = 0;
       this.weakMs = 0;
     }
     if (clear && expected) {
-      this.anchorMs = songMs;
-      this.anchorHz = hz;
+      this.heardMs = songMs;
       this.clearMs += step;
-      // Learn only from clear, sustained input. A loud singer doesn't raise the bar for the next note.
-      if (this.clearMs >= 150) this.singerLevel += (level - this.singerLevel) * (this.singerLevel ? 0.01 : 1);
     } else {
       this.clearMs = 0;
     }
-    const ratio = this.singerLevel ? Math.min(0.82, Math.max(0.66, this.singerLevel / (2 * this.threshold))) : 0.71;
-    const continuation =
-      expected &&
-      songMs - this.anchorMs <= HOLD_MS &&
-      level >= this.threshold * ratio &&
-      hz >= this.anchorHz / CONTINUATION_RATIO &&
-      hz <= this.anchorHz * CONTINUATION_RATIO;
-    const passed = clear || continuation;
+    const held = expected && hz > 0 && songMs - this.heardMs <= HOLD_MS && level >= this.threshold * HOLD_LEVEL;
+    const passed = clear || held;
     const borderline = expected && hz > 0 && level >= this.threshold * 0.6;
     this.updateHint(songMs, step, borderline, passed, quiet);
     return passed ? hz : -1;

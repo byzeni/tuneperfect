@@ -1,0 +1,1811 @@
+{
+  "voices": [
+    {
+      "name": "vocadito",
+      "use": "benchmark",
+      "license": "CC BY 4.0",
+      "page": "https://zenodo.org/records/5578807",
+      "files": [
+        {
+          "file": "vocadito.zip",
+          "url": "https://zenodo.org/api/records/5578807/files/vocadito.zip/content",
+          "sha256": "e0d6b99d3f9c594afe5ae5c4d7bdacebe569e53b809e90b89d1c771c4f9990e3"
+        }
+      ]
+    },
+    {
+      "name": "VocalSet",
+      "use": "training",
+      "license": "CC BY 4.0",
+      "page": "https://zenodo.org/records/1442513",
+      "files": [
+        {
+          "file": "vocalset-0.parquet",
+          "url": "https://huggingface.co/datasets/Bill13579/vocalset-mirror/resolve/00fa241c9c941d8f6b1c5e640a1111e0e67a3815/data/train-00000-of-00006.parquet",
+          "sha256": "b43e0f5fc936fc63514dfc9a44e47c5c1c1f18daf92dcd491cff6ae95c3597af"
+        },
+        {
+          "file": "vocalset-1.parquet",
+          "url": "https://huggingface.co/datasets/Bill13579/vocalset-mirror/resolve/00fa241c9c941d8f6b1c5e640a1111e0e67a3815/data/train-00001-of-00006.parquet",
+          "sha256": "ea130f21e43eba37028e987b1eea7aa623ed158892ded4e06406a65a5fe4e3d2"
+        },
+        {
+          "file": "vocalset-2.parquet",
+          "url": "https://huggingface.co/datasets/Bill13579/vocalset-mirror/resolve/00fa241c9c941d8f6b1c5e640a1111e0e67a3815/data/train-00002-of-00006.parquet",
+          "sha256": "384f1383c86ce84d0797c215733986ceefc21bef78b33165d1c08800d87ad92c"
+        },
+        {
+          "file": "vocalset-3.parquet",
+          "url": "https://huggingface.co/datasets/Bill13579/vocalset-mirror/resolve/00fa241c9c941d8f6b1c5e640a1111e0e67a3815/data/train-00003-of-00006.parquet",
+          "sha256": "cc66f3240abdc8e61149c2d738af31fdbd1752ae5388f7c9a87a0956ad2e39cf"
+        },
+        {
+          "file": "vocalset-4.parquet",
+          "url": "https://huggingface.co/datasets/Bill13579/vocalset-mirror/resolve/00fa241c9c941d8f6b1c5e640a1111e0e67a3815/data/train-00004-of-00006.parquet",
+          "sha256": "231cb43bb6f03c053645c0ef5998430ec19c1460bb571ca5a8e03f53ad1ccf26"
+        },
+        {
+          "file": "vocalset-5.parquet",
+          "url": "https://huggingface.co/datasets/Bill13579/vocalset-mirror/resolve/00fa241c9c941d8f6b1c5e640a1111e0e67a3815/data/train-00005-of-00006.parquet",
+          "sha256": "7d2f9ce65c3d562cba2014807c437b90ced30a0aa73b69bdeb407a7732aee449"
+        }
+      ]
+    },
+    {
+      "name": "LibriSpeech dev-clean",
+      "use": "training",
+      "license": "CC BY 4.0",
+      "page": "https://www.openslr.org/12",
+      "files": [
+        {
+          "file": "librispeech-dev-clean.tar.gz",
+          "url": "https://openslr.elda.org/resources/12/dev-clean.tar.gz",
+          "sha256": "76f87d090650617fca0cac8f88b9416e0ebf80350acb97b343a85fa903728ab3"
+        }
+      ]
+    }
+  ],
+  "songs": {
+    "benchmark": [
+      {
+        "id": "164277",
+        "artist": "Loyalty Freak Music",
+        "title": "Go to the Picnic",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/POSITIVE_ATTITUDE_/Loyalty_Freak_Music_-_POSITIVE_ATTITUDE__-_01_Go_to_the_Picnic/",
+        "url": "https://freemusicarchive.org/track/Loyalty_Freak_Music_-_POSITIVE_ATTITUDE__-_01_Go_to_the_Picnic/stream/",
+        "sha256": "dbeaad7bb137f39f5d3e7ee5c83b2ac53f4963cc92f3d3fe6321c490e1760cf1"
+      },
+      {
+        "id": "164281",
+        "artist": "Loyalty Freak Music",
+        "title": "Ice Cream with you",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/POSITIVE_ATTITUDE_/Loyalty_Freak_Music_-_POSITIVE_ATTITUDE__-_05_Ice_Cream_with_you/",
+        "url": "https://freemusicarchive.org/track/Loyalty_Freak_Music_-_POSITIVE_ATTITUDE__-_05_Ice_Cream_with_you/stream/",
+        "sha256": "3c4f6ee9c73ce0a3d2bbb545e0f5b050f5e6c1561b6518f758388e09ffaa59d9"
+      },
+      {
+        "id": "164353",
+        "artist": "Loyalty Freak Music",
+        "title": "Coexistenz",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/TO_CHILL_AND_STAY_AWAKE/Loyalty_Freak_Music_-_TO_CHILL_AND_STAY_AWAKE_-_01_Coexistenz/",
+        "url": "https://freemusicarchive.org/track/Loyalty_Freak_Music_-_TO_CHILL_AND_STAY_AWAKE_-_01_Coexistenz/stream/",
+        "sha256": "a30737e60dd04961b645312d9a33683b8cc7b2d591ed22892ef552dd1750c9f0"
+      },
+      {
+        "id": "164357",
+        "artist": "Loyalty Freak Music",
+        "title": "Traveling in your mind",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/TO_CHILL_AND_STAY_AWAKE/Loyalty_Freak_Music_-_TO_CHILL_AND_STAY_AWAKE_-_05_Traveling_in_your_mind/",
+        "url": "https://freemusicarchive.org/track/Loyalty_Freak_Music_-_TO_CHILL_AND_STAY_AWAKE_-_05_Traveling_in_your_mind/stream/",
+        "sha256": "ea390e17b9a5852fa4873cc112dbec33386400fd70c0739211c313fa5db0bc40"
+      },
+      {
+        "id": "167151",
+        "artist": "Loyalty Freak Music",
+        "title": "One Cool Minute",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/MINIMAL_AMBIENT_BOUNCE/Loyalty_Freak_Music_-_MINIMAL_AMBIENT_BOUNCE_-_02_One_Cool_Minute/",
+        "url": "https://freemusicarchive.org/track/Loyalty_Freak_Music_-_MINIMAL_AMBIENT_BOUNCE_-_02_One_Cool_Minute/stream/",
+        "sha256": "8778d1e095ab7c6793d10ce9bbe1d9783c9ec6d558f11302ced2202b2c039a0c"
+      },
+      {
+        "id": "167155",
+        "artist": "Loyalty Freak Music",
+        "title": "Lag",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/MINIMAL_AMBIENT_BOUNCE/Loyalty_Freak_Music_-_MINIMAL_AMBIENT_BOUNCE_-_06_Lag/",
+        "url": "https://freemusicarchive.org/track/Loyalty_Freak_Music_-_MINIMAL_AMBIENT_BOUNCE_-_06_Lag/stream/",
+        "sha256": "85865db070956adab6b42f05de7e46bc94913e709a5050acfb09b3818b887a91"
+      },
+      {
+        "id": "167410",
+        "artist": "Loyalty Freak Music",
+        "title": "After Party",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/ROBOT_DANCE_/Loyalty_Freak_Music_-_ROBOT_DANCE__-_03_After_Party/",
+        "url": "https://freemusicarchive.org/track/Loyalty_Freak_Music_-_ROBOT_DANCE__-_03_After_Party/stream/",
+        "sha256": "06c6ae83d6a2530b1313af7d6ff58a69b7fb043549e2bbad6c3682b2773fd8a1"
+      },
+      {
+        "id": "168260",
+        "artist": "Loyalty Freak Music",
+        "title": "MEGA METAL",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/HYPER_METAL_/Loyalty_Freak_Music_-_HYPER_METAL__-_03_MEGA_METAL/",
+        "url": "https://freemusicarchive.org/track/Loyalty_Freak_Music_-_HYPER_METAL__-_03_MEGA_METAL/stream/",
+        "sha256": "2ace8faa0480d681d79f5fe6d0a71ed85b2006570419a7585ed665be18c61fe7"
+      },
+      {
+        "id": "168264",
+        "artist": "Loyalty Freak Music",
+        "title": "GIGA METAL",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/HYPER_METAL_/Loyalty_Freak_Music_-_HYPER_METAL__-_07_GIGA_METAL/",
+        "url": "https://freemusicarchive.org/track/Loyalty_Freak_Music_-_HYPER_METAL__-_07_GIGA_METAL/stream/",
+        "sha256": "60246f343ae974c85bc89d731846248d5ff2876c35022ea731c6ecc4c5a44315"
+      },
+      {
+        "id": "171978",
+        "artist": "Loyalty Freak Music",
+        "title": "Love Her",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/MELODIES_WITH_A_BEAT/Loyalty_Freak_Music_-_MELODIES_WITH_A_BEAT_-_04_Love_Her/",
+        "url": "https://freemusicarchive.org/track/Loyalty_Freak_Music_-_MELODIES_WITH_A_BEAT_-_04_Love_Her/stream/",
+        "sha256": "12c1e86016b0c3cfd306732c499740b2862d4940b8b98b894b3cbc76229c4ccd"
+      },
+      {
+        "id": "171982",
+        "artist": "Loyalty Freak Music",
+        "title": "Beach",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/MELODIES_WITH_A_BEAT/Loyalty_Freak_Music_-_MELODIES_WITH_A_BEAT_-_08_Beach/",
+        "url": "https://freemusicarchive.org/track/Loyalty_Freak_Music_-_MELODIES_WITH_A_BEAT_-_08_Beach/stream/",
+        "sha256": "f16e2eb58fa48fb00aa47192d8159c2c952d3d538ceec7bef3f79ee49db58724"
+      },
+      {
+        "id": "171986",
+        "artist": "Loyalty Freak Music",
+        "title": "Untitled",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/MELODIES_WITH_A_BEAT/Loyalty_Freak_Music_-_MELODIES_WITH_A_BEAT_-_12_Untitled/",
+        "url": "https://freemusicarchive.org/track/Loyalty_Freak_Music_-_MELODIES_WITH_A_BEAT_-_12_Untitled/stream/",
+        "sha256": "08ca6ef79316bf294cdbd7d4da3e27c69c9ca183578f97226d2ffecc1e1b4f4d"
+      },
+      {
+        "id": "198051",
+        "artist": "HoliznaCC0",
+        "title": "Transformations 1",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/holiznacc0/transformations/transformations-1/",
+        "url": "https://freemusicarchive.org/track/transformations-1/stream/",
+        "sha256": "9e05a3dac8b9d1ea868a25d5de5fdcfe14c41c3a417cf4bb6165bfc3f6e99d1f"
+      },
+      {
+        "id": "201278",
+        "artist": "HoliznaCC0",
+        "title": "Three Feet Of Snow Part 2",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/holiznacc0/depression/three-feet-of-snow-part-2/",
+        "url": "https://freemusicarchive.org/track/three-feet-of-snow-part-2/stream/",
+        "sha256": "fc8473e6ba4eed25582c7771e7c1ea8ee0085d300d34b494e5db9a99a558e8e7"
+      },
+      {
+        "id": "201294",
+        "artist": "HoliznaCC0",
+        "title": "Bohemian Groove",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/holiznacc0/depression/bohemian-groove/",
+        "url": "https://freemusicarchive.org/track/bohemian-groove/stream/",
+        "sha256": "6c118faf5938ee0da36777243faae65ac83d7492a29844f3ea6e233ed48e016b"
+      },
+      {
+        "id": "201321",
+        "artist": "HoliznaCC0",
+        "title": "Troubled",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/holiznacc0/jesus-i-love-you-but-i-hate-myself/troubled/",
+        "url": "https://freemusicarchive.org/track/troubled/stream/",
+        "sha256": "2fef11011284f2c4116b96473ce1b97ef20440bfd77f91e9ff8be76a22633e42"
+      },
+      {
+        "id": "201343",
+        "artist": "HoliznaCC0",
+        "title": "Willy Loman",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/holiznacc0/the-noise-smile-and-nod/willy-loman/",
+        "url": "https://freemusicarchive.org/track/willy-loman/stream/",
+        "sha256": "bd57fd540840851f751b27f5f6202c304d16acb068731e59f06d299677ca924a"
+      },
+      {
+        "id": "201366",
+        "artist": "HoliznaCC0",
+        "title": "Junk Drawer",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/holiznacc0/townies/junk-drawer/",
+        "url": "https://freemusicarchive.org/track/junk-drawer/stream/",
+        "sha256": "cef6678a6cbdb10b8e0ea7ad3e1d3c17766062a902a405f5e9bc1449b5180d7d"
+      },
+      {
+        "id": "201512",
+        "artist": "HoliznaCC0",
+        "title": "Dancing",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/holiznacc0/only-in-the-milky-way-part-2/dancing/",
+        "url": "https://freemusicarchive.org/track/dancing/stream/",
+        "sha256": "c974c57cf242be09806002a236a4d97fad80e015c1f36535c800a782f9396228"
+      },
+      {
+        "id": "202222",
+        "artist": "HoliznaCC0",
+        "title": "Families",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/holiznacc0/only-in-the-milky-way-part-3/families/",
+        "url": "https://freemusicarchive.org/track/families/stream/",
+        "sha256": "b0a7645ed11cd36567c9681b1eaa7f059896f6ed95fadcbb660edacec78c4486"
+      },
+      {
+        "id": "203702",
+        "artist": "HoliznaCC0",
+        "title": "House Of The Rising Sun",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/holiznacc0/house-of-the-rising-sun/house-of-the-rising-sun/",
+        "url": "https://freemusicarchive.org/track/house-of-the-rising-sun/stream/",
+        "sha256": "46a73666141b5ef23c5db6c9bad9275eb682113976bf549ec212c66d7e8869c1"
+      },
+      {
+        "id": "203767",
+        "artist": "HoliznaCC0",
+        "title": "20 Minute Meditation 3",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/holiznacc0/space-sleep-meditation/20-minute-meditation-3/",
+        "url": "https://freemusicarchive.org/track/20-minute-meditation-3/stream/",
+        "sha256": "0551c1677efcf8f87dce70d0188fad18b10d4a274bbff1c899ee52f11ac7fa93"
+      },
+      {
+        "id": "204023",
+        "artist": "HoliznaCC0",
+        "title": "Dance Till You Die",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/holiznacc0/chiptunes/dance-till-you-die/",
+        "url": "https://freemusicarchive.org/track/dance-till-you-die/stream/",
+        "sha256": "ba41656a41ff4a052da03dfbeb850b60473c457f67b7fe6106bf40b5018aa11e"
+      },
+      {
+        "id": "204048",
+        "artist": "HoliznaCC0",
+        "title": "Punk",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/holiznacc0/rock-montage/punk/",
+        "url": "https://freemusicarchive.org/track/punk/stream/",
+        "sha256": "c71408dafca5c34ff66c7376ea873ee662bf78052f6e0991384947f3cbb8cf4d"
+      },
+      {
+        "id": "204508",
+        "artist": "HoliznaCC0",
+        "title": "(P)retty (T)ame (S)exual (D)eviant",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/holiznacc0/the-noise-barely-fauna/pretty-tame-sexual-deviant/",
+        "url": "https://freemusicarchive.org/track/pretty-tame-sexual-deviant/stream/",
+        "sha256": "da1916d2317f8fb855246cc35d26f92dab3d5137bab8ae3a7c56fc2fec0cdf26"
+      },
+      {
+        "id": "205359",
+        "artist": "HoliznaCC0",
+        "title": "Quiet Houses",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/holiznacc0/only-in-the-milky-way-part-3/quiet-houses/",
+        "url": "https://freemusicarchive.org/track/quiet-houses/stream/",
+        "sha256": "fc1c22deaa9b6097bd9da8ba19dc8e2475b93594ee79b61ba00151ceaf2c8525"
+      },
+      {
+        "id": "270957",
+        "artist": "Play House",
+        "title": "Toys",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/play-house/music/toys/",
+        "url": "https://freemusicarchive.org/track/toys/stream/",
+        "sha256": "fc0ed3d2711042734d0951b997ee52423a78e052e83e80612a5c3dcbac43b6d1"
+      },
+      {
+        "id": "270960",
+        "artist": "Play House",
+        "title": "Outdoor",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/play-house/music/outdoor/",
+        "url": "https://freemusicarchive.org/track/outdoor/stream/",
+        "sha256": "72af0b679f4a2d226b2e23751948e98bd95a640652e0bba0312a5a038c03e05f"
+      },
+      {
+        "id": "270963",
+        "artist": "Play House",
+        "title": "Meaning",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/play-house/music/meaning-1/",
+        "url": "https://freemusicarchive.org/track/meaning-1/stream/",
+        "sha256": "5452910109ad498a984974f6f6ffd4b8f15555c20c9473ed5abff8660c2e02b5"
+      },
+      {
+        "id": "270966",
+        "artist": "Play House",
+        "title": "Play House",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/play-house/songs-1/play-house/",
+        "url": "https://freemusicarchive.org/track/play-house/stream/",
+        "sha256": "6dcf7af27ec3268a7c09d3c94fe94b7dc2f8892121530eab472ef939a523662c"
+      },
+      {
+        "id": "270969",
+        "artist": "Play House",
+        "title": "For Boys",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/play-house/songs-1/for-boys/",
+        "url": "https://freemusicarchive.org/track/for-boys/stream/",
+        "sha256": "e301dde8de718c6146ca9c9b6a2cc6553073d7b3c46d556ef3ba7c6cbb79ef93"
+      },
+      {
+        "id": "270972",
+        "artist": "Play House",
+        "title": "Play House Music",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/play-house/songs-1/play-house-music/",
+        "url": "https://freemusicarchive.org/track/play-house-music/stream/",
+        "sha256": "28b5eb1de8980c970917874138313a2500a301770952f10c6f7f0c816346b095"
+      }
+    ],
+    "training": [
+      {
+        "id": "9435",
+        "artist": "Welcome Wizard",
+        "title": "Movement 3a: Vocal",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Welcome_Wizard/Rust/Movement_3a_Vocal/",
+        "url": "https://freemusicarchive.org/track/Movement_3a_Vocal/stream/",
+        "sha256": "e1c7c12372e060e24ce65a1b51df4f69e92d21bee074b3ba30ea23a30a676653"
+      },
+      {
+        "id": "9436",
+        "artist": "Welcome Wizard",
+        "title": "Movement 3b: Click Vocal",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Welcome_Wizard/Rust/Movement_3b_Click_Vocal/",
+        "url": "https://freemusicarchive.org/track/Movement_3b_Click_Vocal/stream/",
+        "sha256": "15d7bf1741f0699a503cbb77712915e3c2854cccc7fced73f29a1b0433463bd6"
+      },
+      {
+        "id": "14037",
+        "artist": "Hank",
+        "title": "Dark Country",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Hank/AckrillVenning_91/Dark_Country/",
+        "url": "https://freemusicarchive.org/track/Dark_Country/stream/",
+        "sha256": "673b6005a16f3330cce21854426726cdf0ecffd67409a1a478a756336168a85b"
+      },
+      {
+        "id": "18595",
+        "artist": "Sophie Tucker",
+        "title": "Some Of These Days",
+        "license": "Public domain",
+        "page": "https://freemusicarchive.org/music/Sophie_Tucker/Sophie_Tucker_-_Singles_1582/Some_Of_These_Days/",
+        "url": "https://freemusicarchive.org/track/Some_Of_These_Days/stream/",
+        "sha256": "963c8e10f941731138f9947a741decb2a603cbb7f5f8ab2d649854d7e8870810"
+      },
+      {
+        "id": "18597",
+        "artist": "Sophie Tucker and Al Jolson",
+        "title": "International Rag",
+        "license": "Public domain",
+        "page": "https://freemusicarchive.org/music/Sophie_Tucker_and_Al_Jolson_1942/Sophie_Tucker_-_Singles_1582/International_Rag/",
+        "url": "https://freemusicarchive.org/track/International_Rag/stream/",
+        "sha256": "23d363516a0cf3dee3ef965ae147e488647e43304ad183cf504f18de8c5f4839"
+      },
+      {
+        "id": "18598",
+        "artist": "Sophie Tucker",
+        "title": "I'm The Last Of The Red Hot Mamas",
+        "license": "Public domain",
+        "page": "https://freemusicarchive.org/music/Sophie_Tucker/Sophie_Tucker_-_Singles_1582/Im_The_Last_Of_The_Red_Hot_Mamas/",
+        "url": "https://freemusicarchive.org/track/Im_The_Last_Of_The_Red_Hot_Mamas/stream/",
+        "sha256": "fc5ec07615e06dabb3c86d0aac96c7f1ea72f53633c06533174a9ca3db711a69"
+      },
+      {
+        "id": "18599",
+        "artist": "Sophie Tucker",
+        "title": "Red Hot Mama",
+        "license": "Public domain",
+        "page": "https://freemusicarchive.org/music/Sophie_Tucker/Sophie_Tucker_-_Singles_1582/Red_Hot_Mama/",
+        "url": "https://freemusicarchive.org/track/Red_Hot_Mama/stream/",
+        "sha256": "0f4be1780406e04a541589a49ebdda4aa4c2903443823890a92eda5c175affab"
+      },
+      {
+        "id": "18603",
+        "artist": "Sophie Tucker",
+        "title": "Reuben Rag",
+        "license": "Public domain",
+        "page": "https://freemusicarchive.org/music/Sophie_Tucker/Sophie_Tucker_-_Singles_1582/Reuben_Rag/",
+        "url": "https://freemusicarchive.org/track/Reuben_Rag/stream/",
+        "sha256": "00d165d46cd343bdc3435faada6e9fb08fa49509070a5767cef4c71078da96d2"
+      },
+      {
+        "id": "30043",
+        "artist": "Cullah",
+        "title": "Soul Hip Hop",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/MC_Cullah/EMC_Cullah/Soul_Hip_Hop/",
+        "url": "https://freemusicarchive.org/track/Soul_Hip_Hop/stream/",
+        "sha256": "a6be05e81efe0d89a740f57b6fd56bf27619a92070aaccf767a7a789edcaa3a3"
+      },
+      {
+        "id": "51006",
+        "artist": "Kevin MacLeod",
+        "title": "Quasi Motion",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Kevin_MacLeod/Global_Sampler/Quasi_Motion/",
+        "url": "https://freemusicarchive.org/track/Quasi_Motion/stream/",
+        "sha256": "caf07b102dcdb8bc7f98291b8fa764c2b161d585185d88d3c3b2a4ead8c675c5"
+      },
+      {
+        "id": "52654",
+        "artist": "Jason Shaw",
+        "title": "ACOUSTIC MEDITATION",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Jason_Shaw/Audionautix_Acoustic/ACOUSTIC_MEDITATION_________3-14/",
+        "url": "https://freemusicarchive.org/track/ACOUSTIC_MEDITATION_________3-14/stream/",
+        "sha256": "cb21a14d12dc0adfc20b0fea0a175b340e06149f367dcaa47e09f2ce21adc3b6"
+      },
+      {
+        "id": "52657",
+        "artist": "Jason Shaw",
+        "title": "BIRD IN HAND",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Jason_Shaw/Audionautix_Acoustic/BIRD_IN_HAND_______________2-12/",
+        "url": "https://freemusicarchive.org/track/BIRD_IN_HAND_______________2-12/stream/",
+        "sha256": "a731aeae8dda9d603ea8a50ad16d8891deae21ab516c0fda50fa182766b64bf4"
+      },
+      {
+        "id": "52667",
+        "artist": "Jason Shaw",
+        "title": "LANDRA'S DREAM",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Jason_Shaw/Audionautix_Acoustic/LANDRAS_DREAM__________________-47/",
+        "url": "https://freemusicarchive.org/track/LANDRAS_DREAM__________________-47/stream/",
+        "sha256": "b1ca9f3c5b025ff5b593ca551bdf88bc13dbf632fb510b1d2b15e2f791e82a98"
+      },
+      {
+        "id": "52675",
+        "artist": "Jason Shaw",
+        "title": "PIONEERS",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Jason_Shaw/Audionautix_Acoustic/PIONEERS______________2-53/",
+        "url": "https://freemusicarchive.org/track/PIONEERS______________2-53/stream/",
+        "sha256": "90f92ecacae6083ef34cf16d361c4075d5805e6e452c77baa2a348b0d7d6b01f"
+      },
+      {
+        "id": "54463",
+        "artist": "DuBoLoGy",
+        "title": "Swan Lake Dub",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/DuBoLoGy/Dub_Lab/8_-_DuBoLoGy_-_Swan_Lake_Dub/",
+        "url": "https://freemusicarchive.org/track/8_-_DuBoLoGy_-_Swan_Lake_Dub/stream/",
+        "sha256": "b354f08906dce6465a3bfd55cebc09ca61cc12099573d6ec33eb44eacd3d98ff"
+      },
+      {
+        "id": "54467",
+        "artist": "DuBoLoGy",
+        "title": "Chacha Dub",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/DuBoLoGy/Dub_Lab/4_-_DuBoLoGy_-_Chacha_Dub/",
+        "url": "https://freemusicarchive.org/track/4_-_DuBoLoGy_-_Chacha_Dub/stream/",
+        "sha256": "17b0d6125c8089069af627b040c94777dbc81ae24c17f36a9193fe20a61c3e31"
+      },
+      {
+        "id": "61491",
+        "artist": "Room For A Ghost",
+        "title": "Burn",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Room_For_A_Ghost/3_Song_EP/room_for_a_ghost_-__burn/",
+        "url": "https://freemusicarchive.org/track/room_for_a_ghost_-__burn/stream/",
+        "sha256": "840a74339f18e34c968960f0cc6e0fb1ccc63809d1b71f22ca0c5891372d6097"
+      },
+      {
+        "id": "61492",
+        "artist": "Room For A Ghost",
+        "title": "No.02",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Room_For_A_Ghost/3_Song_EP/room_for_a_ghost_-__No02/",
+        "url": "https://freemusicarchive.org/track/room_for_a_ghost_-__No02/stream/",
+        "sha256": "ab4ed146b7acbb426d65be40d8c82b8464376a266b821472be84d7a24d3067ed"
+      },
+      {
+        "id": "61493",
+        "artist": "Room For A Ghost",
+        "title": "Redlight",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Room_For_A_Ghost/3_Song_EP/room_for_a_ghost_-__redlight/",
+        "url": "https://freemusicarchive.org/track/room_for_a_ghost_-__redlight/stream/",
+        "sha256": "577f502270df115ece2cde9cdaf35a7379b68bb601b7fd1db3a3ec943659426e"
+      },
+      {
+        "id": "64629",
+        "artist": "Blank & Kytt",
+        "title": "Rock",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Blank__Kytt/Heavy_Crazy_Serious/Blank__Kytt_-_Heavy_Crazy_Serious_-_05_Rock/",
+        "url": "https://freemusicarchive.org/track/Blank__Kytt_-_Heavy_Crazy_Serious_-_05_Rock/stream/",
+        "sha256": "dd8248815ecc2c41c085c8fe5cf6d0721da2fc68245e7a5eb6106604f30ad466"
+      },
+      {
+        "id": "73172",
+        "artist": "Howie Mitchell & Charlotte Williams",
+        "title": "Red Clay Country",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Howie_Mitchell__Charlotte_Williams/Howie__Charlotte_Williams_11-14-58/Track_3-RedClayCountry/",
+        "url": "https://freemusicarchive.org/track/Track_3-RedClayCountry/stream/",
+        "sha256": "673db3cb15353908602ccf5e8c97e3296d524d207f86c3795d40d2d6097f3817"
+      },
+      {
+        "id": "75326",
+        "artist": "Romie Stott",
+        "title": "Birthday Song",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Romie_Stott/The_New_Birthday_Song_Contest/Birthday_Song_1456/",
+        "url": "https://freemusicarchive.org/track/Birthday_Song_1456/stream/",
+        "sha256": "8d8d1b0a3698a234de251b97b119ca6e31749e5258e9c3999ab21ea53f8177d6"
+      },
+      {
+        "id": "79862",
+        "artist": "MrJuan",
+        "title": "Soul Gecko",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/MrJuan/12_O_Clock/06_-_MrJuan_-_Soul_Gecko_1317/",
+        "url": "https://freemusicarchive.org/track/06_-_MrJuan_-_Soul_Gecko_1317/stream/",
+        "sha256": "53059c508c605cc6cf2ba85ee8e544132cbe785a7ab2d12d9bd02fab475b51ee"
+      },
+      {
+        "id": "79875",
+        "artist": "U.S. Army Blues",
+        "title": "Introduction",
+        "license": "Public domain",
+        "page": "https://freemusicarchive.org/music/US_Army_Blues/Live_At_Blues_Alley/0_-_01_-_The_US_Army_Blues_-_Introduction/",
+        "url": "https://freemusicarchive.org/track/0_-_01_-_The_US_Army_Blues_-_Introduction/stream/",
+        "sha256": "da53201a331548017a6db1001f1a457441870ebc6142c61ba5fd2d9f2af567a7"
+      },
+      {
+        "id": "79876",
+        "artist": "U.S. Army Blues",
+        "title": "Main Stem",
+        "license": "Public domain",
+        "page": "https://freemusicarchive.org/music/US_Army_Blues/Live_At_Blues_Alley/0_-_02_-_The_US_Army_Blues_-_Main_Stem/",
+        "url": "https://freemusicarchive.org/track/0_-_02_-_The_US_Army_Blues_-_Main_Stem/stream/",
+        "sha256": "64e8e2df87b67eb7d66d46d678ffcb9e88acbed26a2836ae0d8688831512dacf"
+      },
+      {
+        "id": "79881",
+        "artist": "U.S. Army Blues",
+        "title": "Bayou Farewell",
+        "license": "Public domain",
+        "page": "https://freemusicarchive.org/music/US_Army_Blues/Live_At_Blues_Alley/0_-_07_-_The_US_Army_Blues_-_Bayou_Farewell/",
+        "url": "https://freemusicarchive.org/track/0_-_07_-_The_US_Army_Blues_-_Bayou_Farewell/stream/",
+        "sha256": "8a0aa65723c22ae456d3d33b44d7d047b8220816292cc126a6fc8e0ee8cd3a79"
+      },
+      {
+        "id": "79884",
+        "artist": "U.S. Army Blues",
+        "title": "BugaBlue",
+        "license": "Public domain",
+        "page": "https://freemusicarchive.org/music/US_Army_Blues/Live_At_Blues_Alley/0_-_10_-_The_US_Army_Blues_-_BugaBlue/",
+        "url": "https://freemusicarchive.org/track/0_-_10_-_The_US_Army_Blues_-_BugaBlue/stream/",
+        "sha256": "f435939b681e274231e2c0f0b151166e0d29f9de8e2031beae11e8f529fe5f64"
+      },
+      {
+        "id": "83363",
+        "artist": "Reggae Death Squad(tm)",
+        "title": "Rub My Face",
+        "license": "Public domain",
+        "page": "https://freemusicarchive.org/music/Reggae_Death_Squadtm/The_Droplift_Project/05_-_Reggae_Death_Squadtm_-_Rub_My_Face/",
+        "url": "https://freemusicarchive.org/track/05_-_Reggae_Death_Squadtm_-_Rub_My_Face/stream/",
+        "sha256": "a0dbd11c578df3cd4215b1b27af7a1bc35b1a5cc57a0831c78454b9cd32f3c77"
+      },
+      {
+        "id": "89887",
+        "artist": "Kevin MacLeod",
+        "title": "Clean Soul",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Kevin_MacLeod//Clean_Soul/",
+        "url": "https://freemusicarchive.org/track/Clean_Soul/stream/",
+        "sha256": "ebb14f6d4c6ab75f685f8c37e3b1e80c5aa6806cd78636755908cd5b4bd37cb6"
+      },
+      {
+        "id": "89888",
+        "artist": "Kevin MacLeod",
+        "title": "Clean Soul",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Kevin_MacLeod/2013/Clean_Soul_1793/",
+        "url": "https://freemusicarchive.org/track/Clean_Soul_1793/stream/",
+        "sha256": "e63549d27fbef5d5985fa5d145cf7ebfee7ac2604974258774e86e5b0951e040"
+      },
+      {
+        "id": "97300",
+        "artist": "Cullah",
+        "title": "Daft Punk",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/MC_Cullah/Adolessonce/02_-_Daft_Punk/",
+        "url": "https://freemusicarchive.org/track/02_-_Daft_Punk/stream/",
+        "sha256": "dc0a1d91621bc5650ae706fbca2b850d7326a75a976bc0b1d5861d9e8044d2d3"
+      },
+      {
+        "id": "104587",
+        "artist": "Cullah",
+        "title": "Soul Challenger",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/MC_Cullah/Cullahnary_School/03_-_Soul_Challenger/",
+        "url": "https://freemusicarchive.org/track/03_-_Soul_Challenger/stream/",
+        "sha256": "de499c8fe53cf9814a1a32255ed43f3776dbf265fed68acd3c9306cef61c6ec2"
+      },
+      {
+        "id": "107263",
+        "artist": "Keshco",
+        "title": "The Ballad Of Ali Dia",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Keshco/World_Of_Football_14/05_the_ballad_of_ali_dia/",
+        "url": "https://freemusicarchive.org/track/05_the_ballad_of_ali_dia/stream/",
+        "sha256": "62abd1d8bae2bd2b79652895d00c061d02204ef639fe5885a8cc511b94f44f57"
+      },
+      {
+        "id": "111094",
+        "artist": "Kevin MacLeod",
+        "title": "Clean Soul",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Kevin_MacLeod/Calming/Clean_Soul_1388/",
+        "url": "https://freemusicarchive.org/track/Clean_Soul_1388/stream/",
+        "sha256": "daf20882072275edb0c81a0ec12b29a4d1ba5b4e3ce04d95d6660aab32c99c6f"
+      },
+      {
+        "id": "112865",
+        "artist": "Keshco",
+        "title": "The Ballad Of Ali Dia (metropolitan synthpop)",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Keshco/Filmmakers_Reference_Kit_Volume_1/The_Ballad_Of_Ali_Dia_metropolitan_synthpop_1930/",
+        "url": "https://freemusicarchive.org/track/The_Ballad_Of_Ali_Dia_metropolitan_synthpop_1930/stream/",
+        "sha256": "85bed9f2d3109764e8d4f5dd942ed2ae54ce81ba667525d1a5225fe6edbb7c54"
+      },
+      {
+        "id": "112878",
+        "artist": "Keshco",
+        "title": "They Know Nothing (cheap punk)",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Keshco/Filmmakers_Reference_Kit_Volume_1/They_Know_Nothing_cheap_punk_1962/",
+        "url": "https://freemusicarchive.org/track/They_Know_Nothing_cheap_punk_1962/stream/",
+        "sha256": "7918076f42900ecf073dd653ef9eec7582a9c51c6b907d187ef46d53e3ff0ac2"
+      },
+      {
+        "id": "114242",
+        "artist": "Tentacles",
+        "title": "Disco Time",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Tentacles/Dance/Tentacles_-_Dance_-_03_Disco_Time/",
+        "url": "https://freemusicarchive.org/track/Tentacles_-_Dance_-_03_Disco_Time/stream/",
+        "sha256": "0d8520853409ef25e8e536a083e777d1a77592e1293c9dd31592585d4262fd45"
+      },
+      {
+        "id": "115870",
+        "artist": "Steve Combs",
+        "title": "Marching Band Live!",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Steve_Combs/The_Sun_is_Rising/07_Marching_Band_Live/",
+        "url": "https://freemusicarchive.org/track/07_Marching_Band_Live/stream/",
+        "sha256": "a6c4b668339f6fbb8831abe7a0dbc2e8f9d0707595962f175f6f0c8a981e7eca"
+      },
+      {
+        "id": "115879",
+        "artist": "Steve Combs",
+        "title": "Marching Band Live! (Remix)",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Steve_Combs/The_Sun_is_Rising/16_Marching_Band_Live_Remix/",
+        "url": "https://freemusicarchive.org/track/16_Marching_Band_Live_Remix/stream/",
+        "sha256": "579164fd61d6e3a6c0b438ff9f7341bd4a7c00c571a54a0e6d549a4e89b5a588"
+      },
+      {
+        "id": "117415",
+        "artist": "Steve Combs",
+        "title": "Pop",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Steve_Combs/Steve_Combs_1437/02_Pop/",
+        "url": "https://freemusicarchive.org/track/02_Pop/stream/",
+        "sha256": "00088f8ea07a337a83fa119981b91e50f540dec96b8a080dce92b0ee44579ad0"
+      },
+      {
+        "id": "124832",
+        "artist": "The Joy Drops",
+        "title": "RollJordanRoll-mix-full-band-no-vocal",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/The_Joy_Drops/Not_Drunk_EP/RollJordanRoll-mix-full-band-no-vocal/",
+        "url": "https://freemusicarchive.org/track/RollJordanRoll-mix-full-band-no-vocal/stream/",
+        "sha256": "c42c976cfa84aa9f5f16de307a29397af46d53b30d571da6f421124ef9a89d01"
+      },
+      {
+        "id": "124844",
+        "artist": "The Joy Drops",
+        "title": "NotDrunk-snippet-vocal-trim",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/The_Joy_Drops/Not_Drunk_EP/NotDrunk-snippet-vocal-trim/",
+        "url": "https://freemusicarchive.org/track/NotDrunk-snippet-vocal-trim/stream/",
+        "sha256": "79dada83bd7239551c5ffe6297f8ea09256c822987b12edd3d707c2387fd4d23"
+      },
+      {
+        "id": "124847",
+        "artist": "The Joy Drops",
+        "title": "NotDrunk-mix-full-band-no-vocal",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/The_Joy_Drops/Not_Drunk_EP/NotDrunk-mix-full-band-no-vocal/",
+        "url": "https://freemusicarchive.org/track/NotDrunk-mix-full-band-no-vocal/stream/",
+        "sha256": "d3e75109c8fde65cf10f54ce0a6e3a7ca0b9d3d4b9d26a8403219ed0eef87ff9"
+      },
+      {
+        "id": "127247",
+        "artist": "Papa B Blu",
+        "title": "Backwards Country Song",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Papa_B_Blu/Free_Music_1067/Backwards_Country_Song/",
+        "url": "https://freemusicarchive.org/track/Backwards_Country_Song/stream/",
+        "sha256": "dfb2ffbf2b10121cacec305c2e504bc919998f9ab831ebf9a7378260d8316a26"
+      },
+      {
+        "id": "131171",
+        "artist": "The Crypts!",
+        "title": "Teenager/Who took Latin?",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/The_Crypts_1935/Live_in_Richmond_All_the_HitsAll_the_Misses/The_Crypts_-_12_-_Teenagermp3/",
+        "url": "https://freemusicarchive.org/track/The_Crypts_-_12_-_Teenagermp3/stream/",
+        "sha256": "c2c6bb84a3c225349957653882860f0a28c1fa57d6a5e5e04484014d2aca749a"
+      },
+      {
+        "id": "135715",
+        "artist": "KASCHADE",
+        "title": "Space Punk",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/KASCHADE/Introduction_1685/Kaschade_-_Introduction_2013_-_09_Space_Punk/",
+        "url": "https://freemusicarchive.org/track/Kaschade_-_Introduction_2013_-_09_Space_Punk/stream/",
+        "sha256": "276617696b7936c6d5214cdbac81bd78ed69ad185713233d377ce0218991f361"
+      },
+      {
+        "id": "136027",
+        "artist": "Mahogany Marie",
+        "title": "Kick Back",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Mahogany_Marie/Kick_Back/Kick_Back/",
+        "url": "https://freemusicarchive.org/track/Kick_Back/stream/",
+        "sha256": "e1dd293d93298dc283b06d910024d7adfd50e40fe48511c0f90af22804da435d"
+      },
+      {
+        "id": "137209",
+        "artist": "Punk Rock Opera",
+        "title": "Devils in the Airwaves",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Punk_Rock_Opera/Punk_Rock_Opera_Vol_I/Punk_Rock_Opera_-_Punk_Rock_Opera_Vol_I_-_12_Devils_in_the_Airwaves/",
+        "url": "https://freemusicarchive.org/track/Punk_Rock_Opera_-_Punk_Rock_Opera_Vol_I_-_12_Devils_in_the_Airwaves/stream/",
+        "sha256": "4891ca6571117e7495556273f466aa2d50cca9117860377c86d4ca11347384b6"
+      },
+      {
+        "id": "140662",
+        "artist": "Christianne",
+        "title": "Games",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Christianne/Games/Games/",
+        "url": "https://freemusicarchive.org/track/Games/stream/",
+        "sha256": "83043feb2a9972c8b5ec90886843edf2171f6b921331d92a4403eb1cc06e2cc9"
+      },
+      {
+        "id": "141600",
+        "artist": "Nangdo",
+        "title": "Explosion (Soul)",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Nangdo/Chrome/06_Explosion_Soul/",
+        "url": "https://freemusicarchive.org/track/06_Explosion_Soul/stream/",
+        "sha256": "d282a3bded3358bffa3337864f31a87fa5b5d835e8975beeae897314a33d244e"
+      },
+      {
+        "id": "142316",
+        "artist": "J Hacha De Zola",
+        "title": "Death Rap",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/J_Hacha_de_Zola/Escape_From_Fat_Kat_City/Death_Rap/",
+        "url": "https://freemusicarchive.org/track/Death_Rap/stream/",
+        "sha256": "81abfe83827954638ded58ebf24aaea1550ea8a749c018b803cab128a2a4d2d7"
+      },
+      {
+        "id": "144635",
+        "artist": "Luce Lutu",
+        "title": "That Soul",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Luce/MUZM_SZN/LUCE_-_04_-_THAT_SOUL/",
+        "url": "https://freemusicarchive.org/track/LUCE_-_04_-_THAT_SOUL/stream/",
+        "sha256": "453a05b83d3416c171d5e6253002a50135ffb94f51e85d69971780604abb83fb"
+      },
+      {
+        "id": "145003",
+        "artist": "Finn Anderson",
+        "title": "In The Gods",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Finn_Anderson/Uncharted_Lands_EP/Finn_Anderson_-_Uncharted_Lands_EP_-_03_In_The_Gods/",
+        "url": "https://freemusicarchive.org/track/Finn_Anderson_-_Uncharted_Lands_EP_-_03_In_The_Gods/stream/",
+        "sha256": "ec769ac10c6a5e1ab3251c5362753fb2af627dff8231c6e1c88553d8034bd60b"
+      },
+      {
+        "id": "145004",
+        "artist": "Finn Anderson",
+        "title": "Hitchcock",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Finn_Anderson/Uncharted_Lands_EP/Finn_Anderson_-_Uncharted_Lands_EP_-_02_Hitchcock/",
+        "url": "https://freemusicarchive.org/track/Finn_Anderson_-_Uncharted_Lands_EP_-_02_Hitchcock/stream/",
+        "sha256": "b73938b842af7d20d41e8b0c6e538b2aeed5604cd0afdd2d784a0fe5821a63b9"
+      },
+      {
+        "id": "149405",
+        "artist": "Punk Rock Opera",
+        "title": "Roach-Man",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Punk_Rock_Opera/Nerve_Damage/Punk_Rock_Opera_-_The_Bad_Plants_-_Nerve_Damage_-1982-_Album_-_02_Roach-Man/",
+        "url": "https://freemusicarchive.org/track/Punk_Rock_Opera_-_The_Bad_Plants_-_Nerve_Damage_-1982-_Album_-_02_Roach-Man/stream/",
+        "sha256": "a0e3abe306f85fb7759e1b7becbaf1495ca233ec01e0dc65f459a53eda613383"
+      },
+      {
+        "id": "156304",
+        "artist": "Finn Anderson",
+        "title": "Holding Out For You",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Finn_Anderson/Oceanic/Holding_Out_For_You_LMS_MASTER/",
+        "url": "https://freemusicarchive.org/track/Holding_Out_For_You_LMS_MASTER/stream/",
+        "sha256": "f8517a9a757220e027f7d55d375bee3de76bc2fc568fe1a9088da39c008c1ebf"
+      },
+      {
+        "id": "156305",
+        "artist": "Finn Anderson",
+        "title": "Your Sweet Love",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Finn_Anderson/Oceanic/Your_Sweet_Love_LMS_MASTER/",
+        "url": "https://freemusicarchive.org/track/Your_Sweet_Love_LMS_MASTER/stream/",
+        "sha256": "4b25a344a613e74546bb06f2adf88295f5f9a8e6946f332bbbf9675063dd55e6"
+      },
+      {
+        "id": "158678",
+        "artist": "Axletree",
+        "title": "Bluebell (Acoustic)",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Axletree/Sunset_EP/Bluebell_Acoustic/",
+        "url": "https://freemusicarchive.org/track/Bluebell_Acoustic/stream/",
+        "sha256": "80342652eb23dbb6c42448ef3eeb67c761f41ecb44e051c83b1e62988a45de27"
+      },
+      {
+        "id": "159607",
+        "artist": "Damiano Baldoni",
+        "title": "Metal Trance",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Damiano_Baldoni/Old_Beat/Metal_Trance/",
+        "url": "https://freemusicarchive.org/track/Metal_Trance/stream/",
+        "sha256": "4cf40335e042b81df88c187142445b664ce88dd4c540652431f8e430985246db"
+      },
+      {
+        "id": "163417",
+        "artist": "Frederic Lardon",
+        "title": "Kaotik ice cream truck reggae",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/Frederic_Lardon/Robots_Feelings/Frederic_Lardon_-_Robots_Feelings_-_14_Kaotik_ice_cream_truck_reggae/",
+        "url": "https://freemusicarchive.org/track/Frederic_Lardon_-_Robots_Feelings_-_14_Kaotik_ice_cream_truck_reggae/stream/",
+        "sha256": "79774b8e22cba7a59e1d05ea1434040940e3dcd0766cd2282416814e27d129d4"
+      },
+      {
+        "id": "163763",
+        "artist": "Axletree",
+        "title": "Dragon Country (Apple & Clove) Vocal Version",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Axletree/Dragon_EP/Dragon_Country_Apple_and_Clove_Vocal_Version_1861/",
+        "url": "https://freemusicarchive.org/track/Dragon_Country_Apple_and_Clove_Vocal_Version_1861/stream/",
+        "sha256": "494935dbd52cfc7b42755c4c93a4cf3b76c1548de06ffcdd96d4a1fce263df1d"
+      },
+      {
+        "id": "163764",
+        "artist": "Axletree",
+        "title": "Ailsa's Lullaby Vocal Version",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Axletree/Dragon_EP/Ailsas_Lullaby_Vocal_Version_1744/",
+        "url": "https://freemusicarchive.org/track/Ailsas_Lullaby_Vocal_Version_1744/stream/",
+        "sha256": "9f0a47d4c589fbb0b8cfe4c8073cf13e27aeec287929746aea2cc751174414bb"
+      },
+      {
+        "id": "172061",
+        "artist": "Mild Wild",
+        "title": "Ghost Notes",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Mild_Wild/a_Ghost_Notes_b_Radio_Song/Ghost_Notes_MP3/",
+        "url": "https://freemusicarchive.org/track/Ghost_Notes_MP3/stream/",
+        "sha256": "05bbdc59adf748489bf12a241de002ea79b1c782db19fb92397fe6e4cd45f2d9"
+      },
+      {
+        "id": "172062",
+        "artist": "Mild Wild",
+        "title": "Radio Song",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Mild_Wild/a_Ghost_Notes_b_Radio_Song/Radio_Song_MP3/",
+        "url": "https://freemusicarchive.org/track/Radio_Song_MP3/stream/",
+        "sha256": "02ed7182b4f706217084a91a086236428b158fe6f4522e3cbc96879633581e05"
+      },
+      {
+        "id": "172584",
+        "artist": "Frederic Lardon",
+        "title": "Kaotik ice cream truck reggae",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/Frederic_Lardon/Best_Of__Pick_Your_Player/Frederic_Lardon_-_Best_Of_-_Pick_Your_Player_-_30_Kaotik_ice_cream_truck_reggae/",
+        "url": "https://freemusicarchive.org/track/Frederic_Lardon_-_Best_Of_-_Pick_Your_Player_-_30_Kaotik_ice_cream_truck_reggae/stream/",
+        "sha256": "9f9ab291a59969acb149fe5f9a3421d311a434407ece3a4e987de5066539142f"
+      },
+      {
+        "id": "175190",
+        "artist": "Andrew Codeman",
+        "title": "Woken up from a cold",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Andrew_Codeman/Ice_Country/Andrew_Codeman_Ice_Country_01_Woken_up_from_a_cold/",
+        "url": "https://freemusicarchive.org/track/Andrew_Codeman_Ice_Country_01_Woken_up_from_a_cold/stream/",
+        "sha256": "647e0c8545b1e032f08f8c834bbed1f4d9c26aadc1798bdf58dd2974f43f0205"
+      },
+      {
+        "id": "175191",
+        "artist": "Andrew Codeman",
+        "title": "Minus 1",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Andrew_Codeman/Ice_Country/Andrew_Codeman_Ice_Country_02_Minus_1/",
+        "url": "https://freemusicarchive.org/track/Andrew_Codeman_Ice_Country_02_Minus_1/stream/",
+        "sha256": "0b7ded6025edb35e5f452696f98511841b1526140617893f7a023019cfe32fed"
+      },
+      {
+        "id": "175195",
+        "artist": "Andrew Codeman",
+        "title": "Sunset",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Andrew_Codeman/Ice_Country/Andrew_Codeman_Ice_Country_06_Sunset/",
+        "url": "https://freemusicarchive.org/track/Andrew_Codeman_Ice_Country_06_Sunset/stream/",
+        "sha256": "3ec097a1001b98305680b057b56c7d23b4877f4e77b00f27b0d5aea090051c7d"
+      },
+      {
+        "id": "175196",
+        "artist": "Andrew Codeman",
+        "title": "Chiaroscuro",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Andrew_Codeman/Ice_Country/Andrew_Codeman_Ice_Country_07_Chiaroscuro/",
+        "url": "https://freemusicarchive.org/track/Andrew_Codeman_Ice_Country_07_Chiaroscuro/stream/",
+        "sha256": "6ece7dbfa718f9ad79adc9e48511739eeff291084e1002e4037fc0bb28be2a5e"
+      },
+      {
+        "id": "175515",
+        "artist": "Mack Aroni",
+        "title": "My Soul",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Mack_Aroni/Lowfi_Spirit/My_Soul/",
+        "url": "https://freemusicarchive.org/track/My_Soul/stream/",
+        "sha256": "987d497d48fdb2dc590d68fab4c03d8623e0e84b9390afb7f518718850a61b56"
+      },
+      {
+        "id": "178576",
+        "artist": "Keshco",
+        "title": "Weapons Expo (downbeat reggae)",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Keshco/Filmmakers_Reference_Kit_Volume_2/Weapons_Expo_downbeat_reggae/",
+        "url": "https://freemusicarchive.org/track/Weapons_Expo_downbeat_reggae/stream/",
+        "sha256": "05556dc9c9df60e560915550f365fd6cfe74308f1266df9b6ef3852801d08927"
+      },
+      {
+        "id": "187387",
+        "artist": "Punk Rock Opera",
+        "title": "Guitar Lessons",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Punk_Rock_Opera/Punk_Rock_Opera_Vol_II/Punk_Rock_Opera_-_Punk_Rock_Opera_Vol_II_Album_-_02_Guitar_Lessons/",
+        "url": "https://freemusicarchive.org/track/Punk_Rock_Opera_-_Punk_Rock_Opera_Vol_II_Album_-_02_Guitar_Lessons/stream/",
+        "sha256": "4514e968ddf95b442a58376f78e62efd5a894fdc6d0f84b5f36a0de24b49fee7"
+      },
+      {
+        "id": "187389",
+        "artist": "Punk Rock Opera",
+        "title": "In the Pines",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Punk_Rock_Opera/Punk_Rock_Opera_Vol_II/Punk_Rock_Opera_-_Punk_Rock_Opera_Vol_II_Album_-_04_In_the_Pines/",
+        "url": "https://freemusicarchive.org/track/Punk_Rock_Opera_-_Punk_Rock_Opera_Vol_II_Album_-_04_In_the_Pines/stream/",
+        "sha256": "a76d3f0a0e0093c6b3573891c69f0036fa19274e589c29c3e50571090fa6ba01"
+      },
+      {
+        "id": "192644",
+        "artist": "Mild Wild",
+        "title": "Sid's Ballad",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Mild_Wild/a-sids-ballad-b-new-home/sids-ballad/",
+        "url": "https://freemusicarchive.org/track/sids-ballad/stream/",
+        "sha256": "4d03a0d8ca209ec5ac77047a69a7ee4bacd4e9649728ee9b3d4629b92710b0ac"
+      },
+      {
+        "id": "192645",
+        "artist": "Mild Wild",
+        "title": "New Home",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Mild_Wild/a-sids-ballad-b-new-home/new-home/",
+        "url": "https://freemusicarchive.org/track/new-home/stream/",
+        "sha256": "41512ce0af7852eb0e71ad6b878f03f52f60a6c3482bb23980d9ecb7b7ab0a51"
+      },
+      {
+        "id": "197258",
+        "artist": "John Bartmann",
+        "title": "Latin Village Party",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/John_Bartmann/lime-green-assets/latin-village-party/",
+        "url": "https://freemusicarchive.org/track/latin-village-party/stream/",
+        "sha256": "63e8a31ad5640167ddff12446af886ab7ca73170da231cb9e12c4b19c10c1218"
+      },
+      {
+        "id": "198385",
+        "artist": "Anthem of Rain",
+        "title": "Leave The Country (Instrumental)",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/anthem-of-rain/freedom/leave-the-country-instrumental/",
+        "url": "https://freemusicarchive.org/track/leave-the-country-instrumental/stream/",
+        "sha256": "d98745edb3957463585968f566f56747c241ead3e0befa80ed41664eefe88289"
+      },
+      {
+        "id": "198386",
+        "artist": "Anthem of Rain",
+        "title": "Leave The Country",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/anthem-of-rain/freedom/leave-the-country/",
+        "url": "https://freemusicarchive.org/track/leave-the-country/stream/",
+        "sha256": "d180d69c5e03e9913ac3a55b57aac87a4c6f3cc9df30933443d2fccf0add4491"
+      },
+      {
+        "id": "199901",
+        "artist": "Evan Schaeffer",
+        "title": "Over-Soul",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Evan_Schaeffer/afterthought/over-soul/",
+        "url": "https://freemusicarchive.org/track/over-soul/stream/",
+        "sha256": "a604e8a9bd6b74204559c6120d6ef07352a7a15af676b979f81862a7880dfa32"
+      },
+      {
+        "id": "204746",
+        "artist": "SUPERARE",
+        "title": "Put On",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/superare/v/put-on/",
+        "url": "https://freemusicarchive.org/track/put-on/stream/",
+        "sha256": "af3e7910427cb42ed6d8638d631942a50481bf0bea318ac644d382829ff1ae89"
+      },
+      {
+        "id": "204796",
+        "artist": "Tadz",
+        "title": "Euphoric Love",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/tadz/ryencleurlpss/euphoric-love/",
+        "url": "https://freemusicarchive.org/track/euphoric-love/stream/",
+        "sha256": "dbb890f58ef7348a76357f02cc75c3dd300f86e3dff79b5492e57794d1d4f221"
+      },
+      {
+        "id": "209456",
+        "artist": "The Sensational Country Blues Wonders!",
+        "title": "Second Fiddle To A Steel Guitar",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/the-sensational-country-blues-wonders/the-world-will-break-your-heart/second-fiddle-to-a-steel-guitar/",
+        "url": "https://freemusicarchive.org/track/second-fiddle-to-a-steel-guitar/stream/",
+        "sha256": "e63d1ff0901484ed92e47114869eb85e924d41235e1e1c245086c80839d34159"
+      },
+      {
+        "id": "209457",
+        "artist": "The Sensational Country Blues Wonders!",
+        "title": "I'm Afraid Of Every Goddamn Thing",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/the-sensational-country-blues-wonders/the-world-will-break-your-heart/im-afraid-of-every-goddamn-thing/",
+        "url": "https://freemusicarchive.org/track/im-afraid-of-every-goddamn-thing/stream/",
+        "sha256": "b6ead5f3f7655dc8dfb00cd3a2855ef8cd165d1dda2ae7f1104e5aaba85bfe60"
+      },
+      {
+        "id": "209458",
+        "artist": "The Sensational Country Blues Wonders!",
+        "title": "I Can Hear The Music Play",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/the-sensational-country-blues-wonders/the-world-will-break-your-heart/i-can-hear-the-music-play/",
+        "url": "https://freemusicarchive.org/track/i-can-hear-the-music-play/stream/",
+        "sha256": "2343b17133d1cc15e96de05d86b59c8fbf6d7613a9f76242f7011ad103b5ff76"
+      },
+      {
+        "id": "209464",
+        "artist": "The Sensational Country Blues Wonders!",
+        "title": "My Baby Stabbed Me With A Steak Knife",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/the-sensational-country-blues-wonders/the-world-will-break-your-heart/my-baby-stabbed-me-with-a-steak-knife/",
+        "url": "https://freemusicarchive.org/track/my-baby-stabbed-me-with-a-steak-knife/stream/",
+        "sha256": "253a9df16f4e15f34a4fa5b287262dcda62ec95514383cd7223033e2bece7e80"
+      },
+      {
+        "id": "209476",
+        "artist": "Fontoyard",
+        "title": "5.Farmer Marcus - Lonely.mp3",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/fontoyard/farmer-marcus-inna-yard-diversity/5farmer-marcus-lonelymp3/",
+        "url": "https://freemusicarchive.org/track/5farmer-marcus-lonelymp3/stream/",
+        "sha256": "12492202f84e420be8b9ff15cc15530a89c60ae7ea7860d7e1d8ac2787f20ebd"
+      },
+      {
+        "id": "212033",
+        "artist": "Tadz",
+        "title": "Infatuation",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/tadz/2020-2/infatuation/",
+        "url": "https://freemusicarchive.org/track/infatuation/stream/",
+        "sha256": "cc3d7d8eccb53e2f0079aa88c68f4d794848c07498a331553c757216c93b8bec"
+      },
+      {
+        "id": "212506",
+        "artist": "Tadz",
+        "title": "You (I Just Wanna)",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/tadz/the-motherland/you-i-just-wanna/",
+        "url": "https://freemusicarchive.org/track/you-i-just-wanna/stream/",
+        "sha256": "30b2eb26938f35cc47710b4469c57ae52a3173caf4584880b1c4277b58a04417"
+      },
+      {
+        "id": "215082",
+        "artist": "Origami Repetika",
+        "title": "Rocky Road To The Country",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Origami_Repetika/rocky-road-to-the-country/rocky-road-to-the-country/",
+        "url": "https://freemusicarchive.org/track/rocky-road-to-the-country/stream/",
+        "sha256": "8a5d4b05b464bd13392811e6d634169fe93c9b4f17c44a0664a23e968763036a"
+      },
+      {
+        "id": "215083",
+        "artist": "Origami Repetika",
+        "title": "Princess Story",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Origami_Repetika/rocky-road-to-the-country/princess-story/",
+        "url": "https://freemusicarchive.org/track/princess-story/stream/",
+        "sha256": "9a2506cfde9a0492a48dbd14983a60c830c9a311c08620b23ba000c35b903532"
+      },
+      {
+        "id": "215084",
+        "artist": "Origami Repetika",
+        "title": "Rayr a y",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Origami_Repetika/rocky-road-to-the-country/rayr-a-y/",
+        "url": "https://freemusicarchive.org/track/rayr-a-y/stream/",
+        "sha256": "f6ff80b796fe44e9eed57d953af9e406b4e60f87d2a74115f87a3f8901eeeff1"
+      },
+      {
+        "id": "215085",
+        "artist": "Origami Repetika",
+        "title": "Rescue Beaver",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Origami_Repetika/rocky-road-to-the-country/rescue-beaver/",
+        "url": "https://freemusicarchive.org/track/rescue-beaver/stream/",
+        "sha256": "8121e9150a99b2698e4c91dd3c18ce99cf9134e7d683f63092bb42ac2f263259"
+      },
+      {
+        "id": "215641",
+        "artist": "Mr Smith",
+        "title": "Punk Rock Holiday",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/mr-smith/fever-dreams-1/punk-rock-holiday/",
+        "url": "https://freemusicarchive.org/track/punk-rock-holiday/stream/",
+        "sha256": "d4bff70e5f61410e43f71ede39ef08b17aaa1f7b4a1094980ab4ca408083fa7b"
+      },
+      {
+        "id": "215844",
+        "artist": "Magenta Six",
+        "title": "Disco 2",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/magenta-six/dance-disco/disco-2/",
+        "url": "https://freemusicarchive.org/track/disco-2/stream/",
+        "sha256": "b078801b6afdf4848e73260b4b1e004007bba92782395a5fc3bb1035ebc589ac"
+      },
+      {
+        "id": "215846",
+        "artist": "Magenta Six",
+        "title": "Disco 1",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/magenta-six/dance-disco/disco-1/",
+        "url": "https://freemusicarchive.org/track/disco-1/stream/",
+        "sha256": "e390c1724376de464e754ee79c21693d69a4db7981a5498de680bcfc800668c3"
+      },
+      {
+        "id": "218657",
+        "artist": "Zane Little",
+        "title": "Always and Forever",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/zane-little/-2/always-and-forever/",
+        "url": "https://freemusicarchive.org/track/always-and-forever/stream/",
+        "sha256": "0eaba2d310f0708bf02f7b10640ed4578be2005b3d63a72fa92fdf483df6d47d"
+      },
+      {
+        "id": "220159",
+        "artist": "Naishe",
+        "title": "Soul Searcher",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/naishe/once-upon-a-time/soul-searcher-1/",
+        "url": "https://freemusicarchive.org/track/soul-searcher-1/stream/",
+        "sha256": "f244701ff76a83309c2ce659e8612f986f91bb9c19e58e94935607651773fe42"
+      },
+      {
+        "id": "222159",
+        "artist": "Mark Wilson X",
+        "title": "Solace Acoustic",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/mark-wilson-x/quiet-moods/solace-acoustic/",
+        "url": "https://freemusicarchive.org/track/solace-acoustic/stream/",
+        "sha256": "b289434f6f2ce04ab8ee832800233e2560764260cc614ebef2ad7c34fb17a19e"
+      },
+      {
+        "id": "222176",
+        "artist": "Sapio",
+        "title": "The End",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/sapio/sapio/the-end-5/",
+        "url": "https://freemusicarchive.org/track/the-end-5/stream/",
+        "sha256": "969fd2d0880c515018db836802560a5df0e3e564d010f617c153e065eb5b2fea"
+      },
+      {
+        "id": "222179",
+        "artist": "Sapio",
+        "title": "Topless",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/sapio/sapio/topless/",
+        "url": "https://freemusicarchive.org/track/topless/stream/",
+        "sha256": "498cbc66e27ca63a74dd520ea7715023faa3c647829d0b9d9c44779b709ec63f"
+      },
+      {
+        "id": "222180",
+        "artist": "Sapio",
+        "title": "Tonight",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/sapio/sapio/tonight/",
+        "url": "https://freemusicarchive.org/track/tonight/stream/",
+        "sha256": "de576d86133c3bffa1e0f186e98cefd5004aaf51616e5e618d76fdf3ce12163e"
+      },
+      {
+        "id": "222182",
+        "artist": "Sapio",
+        "title": "Introvert",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/sapio/sapio/introvert-1/",
+        "url": "https://freemusicarchive.org/track/introvert-1/stream/",
+        "sha256": "a3af31c386bbae2c37d962a317d74eec3b6dca001c6702f6662bc34821557ca2"
+      },
+      {
+        "id": "222225",
+        "artist": "Tadiwanaishe",
+        "title": "Psychic",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/tadiwanaishe/wi-fi/psychic-1/",
+        "url": "https://freemusicarchive.org/track/psychic-1/stream/",
+        "sha256": "c3a0da7fdf801d2e85cc5c67f616da4303767bc732340f5b6e7d0e962bf17ad8"
+      },
+      {
+        "id": "222243",
+        "artist": "Tadz",
+        "title": "Good Ole Days",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/tadz/the-1985-high-on-life-ep/good-ole-days/",
+        "url": "https://freemusicarchive.org/track/good-ole-days/stream/",
+        "sha256": "7cd1c5e4d0735d7ef36b00ba99c089a68cca960a7464446373a86f063a9e9308"
+      },
+      {
+        "id": "222919",
+        "artist": "Pierce Murphy",
+        "title": "Heart Like A Wave",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Pierce_Murphy/this-is-pretty-good-content-for-such-a-bad-algorithm/heart-like-a-wave/",
+        "url": "https://freemusicarchive.org/track/heart-like-a-wave/stream/",
+        "sha256": "3b14e21219c5241177dd462beee9abb3cd61c493d3bc3a923860844a82bfb5cd"
+      },
+      {
+        "id": "222922",
+        "artist": "Pierce Murphy",
+        "title": "Romance And Religion",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Pierce_Murphy/this-is-pretty-good-content-for-such-a-bad-algorithm/romance-and-religion/",
+        "url": "https://freemusicarchive.org/track/romance-and-religion/stream/",
+        "sha256": "5e3b7696b58bbb88ead3d3cf50969a549440e7afe8fbbb5fdbd365072a252019"
+      },
+      {
+        "id": "225652",
+        "artist": "Piki",
+        "title": "Lighter Soul",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/piki/lighter-soul/lighter-soul/",
+        "url": "https://freemusicarchive.org/track/lighter-soul/stream/",
+        "sha256": "3805131ebb85fd6069ff280870cec75439f415c6aa22178ec1a8ff153babaf40"
+      },
+      {
+        "id": "225654",
+        "artist": "Piki",
+        "title": "Don't",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/piki/lighter-soul/dont/",
+        "url": "https://freemusicarchive.org/track/dont/stream/",
+        "sha256": "873675d19db5b23fafa803c5ed5e79792b52913812b7bad800d98794f20df8d4"
+      },
+      {
+        "id": "227182",
+        "artist": "Mr Smith",
+        "title": "Neo Soul",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/mr-smith/a-new-roar/neo-soul/",
+        "url": "https://freemusicarchive.org/track/neo-soul/stream/",
+        "sha256": "e6ecc231f4a225613822e904619a7c48e541e31a65db969e1b4ad27751390d33"
+      },
+      {
+        "id": "229201",
+        "artist": "SUPERARE",
+        "title": "Vows",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/superare/aliens-cyborgs/vows/",
+        "url": "https://freemusicarchive.org/track/vows/stream/",
+        "sha256": "637585218bc5bdce29774e27a523c1e63a8771c4b91bb914fa0c85d66d1789ca"
+      },
+      {
+        "id": "229230",
+        "artist": "SUPERARE",
+        "title": "Friday",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/superare/pop-sensation/friday/",
+        "url": "https://freemusicarchive.org/track/friday/stream/",
+        "sha256": "29db582730d13f87af22ba93fd69d5862707ea2d740623aa5eef041f502cdeba"
+      },
+      {
+        "id": "229231",
+        "artist": "SUPERARE",
+        "title": "Replay",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/superare/pop-sensation/replay/",
+        "url": "https://freemusicarchive.org/track/replay/stream/",
+        "sha256": "9980a9a8eae2dfe30f3766610651a4c928d04e968cf8145761b37f9bd0b2987f"
+      },
+      {
+        "id": "229854",
+        "artist": "Tadiwanaishe",
+        "title": "Remote [Ballad]",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/tadiwanaishe//remote-ballad/",
+        "url": "https://freemusicarchive.org/track/remote-ballad/stream/",
+        "sha256": "d84c1f1d87ecd7e66f05b93e1d119da8fa99b55d19c709c12feac549bf50d2d8"
+      },
+      {
+        "id": "233107",
+        "artist": "Robert Coulombe",
+        "title": "Soul Breed",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/robert-coulombe/unstable-mind/soul-breed/",
+        "url": "https://freemusicarchive.org/track/soul-breed/stream/",
+        "sha256": "75d86da34e9ca5118abf5419965af1c1af7e7398ee495aa7ccc3dbc8ed7c013c"
+      },
+      {
+        "id": "233131",
+        "artist": "Robert Coulombe",
+        "title": "Soul Taker",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/robert-coulombe/soul-taker/soul-taker/",
+        "url": "https://freemusicarchive.org/track/soul-taker/stream/",
+        "sha256": "cd0487af2550cc41e58e1210be41c4388cadceae637612f8f41376bfd8150aa5"
+      },
+      {
+        "id": "233134",
+        "artist": "Robert Coulombe",
+        "title": "Apparatus",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/robert-coulombe/soul-taker/apparatus-2/",
+        "url": "https://freemusicarchive.org/track/apparatus-2/stream/",
+        "sha256": "962a7c7f16c7bfc424626af15bbba2626dd7b84468d944b3d44df1ec2656940d"
+      },
+      {
+        "id": "236955",
+        "artist": "Pierce Murphy",
+        "title": "Persimmon",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Pierce_Murphy/fellow-traveler/persimmon/",
+        "url": "https://freemusicarchive.org/track/persimmon/stream/",
+        "sha256": "0a81ebe85a9a0e0015e836885edf0cfd111c9166070a1a50e89debdd039b030a"
+      },
+      {
+        "id": "236957",
+        "artist": "Pierce Murphy",
+        "title": "Any Single Thing",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/Pierce_Murphy/fellow-traveler/any-single-thing/",
+        "url": "https://freemusicarchive.org/track/any-single-thing/stream/",
+        "sha256": "18bc9d7a751b5a9515f6333193ab9e8e7d18a4451ac9db04bc37307044ee83fd"
+      },
+      {
+        "id": "237639",
+        "artist": "A. Cooper",
+        "title": "Blue",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/a-cooper//blue-4/",
+        "url": "https://freemusicarchive.org/track/blue-4/stream/",
+        "sha256": "7c6f0c9044fc23b58cfbd5de52fe9b6fcac3bdaa5fada7efedbecb96a6790bca"
+      },
+      {
+        "id": "239204",
+        "artist": "Marty Dandy",
+        "title": "BURNING SOUL",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/marty-dandy/visual-noise/burning-soul/",
+        "url": "https://freemusicarchive.org/track/burning-soul/stream/",
+        "sha256": "20bf5f3b7652130fc33a1fd3c6b5e9a3df2cbccf491e69a9049c4221840cfb13"
+      },
+      {
+        "id": "239351",
+        "artist": "American Darlings ( S.A.D. )",
+        "title": "Acoustic",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/american-darlings-sad/secret-griefs-2019/acoustic/",
+        "url": "https://freemusicarchive.org/track/acoustic/stream/",
+        "sha256": "415f39eb851b7e0d0e8d914ab6a9121499f24d059acbbcd19235c5134e20a2b9"
+      },
+      {
+        "id": "239624",
+        "artist": "American Darlings ( S.A.D. )",
+        "title": "Blues",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/american-darlings-sad/bandy-2018/blues/",
+        "url": "https://freemusicarchive.org/track/blues/stream/",
+        "sha256": "1f4a52c8bfe85212f18fd39469d15628db29007d9533c56e9f4070bc6d738f3a"
+      },
+      {
+        "id": "240645",
+        "artist": "Art Flower",
+        "title": "Art Flower - Gitano Waltz",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/art-flower/lets-rock/art-flower-gitano-waltz/",
+        "url": "https://freemusicarchive.org/track/art-flower-gitano-waltz/stream/",
+        "sha256": "698db4f4c0cdc98cb9a2590d433cb03b1b770b0d7840f6be564dc2c9026dbe5c"
+      },
+      {
+        "id": "243887",
+        "artist": "The Top One Percent",
+        "title": "06. Latin Fever.mp3",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/the-top-one-percent/time-capsule-instrumentals/06-latin-fevermp3/",
+        "url": "https://freemusicarchive.org/track/06-latin-fevermp3/stream/",
+        "sha256": "b396a1ba5a53eebb8fdeb4137c2f73e260486683e22752fadc059ebc7664cd96"
+      },
+      {
+        "id": "243925",
+        "artist": "The Top One Percent",
+        "title": "Soul Cry",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/the-top-one-percent/late-night-luxury/soul-cry/",
+        "url": "https://freemusicarchive.org/track/soul-cry/stream/",
+        "sha256": "62b6fb0c413a717d80646cda40d51fc96eb4022747f3fc8eb995210e902e0a32"
+      },
+      {
+        "id": "243948",
+        "artist": "1000 Handz",
+        "title": "Future",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-melodic-rap-instrumentals/future-3/",
+        "url": "https://freemusicarchive.org/track/future-3/stream/",
+        "sha256": "4083061593a45eb97fb4e65d0ab4db100aeb213f94343b81925b7589fac5c097"
+      },
+      {
+        "id": "245329",
+        "artist": "Mr Smith",
+        "title": "Desert Soul",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/mr-smith/kerplunk/desert-soul/",
+        "url": "https://freemusicarchive.org/track/desert-soul/stream/",
+        "sha256": "c838f0df6a567c6ad2ba36646a4a1f533a0dc1ed893641ebc33bd677c36d72a6"
+      },
+      {
+        "id": "246728",
+        "artist": "Music for Creators",
+        "title": "Peaceful Background Acoustic",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/fretbound/acoustic-background-music/peaceful-background-acoustic/",
+        "url": "https://freemusicarchive.org/track/peaceful-background-acoustic/stream/",
+        "sha256": "56c6687e3a364225db8ccdd528e47add57d1aef27f55e51786a5157d81ee7f80"
+      },
+      {
+        "id": "248245",
+        "artist": "1000 Handz",
+        "title": "Fine",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-melodic-rap-instrumentals/fine/",
+        "url": "https://freemusicarchive.org/track/fine/stream/",
+        "sha256": "12113c21ddc5b3e83e6a7c6965a631843bf1169f569494509e1a159aa46ca476"
+      },
+      {
+        "id": "248491",
+        "artist": "Music for Creators",
+        "title": "Upbeat Inspiring Folk Acoustic Guitar",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/fretbound/acoustic-background-music/upbeat-inspiring-folk-acoustic-guitar/",
+        "url": "https://freemusicarchive.org/track/upbeat-inspiring-folk-acoustic-guitar/stream/",
+        "sha256": "d6b52f40f9ebc3b9607c9e94a34fdb4cc1ba44848c42cb68e50e40fc151b219f"
+      },
+      {
+        "id": "248544",
+        "artist": "1000 Handz",
+        "title": "Around",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-melodic-rap-instrumentals/around-1/",
+        "url": "https://freemusicarchive.org/track/around-1/stream/",
+        "sha256": "eecbf901d51e9fd2e25f6b31e48c34f53fe1b1f24a6dfa741fc0693ebd34daee"
+      },
+      {
+        "id": "248552",
+        "artist": "Music for Creators",
+        "title": "Indie Corporate",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/fretbound/corporate-background-music-1/indie-corporate/",
+        "url": "https://freemusicarchive.org/track/indie-corporate/stream/",
+        "sha256": "8a3ff2ee0f50bafbb84d30e983d3a9593aa8d9ab89590e979cc43c85ef4e062b"
+      },
+      {
+        "id": "249495",
+        "artist": "Music for Creators",
+        "title": "Enjoy Your Life - Happy Acoustic Pop",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/fretbound/acoustic-background-music/enjoy-your-life-happy-acoustic-pop/",
+        "url": "https://freemusicarchive.org/track/enjoy-your-life-happy-acoustic-pop/stream/",
+        "sha256": "4072c94c073e28380c69135dd2a425e2126bbb09059b5666394e8529060bcf0e"
+      },
+      {
+        "id": "250911",
+        "artist": "Wren West",
+        "title": "The Country Side",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/carlos-javed-1/natures-sacred-symphony-continues/the-country-side/",
+        "url": "https://freemusicarchive.org/track/the-country-side/stream/",
+        "sha256": "a19b9f5f5e1e892a2915b02e1c3e8217610b1ba5b0e40512ca7df5917749a0c1"
+      },
+      {
+        "id": "251522",
+        "artist": "1000 Handz",
+        "title": "Bengal",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-melodic-rap-instrumentals/bengal/",
+        "url": "https://freemusicarchive.org/track/bengal/stream/",
+        "sha256": "db99b4fecd88043d96bf01687ee55d49b55888b9141602f96c2fb986804a60e1"
+      },
+      {
+        "id": "251667",
+        "artist": "Joseph Sacco",
+        "title": "Culture Vultures",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/joseph-sacco/pop-hip-hop-throwback/culture-vultures/",
+        "url": "https://freemusicarchive.org/track/culture-vultures/stream/",
+        "sha256": "a78ce15de98a161591a22a2358e0fc0a86a5e8847735eb94d2c9dcc81d4230b6"
+      },
+      {
+        "id": "251670",
+        "artist": "Joseph Sacco",
+        "title": "Hip Hop Dubs",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/joseph-sacco/pop-hip-hop-throwback/hip-hop-dubs/",
+        "url": "https://freemusicarchive.org/track/hip-hop-dubs/stream/",
+        "sha256": "0a27011284e8b1591571dce4041a243b81fb7e7ab86a40cc45923c02466f20d1"
+      },
+      {
+        "id": "251671",
+        "artist": "Joseph Sacco",
+        "title": "Industry Happy Go",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/joseph-sacco/pop-hip-hop-throwback/industry-happy-go/",
+        "url": "https://freemusicarchive.org/track/industry-happy-go/stream/",
+        "sha256": "e018850793fce4bc70858da35674628d346d7d1c29cd52c23a144ae81498b81f"
+      },
+      {
+        "id": "251673",
+        "artist": "Joseph Sacco",
+        "title": "Rap Beat [On Fire]",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/joseph-sacco/pop-hip-hop-throwback/rap-beat-on-fire/",
+        "url": "https://freemusicarchive.org/track/rap-beat-on-fire/stream/",
+        "sha256": "105e55de566ca08d486e49899334c89e1e2f090efe16e88f0520b694e9739d7f"
+      },
+      {
+        "id": "252109",
+        "artist": "Anthem of Rain",
+        "title": "Chemicals",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/anthem-of-rain/freedom/chemicals/",
+        "url": "https://freemusicarchive.org/track/chemicals/stream/",
+        "sha256": "17ae88df3141f34555f26506590d17adebe59e838da3ae0ca7f0c1c37eb62c76"
+      },
+      {
+        "id": "260395",
+        "artist": "Melatronic",
+        "title": "Acoustic love",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/melatronic-1/acoustic-folk-background-1/acoustic-love/",
+        "url": "https://freemusicarchive.org/track/acoustic-love/stream/",
+        "sha256": "2c0202767f654e69f923a9bd3419a978456698e931367b73b56a7c1842b31edf"
+      },
+      {
+        "id": "264988",
+        "artist": "Mark Lingard",
+        "title": "acoustic guitar",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/mark-lingard/reflections-1/acoustic-guitar/",
+        "url": "https://freemusicarchive.org/track/acoustic-guitar/stream/",
+        "sha256": "4ffa8b571be10f7c2237cf6f4b46cd5dab0a6ff193a99a2cc080f90d54b210bb"
+      },
+      {
+        "id": "266568",
+        "artist": "Pamela Yuen",
+        "title": "When I Awake",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/pamela-yuen/indie-chillout/when-i-awake/",
+        "url": "https://freemusicarchive.org/track/when-i-awake/stream/",
+        "sha256": "84d5caa77db2f0a4b0eb1adbf7e8f9f4bbca214c375b3dccfd5559e816097064"
+      },
+      {
+        "id": "267292",
+        "artist": "Pamela Yuen",
+        "title": "A Kind Of Delight",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/pamela-yuen/indie-chillout/a-kind-of-delight/",
+        "url": "https://freemusicarchive.org/track/a-kind-of-delight/stream/",
+        "sha256": "6697c2122cfb9bb26a491434e9531fad881c089ebbd97ef6c06f4d16beb52809"
+      },
+      {
+        "id": "268282",
+        "artist": "Pamela Yuen",
+        "title": "Last Memory Of You",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/pamela-yuen/indie-chillout/last-memory-of-you/",
+        "url": "https://freemusicarchive.org/track/last-memory-of-you/stream/",
+        "sha256": "cb306e18b21ffc6276e04860fc93b13ad6f6dbba1e97209d3902e89b87eededf"
+      },
+      {
+        "id": "268546",
+        "artist": "Pamela Yuen",
+        "title": "That's Easy",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/pamela-yuen/indie-chillout/thats-easy/",
+        "url": "https://freemusicarchive.org/track/thats-easy/stream/",
+        "sha256": "65bfe382ff6b6c998376ccf84beddeea94fed476f44f3d8c30ea066080de1afd"
+      },
+      {
+        "id": "269085",
+        "artist": "The Top One Percent",
+        "title": "Forever Yours",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/the-top-one-percent//forever-yours/",
+        "url": "https://freemusicarchive.org/track/forever-yours/stream/",
+        "sha256": "3690b1e2112e6200af0ac2a6d094861aa4d89ec045f47e172af13296d1fdf411"
+      },
+      {
+        "id": "270435",
+        "artist": "Geoff Harvey - Purple Planet Music",
+        "title": "Latin Love Affair",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/afterglow/latin-love-affair-1/",
+        "url": "https://freemusicarchive.org/track/latin-love-affair-1/stream/",
+        "sha256": "50e01657aaa1ab2046b4585288493ecab5ac45d4db864f32558ec31c7eaec17a"
+      },
+      {
+        "id": "270802",
+        "artist": "Geoff Harvey - Purple Planet Music",
+        "title": "Country Ways",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/madcap-schemes/country-ways/",
+        "url": "https://freemusicarchive.org/track/country-ways/stream/",
+        "sha256": "a2d840fc2b48e1273a7f6e36e2a67e77330091359e5cb8bf0c13ce899ea229b5"
+      },
+      {
+        "id": "271294",
+        "artist": "Geoff Harvey - Purple Planet Music",
+        "title": "Soul Train",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/open-road/soul-train-1/",
+        "url": "https://freemusicarchive.org/track/soul-train-1/stream/",
+        "sha256": "188ca23684d882476c1d08edfa87f4a90f5a7e637a496fd033922bcf805f3487"
+      },
+      {
+        "id": "272685",
+        "artist": "Geoff Harvey - Purple Planet Music",
+        "title": "African Folk Scene",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/african-life-1/african-folk-scene-1/",
+        "url": "https://freemusicarchive.org/track/african-folk-scene-1/stream/",
+        "sha256": "ad92a05712a1bd27f3ca3f8537ff34231daf288f2ed8a83dbe88c67bedc77306"
+      },
+      {
+        "id": "273495",
+        "artist": "The Top One Percent",
+        "title": "What I want",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/the-top-one-percent//what-i-want/",
+        "url": "https://freemusicarchive.org/track/what-i-want/stream/",
+        "sha256": "8a2a4bcfff2bc0f8c3d8d1bc533b58eed88c97d0ed469d9ea35e70e18192adcf"
+      },
+      {
+        "id": "273704",
+        "artist": "Daniel William Lawrence",
+        "title": "Ghostman Blues - Full Album - Traditional, Instrumental Blues Album",
+        "license": "CC0",
+        "page": "https://freemusicarchive.org/music/daniel-william-lawrence/ghostman-blues-full-album-traditional-instrumental-blues/ghostman-blues-full-album-traditional-instrumental-blues-album/",
+        "url": "https://freemusicarchive.org/track/ghostman-blues-full-album-traditional-instrumental-blues-album/stream/",
+        "sha256": "d93fee9fc7765c4f7143d675a6eed9b92785dbe97eef08f2fd6a60d00392242f"
+      },
+      {
+        "id": "273891",
+        "artist": "Kemaktun",
+        "title": "The Ballad Of The Boneless Choir",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/kemaktun/kemaktuns-singles-volume-2/the-ballad-of-the-boneless-choir/",
+        "url": "https://freemusicarchive.org/track/the-ballad-of-the-boneless-choir/stream/",
+        "sha256": "6ed31460d5706072b7291a5b684979050409044c6367cbd458e271438414610b"
+      },
+      {
+        "id": "274050",
+        "artist": "A. Cooper",
+        "title": "Track 04",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/a-cooper/playlist-2/track-04/",
+        "url": "https://freemusicarchive.org/track/track-04/stream/",
+        "sha256": "45894be411006bb76406a3262b302698b39d311bdb4329977e6c91db13999344"
+      },
+      {
+        "id": "274060",
+        "artist": "A. Cooper",
+        "title": "Track 14",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/a-cooper/playlist-2/track-14/",
+        "url": "https://freemusicarchive.org/track/track-14/stream/",
+        "sha256": "05bfb2741dbcae455ec4f0b2b0b7b9be6dfd8bcbdb7b8d9662cdf8a35446864b"
+      },
+      {
+        "id": "274064",
+        "artist": "A. Cooper",
+        "title": "Track 18",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/a-cooper/playlist-2/track-18/",
+        "url": "https://freemusicarchive.org/track/track-18/stream/",
+        "sha256": "e983103dbae4d446302659228e8088518ee679ed449a5c413f1e9d92eca034cd"
+      },
+      {
+        "id": "280507",
+        "artist": "Melatronic",
+        "title": "Static Horizon",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/melatronic-1/stylish-hip-hop/static-horizon/",
+        "url": "https://freemusicarchive.org/track/static-horizon/stream/",
+        "sha256": "19740dc9f4f4411d6c3d50629aaf9eb1111de44a9c3261098a7b71a65a468f43"
+      },
+      {
+        "id": "280508",
+        "artist": "Melatronic",
+        "title": "lo-fi relax",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/melatronic-1/stylish-hip-hop/lo-fi-relax-1/",
+        "url": "https://freemusicarchive.org/track/lo-fi-relax-1/stream/",
+        "sha256": "6e2359530dd7b30548ee9fac6e00e03a3d969511b681627415fb8462d739c568"
+      },
+      {
+        "id": "280509",
+        "artist": "Melatronic",
+        "title": "Stylish hip hop",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/melatronic-1/stylish-hip-hop/stylish-hip-hop/",
+        "url": "https://freemusicarchive.org/track/stylish-hip-hop/stream/",
+        "sha256": "afcc7dcb533acc5298a2957961d2ac18025d2d9322b2aa1a610d548f51ac58d7"
+      },
+      {
+        "id": "287950",
+        "artist": "Veslair music",
+        "title": "The Mistletoe Ballad",
+        "license": "CC BY",
+        "page": "https://freemusicarchive.org/music/veslair-music/mistletoe-jazz-club/the-mistletoe-ballad/",
+        "url": "https://freemusicarchive.org/track/the-mistletoe-ballad/stream/",
+        "sha256": "1f493e3eaebcf9c0c1d61ce9ae77db73ae70149672ac697fcc6695bbbd58551b"
+      }
+    ]
+  }
+}

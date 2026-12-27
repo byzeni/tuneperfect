@@ -52,6 +52,7 @@ Needs Rust and `.env`, on Linux also `libasound2-dev`, and `libcups2t64` for pac
 - A missing microphone never stops a round. `native/src/audio/supervisor.rs` notices one that drops out and gets it back without touching the others. `recording.missing` says which are gone, `watchMissingMics` shows it
 - Take the recorder through `~/lib/audio/recorder`: its leases keep one screen's teardown from stopping the next one's recording
 - Audio callbacks never lock or allocate
+- `src/lib/audio/mic-delay.ts` measures a wired mic's delay in its settings: it plays a melody and looks when the mic hears it
 - Never hold the `processors` lock while dropping the recorder: that joins the analysis thread, which reads them
 - The analysis itself is in `packages/pitch/rust`, shared with phones. When adding a path dependency like it, also add it to `turbo.json` and the watchers in `scripts/dev.ts`
 

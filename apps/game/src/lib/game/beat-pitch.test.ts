@@ -24,17 +24,12 @@ describe("beatPitch", () => {
     expect(beatPitch(frames, 1000, 150)).toBe(225);
   });
 
-  it("averages the middle two of an even count", () => {
-    expect(
-      beatPitch(
-        timeline([
-          [990, 200],
-          [1000, 210],
-        ]),
-        1000,
-        150,
-      ),
-    ).toBe(205);
+  it("is always a pitch that was heard, also with frames an octave apart", () => {
+    const frames = timeline([
+      [990, 440],
+      [1000, 220],
+    ]);
+    expect(beatPitch(frames, 1000, 150)).toBe(220);
   });
 
   it("looks back at least 20 ms on short beats", () => {
