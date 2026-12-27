@@ -75,7 +75,7 @@ async function setup(
   );
 
   let end!: () => void;
-  const feedback: { hint?: MicHint } = {};
+  const feedback: { hint?: MicHint; delayMs?: number } = {};
   const clock = vi.fn(async (_input: MicClockInput) => ({ time: performance.now(), ...feedback }));
   const game = {
     mic: {
@@ -190,6 +190,16 @@ it("stops immediately on hiding, even when the song ends in the background", asy
   await vi.advanceTimersByTimeAsync(4000);
   expect(mic.state()).toBeNull();
   expect(mic.capture()).toBe("idle");
+});
+
+it("keeps the delay the game measured and reports it back", async () => {
+  const { feedback, clock } = await setup();
+  feedback.delayMs = 240;
+  await vi.advanceTimersByTimeAsync(1100);
+  flush();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(phoneTiming.delay()).toBe(240);
+  expect(clock).toHaveBeenLastCalledWith({ status: "running", delayMs: 240 });
 });
 
 it("only keeps a running mic warm during the short gap between songs", async () => {

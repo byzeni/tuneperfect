@@ -71,7 +71,7 @@ async function contextOffset(context: AudioContext): Promise<number> {
   return offset;
 }
 
-interface MeasureOptions {
+export interface MeasureOptions {
   /** 0 to 1. */
   volume: number;
   /** The game's sound delay setting: rounds run on the heard clock, so it's already accounted for there. */
@@ -79,25 +79,42 @@ interface MeasureOptions {
   signal: AbortSignal;
 }
 
+/** Calls `hear` with every frame of a microphone, on `performance.now()` time, until the returned function is called. */
+type Listen = (hear: (time: number, hz: number) => void) => () => void;
+
+/** The running recording's first microphone. */
+const listenToRecording: Listen = (hear) => {
+  const clock = new DeliveryClock();
+  return subscribePitchStream((batch, receivedAt) => {
+    clock.observe(batch.sentAt, receivedAt);
+    for (const frame of batch.frames) {
+      const time = clock.toLocal(frame.time);
+      if (frame.mic === 0 && time !== undefined) hear(time, frame.hz);
+    }
+  });
+};
+
+export async function measureMicDelay(options: MeasureOptions): Promise<number | undefined> {
+  const [delay] = await measureDelays([listenToRecording], options);
+  return delay;
+}
+
 /**
- * Plays a short melody and finds how much later the running recording's first microphone hears it: the sound's way
- * out of the speakers, into the microphone and back. `undefined` if it wasn't clearly heard.
+ * Plays a short melody and finds how much later each microphone hears it: the sound's way out of the speakers, into
+ * the microphone and back. `undefined` for one that didn't clearly hear it.
  */
-export async function measureMicDelay({ volume, outputLatency, signal }: MeasureOptions): Promise<number | undefined> {
+export async function measureDelays(
+  microphones: readonly Listen[],
+  { volume, outputLatency, signal }: MeasureOptions,
+): Promise<(number | undefined)[]> {
   const context = getAudioContext();
   await context.resume();
   const contextAhead = await contextOffset(context);
   signal.throwIfAborted();
 
-  const clock = new DeliveryClock();
-  const frames: HeardFrame[] = [];
-  const unsubscribe = subscribePitchStream((batch, receivedAt) => {
-    clock.observe(batch.sentAt, receivedAt);
-    for (const frame of batch.frames) {
-      const time = clock.toLocal(frame.time);
-      if (frame.mic !== 0 || time === undefined) continue;
-      frames.push({ time: time - outputLatency, hz: frame.hz });
-    }
+  const recordings = microphones.map((listen) => {
+    const frames: HeardFrame[] = [];
+    return { frames, stop: listen((time, hz) => frames.push({ time: time - outputLatency, hz })) };
   });
 
   const melodyStart = performance.now() + LEAD_MS;
@@ -142,9 +159,9 @@ export async function measureMicDelay({ volume, outputLatency, signal }: Measure
       );
     });
   } finally {
-    unsubscribe();
+    for (const { stop } of recordings) stop();
     for (const tone of tones) tone.stop();
     output.disconnect();
   }
-  return findDelay(frames, notes);
+  return recordings.map(({ frames }) => findDelay(frames, notes));
 }

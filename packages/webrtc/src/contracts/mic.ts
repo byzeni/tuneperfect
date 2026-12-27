@@ -32,6 +32,8 @@ export const MicStateSchema = v.object({
   color: v.nullable(v.string()),
   /** The song it's singing, for the phone to show. */
   song: v.nullable(v.object({ title: v.string(), artist: v.string() })),
+  /** Instead of a song, the game plays a melody to measure this phone's delay. */
+  measuring: v.optional(v.boolean()),
 });
 
 export type MicState = v.InferOutput<typeof MicStateSchema>;
@@ -49,9 +51,15 @@ export const micContract = {
   /** This phone's microphone state, now and after every change, until the phone stops listening. */
   watch: oc.output(eventIterator(MicStateSchema)),
   /** Sync capture status and the room threshold alongside the clock, not on the pitch stream. */
-  clock: oc
-    .input(clockInput)
-    .output(v.object({ time: v.number(), threshold: v.optional(v.number()), hint: v.optional(hintSchema) })),
+  clock: oc.input(clockInput).output(
+    v.object({
+      time: v.number(),
+      threshold: v.optional(v.number()),
+      hint: v.optional(hintSchema),
+      /** The delay the game measured, for the phone to keep. It's sent until the phone reports it back. */
+      delayMs: v.optional(phoneDelaySchema),
+    }),
+  ),
 };
 
 /** Numbers per frame on the `game-mic` channel: time (game clock, ms), Hz (-1 without a pitch), level (0–1). */
