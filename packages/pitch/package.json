@@ -5,6 +5,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./capture": "./src/capture.ts",
+    "./worker": "./src/worker.ts",
     "./worklet": "./src/worklet.ts",
     "./pitch.wasm": "./src/pitch.wasm"
   },

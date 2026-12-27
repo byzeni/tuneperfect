@@ -1,8 +1,8 @@
 # Pitch: Agent Guide
 
-- **`@tuneperfect/pitch`**: the game's continuous pitch analysis, shared by the game (native, per mic) and phones singing into the game (WebAssembly in an AudioWorklet)
+- **`@tuneperfect/pitch`**: the game's continuous pitch analysis, shared by the game (native, per mic) and phones singing into the game (WebAssembly in a worker)
 - `rust/`: the `tuneperfect_pitch` crate (`Analyzer`: a frame every 10 ms with Hz and level). `apps/game/native` uses it as a path dependency; `rust/src/wasm.rs` is the phone's plain C ABI (no wasm-bindgen)
 - `rust/src/voice.rs`: finds the sung pitch, a small neural network over how well the sound repeats and its overtones. Its weights are `voice-model.bin` (22 KB, committed: it's trained, not built). What it was trained on and how it compares is in `MODEL.md`. `training/` trains and tests it (Python, never needed for a build) Changing the evidence it looks at (steps, periods, overtones) needs a new model
 - `src/pitch.wasm` is **built, not committed**: `bun run build` here (`cargo rustc` to `wasm32-unknown-unknown` with SIMD; needs `rustup target add wasm32-unknown-unknown`). Turbo builds it before the app's `dev` and `build` (`apps/app/turbo.json`, `packages/pitch/turbo.json`), and the app's Dockerfile installs Rust for it
-- `src/analyzer.ts`: `PitchAnalyzer` over the module. `src/worklet.ts`: the AudioWorklet (bundle it on its own, Vite `?worker&url`). `src/capture.ts`: `startPitchCapture` (mic stream → frames on `performance.now()` time) and the raw-mic constraints
+- `src/analyzer.ts`: `PitchAnalyzer` over the module. `src/worklet.ts`: the AudioWorklet, which only passes the sound on, because one analysis can take a phone longer than an audio block lasts (far longer in browsers without JIT, like Vanadium). `src/worker.ts`: analyses it, and skips sound when the phone can't keep up. Bundle both on their own (Vite `?worker&url`). `src/capture.ts`: `startPitchCapture` (mic stream → frames on `performance.now()` time) and the raw-mic constraints
 - Tests: `bun run test` (builds the module first via turbo, or `bun run build && bun test`) and `cargo test` in `rust/`

@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { microphoneConstraints, type PitchCapture, startPitchCapture } from "@tuneperfect/pitch/capture";
 import wasmUrl from "@tuneperfect/pitch/pitch.wasm?url";
+import workerUrl from "@tuneperfect/pitch/worker?worker&url";
 import workletUrl from "@tuneperfect/pitch/worklet?worker&url";
 import {
   type CaptureStatus,
@@ -280,6 +281,7 @@ export function createPhoneMic(connection: GameConnection): PhoneMic {
         context: audio,
         stream: media,
         workletUrl,
+        workerUrl,
         wasm,
         onFrames: sendFrames,
         onError: () => {

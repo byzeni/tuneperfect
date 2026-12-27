@@ -10,6 +10,7 @@ vi.mock("~/stores/connection", () => ({
   connectionStore: { status: () => "connected", visible: () => visible() },
 }));
 vi.mock("@tuneperfect/pitch/pitch.wasm?url", () => ({ default: "pitch.wasm" }));
+vi.mock("@tuneperfect/pitch/worker?worker&url", () => ({ default: "worker.js" }));
 vi.mock("@tuneperfect/pitch/worklet?worker&url", () => ({ default: "worklet.js" }));
 
 let dispose: () => void;
@@ -47,7 +48,11 @@ async function setup(
   if (options.failedDownload) vi.spyOn(console, "warn").mockImplementation(() => {});
 
   const node = { connect: vi.fn(), disconnect: vi.fn(), gain: { value: 0 } };
-  const processor = Object.assign(new EventTarget(), node, { port: {} });
+  const processor = Object.assign(new EventTarget(), node, { port: { postMessage: vi.fn() } });
+  const worker = Object.assign(new EventTarget(), { postMessage: vi.fn(), terminate: vi.fn() });
+  vi.stubGlobal("Worker", function () {
+    return worker;
+  });
   vi.stubGlobal("AudioWorkletNode", function () {
     return processor;
   });
@@ -91,7 +96,7 @@ async function setup(
     });
   });
   await vi.advanceTimersByTimeAsync(0);
-  return { mic, allow, stop, processor, setVisible, end, feedback, clock, unlock: () => (unlock = true) };
+  return { mic, allow, stop, processor, worker, setVisible, end, feedback, clock, unlock: () => (unlock = true) };
 }
 
 it("stores timing in this browser, validates it and still works with blocked storage", () => {
@@ -215,11 +220,13 @@ it("offers a tap when resume never settles and retries from the gesture", async 
   expect(mic.capture()).toBe("running");
 });
 
-it("releases a failed processor and allows retry", async () => {
-  const { mic, stop, processor } = await setup();
-  processor.dispatchEvent(new Event("processorerror"));
+it.each(["processor", "worker"] as const)("releases a failed %s and allows retry", async (part) => {
+  const parts = await setup();
+  const { mic, stop, worker } = parts;
+  parts[part].dispatchEvent(new Event(part === "worker" ? "error" : "processorerror"));
   flush();
   expect(stop).toHaveBeenCalledOnce();
+  expect(worker.terminate).toHaveBeenCalledOnce();
   expect(mic.capture()).toBe("unavailable");
   mic.tap();
   await vi.advanceTimersByTimeAsync(0);

@@ -1,17 +1,11 @@
-import {
-  FRAME_STRIDE,
-  PROCESSOR_NAME,
-  type ProcessorMessage,
-  type ProcessorOptions,
-  type WorkletMessage,
-} from "./protocol";
+import { FRAME_STRIDE, type FramesMessage, PROCESSOR_NAME, type WorkerSetup, type WorkletSetup } from "./protocol";
 
 /** A frame on the page's clock: `time` is `performance.now()` time. */
 export interface CapturedFrame {
   time: number;
   /** Hz, or -1 without a pitch. */
   hz: number;
-  /** Peak level of the frame's window, 0–1 (after gain). */
+  /** Peak level of the frame's window, 0–1. */
   level: number;
 }
 
@@ -33,8 +27,8 @@ export function microphoneConstraints(deviceId?: string): MediaTrackConstraints 
 const CLOCK_WINDOW_MS = 5000;
 
 /**
- * Maps the audio context's time to `performance.now()`. The worklet's messages take a little
- * while to reach the page, more when it's busy; the fastest delivery of the last few seconds is
+ * Maps the audio context's time to `performance.now()`. The worklet's sound takes a little
+ * while to reach the worker, more when it's busy; the fastest delivery of the last few seconds is
  * the best guess of the clocks' offset (the same idea as the game's `DeliveryClock`).
  */
 export class ContextClock {
@@ -72,27 +66,26 @@ export interface PitchCaptureOptions {
   stream: MediaStream;
   /** Where the bundled worklet (`@tuneperfect/pitch/worklet`) is served. */
   workletUrl: string;
+  /** Where the bundled worker (`@tuneperfect/pitch/worker`) is served. */
+  workerUrl: string;
   /** The bytes of `@tuneperfect/pitch/pitch.wasm`. */
   wasm: ArrayBuffer;
   /** Percent of full scale; default 1, like a new microphone in the game. */
   threshold?: number;
-  gain?: number;
   /** Frames as they're analysed, about every 10 ms. */
   onFrames: (frames: CapturedFrame[]) => void;
-  /** A failed AudioWorklet processor stays silent until replaced. */
+  /** The worklet or the worker failed; both stay silent until replaced. */
   onError: () => void;
 }
 
 export interface PitchCapture {
-  setThreshold: (threshold: number) => void;
-  setGain: (gain: number) => void;
   /** Stops analysing. The stream and the context stay the caller's. */
   stop: () => void;
 }
 
 const loadedContexts = new WeakSet<BaseAudioContext>();
 
-/** Analyses a microphone stream with the game's pitch analysis, in an AudioWorklet. */
+/** Analyses a microphone stream with the game's pitch analysis, in a worker fed by an AudioWorklet. */
 export async function startPitchCapture(options: PitchCaptureOptions): Promise<PitchCapture> {
   const { context } = options;
   if (!loadedContexts.has(context)) {
@@ -100,34 +93,21 @@ export async function startPitchCapture(options: PitchCaptureOptions): Promise<P
     loadedContexts.add(context);
   }
 
-  const processorOptions: ProcessorOptions = {
-    wasm: options.wasm,
-    threshold: options.threshold ?? 1,
-    gain: options.gain ?? 1,
-  };
   const node = new AudioWorkletNode(context, PROCESSOR_NAME, {
     numberOfInputs: 1,
     numberOfOutputs: 1,
     channelCount: 1,
     channelCountMode: "explicit",
-    processorOptions,
   });
-  const source = context.createMediaStreamSource(options.stream);
-  // Some browsers only run nodes that lead to the speakers; a muted gain keeps it silent.
-  const sink = context.createGain();
-  sink.gain.value = 0;
-  source.connect(node);
-  node.connect(sink);
-  sink.connect(context.destination);
+  const worker = new Worker(options.workerUrl, { type: "module" });
 
   const clock = new ContextClock();
   // Only reset on a context state change. A busy page can receive a backlog while audio time keeps advancing.
   const onStateChange = () => clock.reset();
   context.addEventListener("statechange", onStateChange);
-  node.port.onmessage = (event: MessageEvent<WorkletMessage>) => {
-    const receivedAt = performance.now();
-    const { sentAt, frames } = event.data;
-    clock.observe(sentAt * 1000, receivedAt);
+  worker.onmessage = (event: MessageEvent<FramesMessage>) => {
+    const { sentAt, receivedAt, frames } = event.data;
+    clock.observe(sentAt * 1000, receivedAt - performance.timeOrigin);
 
     const out: CapturedFrame[] = [];
     for (let i = 0; i + FRAME_STRIDE <= frames.length; i += FRAME_STRIDE) {
@@ -139,16 +119,34 @@ export async function startPitchCapture(options: PitchCaptureOptions): Promise<P
 
   // Only the caller can prompt for a tap when resume() needs a user gesture.
   node.addEventListener("processorerror", options.onError);
+  worker.addEventListener("error", options.onError);
 
-  // oxlint-disable-next-line unicorn/require-post-message-target-origin -- worklet messages have no target origin
-  const post = (message: ProcessorMessage) => node.port.postMessage(message);
+  // The sound goes straight from the audio thread to the worker, past a page that may be busy.
+  const sound = new MessageChannel();
+  const workerSetup: WorkerSetup = {
+    port: sound.port1,
+    wasm: options.wasm,
+    sampleRate: context.sampleRate,
+    threshold: options.threshold ?? 1,
+  };
+  worker.postMessage(workerSetup, [sound.port1]);
+  const workletSetup: WorkletSetup = { port: sound.port2 };
+  node.port.postMessage(workletSetup, [sound.port2]);
+
+  const source = context.createMediaStreamSource(options.stream);
+  // Some browsers only run nodes that lead to the speakers; a muted gain keeps it silent.
+  const sink = context.createGain();
+  sink.gain.value = 0;
+  source.connect(node);
+  node.connect(sink);
+  sink.connect(context.destination);
+
   return {
-    setThreshold: (value) => post({ type: "threshold", value }),
-    setGain: (value) => post({ type: "gain", value }),
     stop: () => {
       context.removeEventListener("statechange", onStateChange);
       node.removeEventListener("processorerror", options.onError);
-      node.port.onmessage = null;
+      worker.onmessage = null;
+      worker.terminate();
       source.disconnect();
       node.disconnect();
       sink.disconnect();
