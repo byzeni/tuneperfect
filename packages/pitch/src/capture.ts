@@ -11,15 +11,17 @@ export interface CapturedFrame {
 
 /**
  * What a phone asks the browser for: the raw microphone. Echo cancellation and noise suppression
- * flatten held notes, and automatic gain moves the level the threshold is compared with.
+ * flatten held notes, and automatic gain moves the level the threshold is compared with. The latency
+ * is a wish: browsers that know it use the smallest buffer the device has.
  */
-export function microphoneConstraints(deviceId?: string): MediaTrackConstraints {
+export function microphoneConstraints(deviceId?: string): MediaTrackConstraints & { latency: number } {
   return {
     deviceId: deviceId ? { exact: deviceId } : undefined,
     channelCount: 1,
     echoCancellation: false,
     noiseSuppression: false,
     autoGainControl: false,
+    latency: 0,
   };
 }
 

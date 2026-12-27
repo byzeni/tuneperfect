@@ -396,6 +396,8 @@ const en = {
     hide: "Hide",
     retry: "Try again",
     starting: "Turning on your mic",
+    measuringTitle: "Hold your phone to the speakers",
+    measuringHint: "The game plays a short melody to find the right timing. Don't sing along.",
     singingTitle: "Sing!",
     singingHint: "Hold the phone close to your mouth and keep this screen open.",
     hints: {

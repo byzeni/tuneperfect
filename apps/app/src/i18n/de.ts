@@ -399,6 +399,8 @@ const de: Dict = {
     hide: "Ausblenden",
     retry: "Nochmal versuchen",
     starting: "Mikro wird eingeschaltet",
+    measuringTitle: "Halte dein Handy an die Lautsprecher",
+    measuringHint: "Das Spiel spielt eine kurze Melodie, um das richtige Timing zu finden. Sing nicht mit.",
     singingTitle: "Sing!",
     singingHint: "Halte das Handy nah an den Mund und lass diesen Bildschirm offen.",
     hints: {

@@ -356,6 +356,7 @@ export function createPhoneMic(connection: GameConnection): PhoneMic {
           const response = await game.mic.clock(initialInput);
           if (stopped || initialStatus === "idle") return;
           threshold = response.threshold ?? 0;
+          if (response.delayMs !== undefined) phoneTiming.change(response.delayMs);
           clock.add(sentAt, response.time, performance.now());
           if (initialStatus === "running") setHint(response.hint);
         } catch {

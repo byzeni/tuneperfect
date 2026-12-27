@@ -167,6 +167,10 @@ export default function PhoneMicOverlay() {
                     <Match when={capture() === "starting" || capture() === "idle"}>
                       <span class="text-3xl font-black">{t("mic.starting")}</span>
                     </Match>
+                    <Match when={state().measuring}>
+                      <span class="text-3xl font-black text-balance">{t("mic.measuringTitle")}</span>
+                      <span class="text-[15px] text-white/70">{t("mic.measuringHint")}</span>
+                    </Match>
                     <Match when={true}>
                       <span class="text-3xl font-black">{t("mic.singingTitle")}</span>
                       <Show

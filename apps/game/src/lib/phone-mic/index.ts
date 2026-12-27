@@ -39,6 +39,7 @@ export interface PhoneSong {
 interface Assignment {
   color: string;
   song: PhoneSong | null;
+  measuring?: boolean;
 }
 
 /** How often a singing phone is checked for having gone quiet. */
@@ -48,8 +49,8 @@ const PAUSED_AFTER_MS = 1000;
 /** A phone that just started singing gets this long to open its microphone before it counts as paused. */
 const STARTUP_MS = 3000;
 
-const toAssignments = (singers: readonly PhoneSinger[], song: PhoneSong | null) =>
-  new Map(singers.map((singer) => [singer.userId, { color: singer.color, song }]));
+const toAssignments = (singers: readonly PhoneSinger[], song: PhoneSong | null, measuring?: boolean) =>
+  new Map(singers.map((singer) => [singer.userId, { color: singer.color, song, measuring }]));
 
 function createPhoneMics() {
   // Plain maps are the truth (frames and clock calls read them right away); a version signal per
@@ -78,6 +79,8 @@ function createPhoneMics() {
   const interrupted = new Set<string>();
   type Feedback = () => { threshold: number; hint?: MicHint };
   const feedback = new Map<string, Feedback>();
+  /** Delays the game measured, until the phone has taken them over. */
+  const measured = new Map<string, number>();
   let checkTimer: ReturnType<typeof setInterval> | undefined;
 
   const connected = (userId: string) => {
@@ -94,7 +97,7 @@ function createPhoneMics() {
   const state = (userId: string): MicState => {
     const current = assignment(userId);
     if (!current) return { status: "off", color: null, song: null };
-    return { status: "singing", color: current.color, song: current.song };
+    return { status: "singing", color: current.color, song: current.song, measuring: current.measuring };
   };
 
   const setProblem = (id: string, problem: MicProblem | undefined) => {
@@ -106,7 +109,8 @@ function createPhoneMics() {
 
   /** How the phones did in the song that's over. Ones that never connected say nothing about microphones. */
   const countSong = () => {
-    for (const id of singing.keys()) {
+    for (const [id, { measuring }] of singing) {
+      if (measuring) continue;
       const problem = problems.get(id);
       if (lastFrameAt.has(id)) {
         count("phones.microphone", "worked");
@@ -121,6 +125,7 @@ function createPhoneMics() {
   const assign = (next: ReadonlyMap<string, Assignment>) => {
     countSong();
     singing = next;
+    measured.clear();
     bumpSinging((version) => version + 1);
     clearInterval(checkTimer);
     checkTimer = undefined;
@@ -185,6 +190,16 @@ function createPhoneMics() {
         if (singing === assignments) assign(new Map());
       };
     },
+    /** Like `setSinging`, but for a melody that measures the phone's delay. */
+    setMeasuring: (phone: PhoneSinger) => {
+      const assignments = toAssignments([phone], null, true);
+      assign(assignments);
+      return () => {
+        if (singing === assignments) assign(new Map());
+      };
+    },
+    /** Hands the phone its measured delay with its next clock call. Phones keep their own delay. */
+    offerDelay: (userId: string, delayMs: number) => measured.set(userId, delayMs),
     problem: (userId: string): MicProblem | undefined => {
       if (!connected(userId)) return "offline";
       problemsVersion();
@@ -197,7 +212,8 @@ function createPhoneMics() {
       if (watch && typeof input === "object") watch.delayMs = input.delayMs;
       const status = typeof input === "object" ? input.status : input;
       if (status && isMicrophone(userId)) reports.set(userId, status);
-      return { time: performance.now(), ...feedback.get(userId)?.() };
+      if (watch && watch.delayMs === measured.get(userId)) measured.delete(userId);
+      return { time: performance.now(), delayMs: measured.get(userId), ...feedback.get(userId)?.() };
     },
     isConnected: connected,
     /** Tells which phones are connected (reactively); the WebRTC store sets it, it can't be imported from here. */
