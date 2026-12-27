@@ -289,12 +289,12 @@ fn square(value: &Complex32) -> f32 {
 }
 
 /// Reads the weights in the order the training wrote them.
-struct Weights<'a>(std::slice::ChunksExact<'a, u8>);
+struct Weights<'a>(std::slice::Iter<'a, [u8; 4]>);
 
 impl Weights<'_> {
     fn next(&mut self) -> f32 {
         let bytes = self.0.next().expect("voice-model.bin is too short");
-        f32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]])
+        f32::from_le_bytes(*bytes)
     }
 
     fn take(&mut self, count: usize) -> Vec<f32> {
@@ -338,7 +338,7 @@ struct Network {
 
 impl Network {
     fn new(model: &[u8]) -> Self {
-        let mut weights = Weights(model.chunks_exact(4));
+        let mut weights = Weights(model.as_chunks::<4>().0.iter());
         let width = weights.next() as usize;
         let depth = weights.next() as usize;
         let dilations = weights.take(depth);
