@@ -17,19 +17,22 @@ async function until(condition: () => boolean, withinMs: number, signal: AbortSi
 }
 
 /**
- * Measures how late a singer's phone hears the speakers and has it keep that delay. `undefined` if it didn't clearly
- * hear the melody.
+ * Measures how late a singer's phone hears the speakers and has it keep that delay. Otherwise says whether the phone
+ * didn't answer (no microphone, or gone) or didn't clearly hear the melody.
  */
-export async function measurePhoneDelay(phone: PhoneSinger, options: MeasureOptions): Promise<number | undefined> {
+export async function measurePhoneDelay(
+  phone: PhoneSinger,
+  options: MeasureOptions,
+): Promise<number | "no-answer" | "not-heard"> {
   const { userId } = phone;
   const stop = phoneMics.setMeasuring(phone);
   try {
-    if (!(await until(() => !phoneMics.problem(userId), READY_MS, options.signal))) return undefined;
+    if (!(await until(() => !phoneMics.problem(userId), READY_MS, options.signal))) return "no-answer";
     const delay = await measureMicDelay(options, (hear) => phoneMics.subscribe(userId, (time, hz) => hear(time, hz)));
-    if (delay === undefined) return undefined;
+    if (delay === undefined) return "not-heard";
     phoneMics.offerDelay(userId, delay);
     const isSaved = await until(() => phoneMics.delay(userId) === delay, SAVED_MS, options.signal);
-    return isSaved ? delay : undefined;
+    return isSaved ? delay : "no-answer";
   } finally {
     stop();
   }

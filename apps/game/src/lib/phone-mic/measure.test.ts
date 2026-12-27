@@ -64,7 +64,7 @@ it("plays nothing when the phone's microphone doesn't start", async () => {
   await connect("a", { hears: false });
   const done = measurePhoneDelay(phone, options());
   await vi.advanceTimersByTimeAsync(13_000);
-  expect(await done).toBeUndefined();
+  expect(await done).toBe("no-answer");
   expect(measureMicDelay).not.toHaveBeenCalled();
 });
 
@@ -73,7 +73,16 @@ it("doesn't claim a delay the phone never took over", async () => {
   measureMicDelay.mockResolvedValue(230);
   const done = measurePhoneDelay(phone, options());
   await vi.advanceTimersByTimeAsync(5000);
-  expect(await done).toBeUndefined();
+  expect(await done).toBe("no-answer");
+});
+
+it("says when the phone listened but didn't hear the melody", async () => {
+  await connect("a");
+  measureMicDelay.mockResolvedValue(undefined);
+  const done = measurePhoneDelay(phone, options());
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(await done).toBe("not-heard");
+  expect(phoneMics.delay("a")).toBe(200);
 });
 
 it("turns the phones off again when the screen is left", async () => {

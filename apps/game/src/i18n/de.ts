@@ -460,6 +460,8 @@ const de = {
         measuringDelay: "Halte das Mikrofon an die Lautsprecher",
         measuringPhoneDelay: "Halte das Handy an die Lautsprecher",
         phoneDelayMeasured: "Das Handy von {{name}} hat jetzt {{delay}} ms Verzögerung",
+        phoneNoAnswer:
+          "Das Handy von {{name}} hat nicht geantwortet. Öffne dort die App und prüfe, ob das Mikrofon erlaubt ist.",
         phoneDelayNotMeasured:
           "Das Handy von {{name}} konnte die Melodie nicht deutlich hören. Mach lauter und halte es näher an die Lautsprecher.",
         delayMeasured: "Verzögerung auf {{delay}} ms gestellt. Zum Behalten speichern.",
