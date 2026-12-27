@@ -188,6 +188,8 @@ function MicrophoneEditor(props: MicrophoneEditorProps) {
   const findDelay = async () => {
     if (measuring()) return;
     setMeasuring(true);
+    const input = () => `${toMicrophone()?.deviceId} ${toMicrophone()?.name} ${channel()}`;
+    const measured = input();
     const delay = await measureMicDelay({
       volume: settingsStore.getVolume("game"),
       outputLatency: settingsStore.general().outputLatency,
@@ -199,6 +201,8 @@ function MicrophoneEditor(props: MicrophoneEditorProps) {
     });
     if (leaving.signal.aborted) return;
     setMeasuring(false);
+    // Another microphone was chosen meanwhile: the delay isn't its own.
+    if (input() !== measured) return;
     if (delay === undefined) {
       notify({ message: t("settings.sections.microphones.delayNotMeasured"), intent: "warning" });
       return;
