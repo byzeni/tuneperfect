@@ -20,8 +20,9 @@ export const PHONE_MAX_LEVEL = 0.15;
  * How far above the room a frame must be. The room is measured between lines, where the TV
  * plays without the song's vocals, so this leaves room for those on top.
  */
-const ROOM_MARGIN = 2;
-const ROOM_PERCENTILE = 0.7;
+const ROOM_MARGIN = 3.3;
+/** From the quieter moments: someone singing late or chanting into a break mustn't count as the room. */
+const ROOM_PERCENTILE = 0.3;
 /** Ten 10 ms readings form one median. A single handling spike can span several overlapping windows. */
 const BLOCK_FRAMES = 10;
 const MIN_BLOCKS = 5;
