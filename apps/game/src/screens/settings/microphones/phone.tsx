@@ -1,18 +1,13 @@
 import { getRouteApi, useNavigate } from "@tanstack/solid-router";
-import { createMemo, createSignal, onCleanup } from "solid-js";
-import IconLoaderCircle from "~icons/ph/spinner-gap-bold";
+import { createMemo, createSignal } from "solid-js";
 
 import Layout from "~/components/layout";
 import Menu, { select, type MenuItem } from "~/components/menu";
 import SettingsFooter from "~/components/settings-footer";
 import TitleBar from "~/components/title-bar";
 import { t } from "~/lib/i18n";
-import { measurePhoneDelays } from "~/lib/phone-mic/measure";
-import { report } from "~/lib/report";
 import { playSound } from "~/lib/sound";
-import { notify } from "~/lib/toast";
 import { getColorVar, MIC_COLORS } from "~/lib/utils/color";
-import { queueStore } from "~/stores/queue-state";
 import { settingsStore } from "~/stores/settings";
 
 const route = getRouteApi("/settings/microphones/phone/$id");
@@ -46,40 +41,6 @@ export default function PhoneSlotScreen() {
     onBack();
   };
 
-  const [measuring, setMeasuring] = createSignal(false);
-  const leaving = new AbortController();
-  onCleanup(() => leaving.abort());
-  /** Every connected phone at once: a slot belongs to no phone in particular, and each keeps its own delay. */
-  const measure = async () => {
-    if (measuring()) return;
-    setMeasuring(true);
-    const results = await measurePhoneDelays({
-      volume: settingsStore.getVolume("game"),
-      outputLatency: settingsStore.general().outputLatency,
-      signal: leaving.signal,
-    }).catch((error: unknown) => {
-      if (leaving.signal.aborted) return undefined;
-      console.error("Failed to measure the phones' delay:", error);
-      report("microphones.measure", error);
-      return undefined;
-    });
-    if (leaving.signal.aborted) return;
-    setMeasuring(false);
-    if (!results) {
-      notify({ message: t("settings.sections.microphones.delayNotMeasured"), intent: "warning" });
-      return;
-    }
-    if (results.length === 0) notify({ message: t("settings.sections.microphones.noPhones"), intent: "warning" });
-    for (const { userId, delay } of results) {
-      const name = queueStore.users().find((user) => user.id === userId)?.username ?? t("lobby.unknownPlayer");
-      if (delay === undefined) {
-        notify({ message: t("settings.sections.microphones.phoneDelayNotMeasured", { name }), intent: "warning" });
-      } else {
-        notify({ message: t("settings.sections.microphones.phoneDelayMeasured", { name, delay }), intent: "success" });
-      }
-    }
-  };
-
   const items = createMemo((): MenuItem[] => [
     {
       type: "custom",
@@ -102,20 +63,6 @@ export default function PhoneSlotScreen() {
         />
       ),
     }),
-    {
-      type: "button",
-      label: (
-        <span class="flex items-center gap-3">
-          {t(
-            measuring()
-              ? "settings.sections.microphones.measuringPhones"
-              : "settings.sections.microphones.measureDelay",
-          )}
-          {measuring() && <IconLoaderCircle class="animate-spin" />}
-        </span>
-      ),
-      action: () => void measure(),
-    },
     // A new slot isn't saved yet, so there's nothing to delete.
     ...(existing() ? [{ type: "button", label: t("settings.delete"), action: remove } satisfies MenuItem] : []),
     { type: "button", label: t("settings.save"), action: save },

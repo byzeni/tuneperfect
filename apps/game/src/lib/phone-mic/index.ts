@@ -190,9 +190,9 @@ function createPhoneMics() {
         if (singing === assignments) assign(new Map());
       };
     },
-    /** Like `setSinging`, but for a melody that measures the phones' delay. */
-    setMeasuring: (phones: readonly PhoneSinger[]) => {
-      const assignments = toAssignments(phones, null, true);
+    /** Like `setSinging`, but for a melody that measures the phone's delay. */
+    setMeasuring: (phone: PhoneSinger) => {
+      const assignments = toAssignments([phone], null, true);
       assign(assignments);
       return () => {
         if (singing === assignments) assign(new Map());
@@ -200,8 +200,6 @@ function createPhoneMics() {
     },
     /** Hands the phone its measured delay with its next clock call. Phones keep their own delay. */
     offerDelay: (userId: string, delayMs: number) => measured.set(userId, delayMs),
-    /** The connected phones that can be a microphone. */
-    phones: () => [...watching.keys()].filter(connected),
     problem: (userId: string): MicProblem | undefined => {
       if (!connected(userId)) return "offline";
       problemsVersion();

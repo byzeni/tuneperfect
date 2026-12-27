@@ -453,11 +453,10 @@ const en = {
         devicesFailed: "Couldn't list the microphones",
         measureDelay: "Measure delay",
         measuringDelay: "Hold the mic to the speakers",
-        measuringPhones: "Hold the phones to the speakers",
-        phoneDelayMeasured: "Delay on {{name}}'s phone set to {{delay}} ms",
+        measuringPhoneDelay: "Hold the phone to the speakers",
+        phoneDelayMeasured: "{{name}}'s phone now has a delay of {{delay}} ms",
         phoneDelayNotMeasured:
           "{{name}}'s phone couldn't hear the melody clearly. Turn up the volume and hold it closer to the speakers.",
-        noPhones: "No phone is connected. Scan the QR code on the home screen first.",
         delayMeasured: "Delay set to {{delay}} ms. Save to keep it.",
         delayNotMeasured:
           "Couldn't hear the melody clearly. Turn up the volume and hold the mic closer to the speakers.",

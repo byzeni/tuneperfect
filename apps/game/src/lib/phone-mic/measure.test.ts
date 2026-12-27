@@ -3,13 +3,14 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { setReportSink } from "~/lib/report";
 
-const measureDelays = vi.fn<(...args: unknown[]) => Promise<(number | undefined)[]>>();
-vi.mock("~/lib/audio/mic-delay", () => ({ measureDelays: (...args: unknown[]) => measureDelays(...args) }));
+const measureMicDelay = vi.fn<(...args: unknown[]) => Promise<number | undefined>>();
+vi.mock("~/lib/audio/mic-delay", () => ({ measureMicDelay: (...args: unknown[]) => measureMicDelay(...args) }));
 
 const { phoneMics, watchPhoneMic } = await import("./index");
-const { measurePhoneDelays } = await import("./measure");
+const { measurePhoneDelay } = await import("./measure");
 phoneMics.setConnectedSource(() => true);
 
+const phone = { userId: "a", color: "sky" };
 const options = () => ({ volume: 1, outputLatency: 0, signal: new AbortController().signal });
 let phones: { id: string; watch: ReturnType<typeof watchPhoneMic>; timer: ReturnType<typeof setInterval> }[] = [];
 
@@ -34,23 +35,24 @@ afterEach(async () => {
     await watch.return(undefined);
   }
   phones = [];
-  measureDelays.mockReset();
+  measureMicDelay.mockReset();
   vi.useRealTimers();
 });
 
-it("measures all phones with one melody, and each keeps its own delay", async () => {
+it("measures one singer's phone, which keeps the delay", async () => {
   await connect("a");
   await connect("b");
   const counted = vi.fn();
   setReportSink({ count: counted });
-  measureDelays.mockImplementation(async () => {
+  measureMicDelay.mockImplementation(async () => {
     expect(phoneMics.state("a")).toMatchObject({ status: "singing", measuring: true });
-    return [230, undefined];
+    expect(phoneMics.state("b").status).toBe("off");
+    return 230;
   });
-  const done = measurePhoneDelays(options());
+  const done = measurePhoneDelay(phone, options());
   await vi.advanceTimersByTimeAsync(5000);
-  expect(await done).toEqual([{ userId: "a", delay: 230 }, { userId: "b" }]);
-  expect(measureDelays).toHaveBeenCalledOnce();
+  expect(await done).toBe(230);
+  expect(measureMicDelay).toHaveBeenCalledOnce();
   expect(phoneMics.delay("a")).toBe(230);
   expect(phoneMics.delay("b")).toBe(200);
   expect(phoneMics.state("a").status).toBe("off");
@@ -58,26 +60,26 @@ it("measures all phones with one melody, and each keeps its own delay", async ()
   expect(counted).not.toHaveBeenCalled();
 });
 
-it("plays nothing when no phone has its microphone on", async () => {
+it("plays nothing when the phone's microphone doesn't start", async () => {
   await connect("a", { hears: false });
-  const done = measurePhoneDelays(options());
+  const done = measurePhoneDelay(phone, options());
   await vi.advanceTimersByTimeAsync(13_000);
-  expect(await done).toEqual([{ userId: "a" }]);
-  expect(measureDelays).not.toHaveBeenCalled();
+  expect(await done).toBeUndefined();
+  expect(measureMicDelay).not.toHaveBeenCalled();
 });
 
 it("doesn't claim a delay the phone never took over", async () => {
   await connect("a", { keeps: false });
-  measureDelays.mockResolvedValue([230]);
-  const done = measurePhoneDelays(options());
+  measureMicDelay.mockResolvedValue(230);
+  const done = measurePhoneDelay(phone, options());
   await vi.advanceTimersByTimeAsync(5000);
-  expect(await done).toEqual([{ userId: "a" }]);
+  expect(await done).toBeUndefined();
 });
 
 it("turns the phones off again when the screen is left", async () => {
   await connect("a", { hears: false });
   const leaving = new AbortController();
-  const done = measurePhoneDelays({ ...options(), signal: leaving.signal }).catch(() => "stopped");
+  const done = measurePhoneDelay(phone, { ...options(), signal: leaving.signal }).catch(() => "stopped");
   await vi.advanceTimersByTimeAsync(500);
   leaving.abort();
   await vi.advanceTimersByTimeAsync(200);

@@ -94,28 +94,21 @@ const listenToRecording: Listen = (hear) => {
   });
 };
 
-export async function measureMicDelay(options: MeasureOptions): Promise<number | undefined> {
-  const [delay] = await measureDelays([listenToRecording], options);
-  return delay;
-}
-
 /**
- * Plays a short melody and finds how much later each microphone hears it: the sound's way out of the speakers, into
- * the microphone and back. `undefined` for one that didn't clearly hear it.
+ * Plays a short melody and finds how much later a microphone hears it, by default the running recording's first: the
+ * sound's way out of the speakers, into the microphone and back. `undefined` if it wasn't clearly heard.
  */
-export async function measureDelays(
-  microphones: readonly Listen[],
+export async function measureMicDelay(
   { volume, outputLatency, signal }: MeasureOptions,
-): Promise<(number | undefined)[]> {
+  listen = listenToRecording,
+): Promise<number | undefined> {
   const context = getAudioContext();
   await context.resume();
   const contextAhead = await contextOffset(context);
   signal.throwIfAborted();
 
-  const recordings = microphones.map((listen) => {
-    const frames: HeardFrame[] = [];
-    return { frames, stop: listen((time, hz) => frames.push({ time: time - outputLatency, hz })) };
-  });
+  const frames: HeardFrame[] = [];
+  const unsubscribe = listen((time, hz) => frames.push({ time: time - outputLatency, hz }));
 
   const melodyStart = performance.now() + LEAD_MS;
   const notes = melodyNotes(melodyStart);
@@ -159,9 +152,9 @@ export async function measureDelays(
       );
     });
   } finally {
-    for (const { stop } of recordings) stop();
+    unsubscribe();
     for (const tone of tones) tone.stop();
     output.disconnect();
   }
-  return recordings.map(({ frames }) => findDelay(frames, notes));
+  return findDelay(frames, notes);
 }

@@ -187,6 +187,7 @@ function SpotCard(props: SpotCardProps) {
         <SelectPlayerPopup
           selection={props.selection}
           phone={phone()}
+          color={props.spot.color}
           onClose={() => resolve(props.selection)}
           onSelect={(selection) => resolve(selection)}
           onRemove={() => resolve(null)}

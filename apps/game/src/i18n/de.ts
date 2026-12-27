@@ -458,11 +458,10 @@ const de = {
         devicesFailed: "Die Mikrofone konnten nicht aufgelistet werden",
         measureDelay: "Verzögerung messen",
         measuringDelay: "Halte das Mikrofon an die Lautsprecher",
-        measuringPhones: "Haltet die Handys an die Lautsprecher",
-        phoneDelayMeasured: "Verzögerung am Handy von {{name}} auf {{delay}} ms gestellt",
+        measuringPhoneDelay: "Halte das Handy an die Lautsprecher",
+        phoneDelayMeasured: "Das Handy von {{name}} hat jetzt {{delay}} ms Verzögerung",
         phoneDelayNotMeasured:
           "Das Handy von {{name}} konnte die Melodie nicht deutlich hören. Mach lauter und halte es näher an die Lautsprecher.",
-        noPhones: "Kein Handy verbunden. Scanne zuerst den QR-Code auf dem Startbildschirm.",
         delayMeasured: "Verzögerung auf {{delay}} ms gestellt. Zum Behalten speichern.",
         delayNotMeasured:
           "Die Melodie war nicht deutlich zu hören. Mach lauter und halte das Mikrofon näher an die Lautsprecher.",

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/solid-query";
-import { createMemo, createSignal, Show } from "solid-js";
+import { createMemo, createSignal, onCleanup, Show } from "solid-js";
+import IconLoaderCircle from "~icons/ph/spinner-gap-bold";
 
 import JoinPanel from "~/components/join-panel";
 import KeyHints from "~/components/key-hints";
@@ -9,17 +10,22 @@ import TitleBar from "~/components/title-bar";
 import Avatar from "~/components/ui/avatar";
 import { t } from "~/lib/i18n";
 import { phoneMics } from "~/lib/phone-mic";
+import { measurePhoneDelay } from "~/lib/phone-mic/measure";
 import { lobbyQueryOptions } from "~/lib/queries";
 import type { Singer } from "~/lib/queue/lineup";
+import { report } from "~/lib/report";
+import { notify } from "~/lib/toast";
 import type { GuestUser, User } from "~/lib/types";
 import { type Song, voiceCount } from "~/lib/ultrastar/song";
 import { getVoiceName, isDuet } from "~/lib/utils/song";
 import { lobbyStore } from "~/stores/lobby";
+import { settingsStore } from "~/stores/settings";
 
 interface SelectPlayerPopupProps {
   selection: Singer | null;
   /** A phone spot: only lobby members, who sing on their phone. */
   phone: boolean;
+  color: string;
   onClose: () => void;
   onSelect: (selection: Singer) => void;
   onRemove: () => void;
@@ -41,6 +47,33 @@ export function SelectPlayerPopup(props: SelectPlayerPopupProps) {
       props.onSelect({ ...props.selection, voice: selectedVoice() });
     } else {
       props.onClose();
+    }
+  };
+
+  const [measuring, setMeasuring] = createSignal(false);
+  const leaving = new AbortController();
+  onCleanup(() => leaving.abort());
+  const measureDelay = async ({ id, username }: User) => {
+    if (measuring()) return;
+    setMeasuring(true);
+    const options = {
+      volume: settingsStore.getVolume("game"),
+      outputLatency: settingsStore.general().outputLatency,
+      signal: leaving.signal,
+    };
+    const delay = await measurePhoneDelay({ userId: id, color: props.color }, options).catch((error: unknown) => {
+      if (leaving.signal.aborted) return undefined;
+      console.error("Failed to measure the phone's delay:", error);
+      report("microphones.measure", error);
+      return undefined;
+    });
+    if (leaving.signal.aborted) return;
+    setMeasuring(false);
+    const name = username ?? t("lobby.unknownPlayer");
+    if (delay === undefined) {
+      notify({ message: t("settings.sections.microphones.phoneDelayNotMeasured", { name }), intent: "warning" });
+    } else {
+      notify({ message: t("settings.sections.microphones.phoneDelayMeasured", { name, delay }), intent: "success" });
     }
   };
 
@@ -103,6 +136,24 @@ export function SelectPlayerPopup(props: SelectPlayerPopupProps) {
             </Show>
           </div>
         ),
+      });
+    }
+
+    const singer = props.selection?.player;
+    if (props.phone && singer && phoneMics.isConnected(singer.id)) {
+      items.push({
+        type: "button",
+        label: (
+          <span class="flex items-center gap-3">
+            {t(
+              measuring()
+                ? "settings.sections.microphones.measuringPhoneDelay"
+                : "settings.sections.microphones.measureDelay",
+            )}
+            {measuring() && <IconLoaderCircle class="animate-spin" />}
+          </span>
+        ),
+        action: () => void measureDelay(singer),
       });
     }
 
