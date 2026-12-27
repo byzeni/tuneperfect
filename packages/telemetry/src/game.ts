@@ -14,6 +14,7 @@ export const GAME_ERROR_CODES = [
   "youtube.play",
   "microphones.open",
   "microphones.stream",
+  "microphones.measure",
   "songs.load",
   "settings.read",
   "settings.save",

@@ -194,6 +194,7 @@ function MicrophoneEditor(props: MicrophoneEditorProps) {
       signal: leaving.signal,
     }).catch((error: unknown) => {
       console.error("Failed to measure the microphone's delay:", error);
+      report("microphones.measure", error);
       return undefined;
     });
     if (leaving.signal.aborted) return;
