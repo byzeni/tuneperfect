@@ -4,6 +4,7 @@ import { createMemo, createSignal, Show, untrack } from "solid-js";
 import IconCards from "~icons/ph/cards-fill";
 import IconExport from "~icons/ph/export-fill";
 import IconCopy from "~icons/ph/files-fill";
+import IconCover from "~icons/ph/image-fill";
 import IconQueue from "~icons/ph/list-plus-bold";
 import IconMedley from "~icons/ph/music-notes-fill";
 import IconEdit from "~icons/ph/pencil-simple-fill";
@@ -13,6 +14,7 @@ import IconPlus from "~icons/ph/plus-bold";
 import IconShuffle from "~icons/ph/shuffle-fill";
 import IconSpinner from "~icons/ph/spinner-gap-bold";
 import IconDelete from "~icons/ph/trash-fill";
+import IconRemoveCover from "~icons/ph/x-bold";
 
 import KeyHints from "~/components/key-hints";
 import { type Choice, choose } from "~/components/playlists/dialog";
@@ -20,10 +22,13 @@ import { PlaylistEditor } from "~/components/playlists/editor";
 import { PlaylistOverview } from "~/components/playlists/overview";
 import { namePlaylist, songCount } from "~/components/playlists/picker";
 import { exportPlaylist, importPlaylist } from "~/components/playlists/share";
-import { useNavigation } from "~/hooks/navigation";
+import ImageCrop from "~/components/ui/image-crop";
+import { topLayer, useNavigation } from "~/hooks/navigation";
 import { useQueueActions } from "~/hooks/queue-actions";
 import { t } from "~/lib/i18n";
 import type { Playlist, SongPool } from "~/lib/library/types";
+import { native } from "~/lib/native/client";
+import { popup } from "~/lib/popup";
 import { playlistQueueRefs, queuePlaylist } from "~/lib/queue/playlist";
 import { useRemoteQueueStart } from "~/lib/queue/remote-start";
 import { playSound } from "~/lib/sound";
@@ -31,6 +36,29 @@ import { notify } from "~/lib/toast";
 import { toShuffled } from "~/lib/utils/array";
 import { collectionsStore } from "~/stores/collections";
 import { queueStore } from "~/stores/queue-state";
+
+/** Sharp enough for the largest it's shown, and still small to keep in the playlists' file. */
+const COVER_SIZE = 512;
+
+/** Lets the player pick a picture and crop it. Nothing when they change their mind. */
+async function pickCover() {
+  const imageUrl = await native.dialog.pickImage().catch(() => null);
+  if (!imageUrl) return null;
+  const layer = topLayer() + 1;
+  return popup.show<string>({
+    render: (resolve) => (
+      <ImageCrop
+        imageUrl={imageUrl}
+        title={t("playlists.cropCover")}
+        shape="square"
+        exportSize={COVER_SIZE}
+        onCrop={resolve}
+        onCancel={() => resolve(null)}
+        layer={layer}
+      />
+    ),
+  });
+}
 
 const route = getRouteApi("/sing/playlists");
 
@@ -110,6 +138,8 @@ export default function PlaylistsScreen() {
       items: [
         ...(editing ? [{ id: "new", label: t("playlists.new"), icon: IconPlus }] : []),
         { id: "rename", label: t("playlists.rename"), icon: IconEdit },
+        { id: "cover", label: t(playlist.cover ? "playlists.changeCover" : "playlists.addCover"), icon: IconCover },
+        ...(playlist.cover ? [{ id: "uncover", label: t("playlists.removeCover"), icon: IconRemoveCover }] : []),
         { id: "copy", label: t("playlists.copy"), icon: IconCopy },
         ...(playlist.songs.length
           ? [
@@ -134,8 +164,16 @@ export default function PlaylistsScreen() {
     if (action === "rename" && now) void namePlaylist({ rename: now });
     if (action === "copy" && now) {
       const id = await namePlaylist({ initial: now.songs });
-      if (id) select(id);
+      if (id) {
+        collectionsStore.setCover(id, now.cover);
+        select(id);
+      }
     }
+    if (action === "cover") {
+      const cover = await pickCover();
+      if (cover) collectionsStore.setCover(playlist.id, cover);
+    }
+    if (action === "uncover") collectionsStore.setCover(playlist.id, undefined);
     if (action === "enqueue") {
       const queued = queuePlaylist(playlist.id);
       if (queued)

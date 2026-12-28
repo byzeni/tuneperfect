@@ -328,7 +328,7 @@ export function PlaylistEditor(props: {
     >
       <div class="grid min-h-0 grow grid-cols-[34cqw_minmax(0,1fr)] gap-[5cqw]">
         <div class={cn("flex min-w-0 flex-col items-center justify-center text-center", enter())}>
-          <PlaylistDeck songs={props.playlist.songs} class="w-[28cqw]" />
+          <PlaylistDeck songs={props.playlist.songs} cover={props.playlist.cover} class="w-[28cqw]" />
           <h2 class="mt-6 line-clamp-2 text-[3.4cqw] leading-tight font-black wrap-anywhere">{props.playlist.name}</h2>
           <p class="mt-2 text-xl font-bold text-white/75">{slotSummary(slots())}</p>
         </div>

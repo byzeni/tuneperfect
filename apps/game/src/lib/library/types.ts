@@ -13,7 +13,13 @@ export const songRefSchema = v.variant("source", [
 ]);
 export type SongRef = v.InferOutput<typeof songRefSchema>;
 
-export const playlistSchema = v.object({ id: v.string(), name: v.string(), songs: v.array(songRefSchema) });
+export const playlistSchema = v.object({
+  id: v.string(),
+  name: v.string(),
+  songs: v.array(songRefSchema),
+  /** The player's own picture for it, as a data URL. Without one its songs' covers stand for it. */
+  cover: v.optional(v.string()),
+});
 export type Playlist = v.InferOutput<typeof playlistSchema>;
 export const BUILT_IN_POOLS = ["local", "mixed", "usdb", "favorites", "recent"] as const;
 export type SongPool = (typeof BUILT_IN_POOLS)[number] | `playlist:${string}`;

@@ -85,6 +85,14 @@ function createCollections() {
     });
     return true;
   }
+  function setCover(id: string, cover: string | undefined) {
+    setState((draft) => {
+      const target = draft.playlists.find((p) => p.id === id);
+      if (!target) return;
+      if (cover) target.cover = cover;
+      else delete target.cover;
+    });
+  }
   function remove(id: string) {
     setState((draft) => {
       const index = draft.playlists.findIndex((p) => p.id === id);
@@ -159,6 +167,7 @@ function createCollections() {
     recent,
     create,
     rename,
+    setCover,
     remove,
     add,
     removeAt,

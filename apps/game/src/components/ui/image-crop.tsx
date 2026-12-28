@@ -12,6 +12,7 @@ import KeyHints from "~/components/key-hints";
 import Layout from "~/components/layout";
 import TitleBar from "~/components/title-bar";
 import { useNavigation } from "~/hooks/navigation";
+import { cn } from "~/lib/cn";
 import { t } from "~/lib/i18n";
 import { playSound } from "~/lib/sound";
 
@@ -20,13 +21,17 @@ import KeyGlyph from "./key-glyph";
 
 interface ImageCropProps {
   imageUrl: string;
+  title: string;
   resolution?: number;
+  /** Width and height of the result. */
+  exportSize?: number;
+  /** How it's shown later: a round avatar or a square cover. */
+  shape?: "round" | "square";
   onCrop: (croppedDataUrl: string) => void;
   onCancel: () => void;
   layer?: number;
 }
 
-/** Width and height of the exported avatar. */
 const EXPORT_SIZE = 256;
 const PAN_SPEED = 20;
 const ZOOM_SPEED = 0.1;
@@ -46,7 +51,7 @@ export default function ImageCrop(props: ImageCropProps) {
   return (
     <Layout
       intent="popup"
-      header={<TitleBar title={t("settings.sections.localPlayers.cropAvatar")} onBack={props.onCancel} />}
+      header={<TitleBar title={props.title} onBack={props.onCancel} />}
       footer={<KeyHints hints={["navigate", "back", "confirm"]} />}
     >
       <Errored
@@ -68,7 +73,15 @@ export default function ImageCrop(props: ImageCropProps) {
         >
           <Show when={image()} keyed>
             {(img) => (
-              <CropEditor image={img} resolution={props.resolution} layer={props.layer} onCrop={props.onCrop} />
+              <CropEditor
+                image={img}
+                title={props.title}
+                resolution={props.resolution}
+                exportSize={props.exportSize}
+                shape={props.shape}
+                layer={props.layer}
+                onCrop={props.onCrop}
+              />
             )}
           </Show>
         </Loading>
@@ -77,7 +90,8 @@ export default function ImageCrop(props: ImageCropProps) {
   );
 }
 
-function CropEditor(props: Pick<ImageCropProps, "resolution" | "layer" | "onCrop"> & { image: HTMLImageElement }) {
+function CropEditor(props: Omit<ImageCropProps, "imageUrl" | "onCancel"> & { image: HTMLImageElement }) {
+  const rounding = () => (props.shape === "square" ? "rounded-xl" : "rounded-full");
   const canvasSize = () => props.resolution ?? 512;
   let canvasRef: HTMLCanvasElement | undefined;
   const crop = createCrop(
@@ -87,7 +101,7 @@ function CropEditor(props: Pick<ImageCropProps, "resolution" | "layer" | "onCrop
   );
   const applyZoom = (direction: "in" | "out") => crop.zoom(direction === "in" ? 1 + ZOOM_SPEED : 1 - ZOOM_SPEED);
   const exportCroppedImage = () => {
-    const output = crop.exportCanvas(EXPORT_SIZE);
+    const output = crop.exportCanvas(props.exportSize ?? EXPORT_SIZE);
     if (output) props.onCrop(output.toDataURL("image/webp", 0.9));
   };
 
@@ -156,10 +170,10 @@ function CropEditor(props: Pick<ImageCropProps, "resolution" | "layer" | "onCrop
       <div class="relative">
         <canvas
           ref={canvasRef}
-          aria-label={t("settings.sections.localPlayers.cropAvatar")}
+          aria-label={props.title}
           width={canvasSize()}
           height={canvasSize()}
-          class="aspect-square w-64 cursor-move rounded-full select-none"
+          class={cn("aspect-square w-64 cursor-move select-none", rounding())}
           style={{ "touch-action": "none" }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
@@ -167,7 +181,7 @@ function CropEditor(props: Pick<ImageCropProps, "resolution" | "layer" | "onCrop
           onWheel={handleWheel}
         />
 
-        <div class="pointer-events-none absolute inset-0 rounded-full border-3 border-white" />
+        <div class={cn("pointer-events-none absolute inset-0 border-3 border-white", rounding())} />
 
         <div class="absolute top-1/2 -right-24 flex -translate-y-1/2 flex-col gap-2">
           <div class="flex items-center gap-2">

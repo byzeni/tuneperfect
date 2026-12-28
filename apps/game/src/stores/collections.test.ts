@@ -34,6 +34,26 @@ describe("saved collections", () => {
     expect(write.mock.calls.at(-1)?.[0].file).toBe("collections.json");
   });
 
+  it("keeps a playlist's own cover through edits until it's removed", async () => {
+    await initializeCollections();
+    const id = lists.create("Covered", [remote(1)])!;
+    flush();
+    expect(lists.playlist(id)).not.toHaveProperty("cover");
+    lists.setCover(id, "data:image/webp;base64,AA");
+    flush();
+    lists.rename(id, "Covered again");
+    lists.add(id, [remote(2)]);
+    flush();
+    expect(lists.playlist(id)).toMatchObject({ name: "Covered again", cover: "data:image/webp;base64,AA" });
+    expect(JSON.stringify(write.mock.calls.at(-1))).toContain("image/webp");
+    lists.setCover(id, undefined);
+    lists.setCover("gone", "data:image/webp;base64,AA");
+    flush();
+    expect(lists.playlist(id)).not.toHaveProperty("cover");
+    lists.remove(id);
+    flush();
+  });
+
   it("keeps a skipped sync local without overwriting the saved pool until the next explicit choice", async () => {
     await initializeCollections();
     lists.setPool("usdb");
