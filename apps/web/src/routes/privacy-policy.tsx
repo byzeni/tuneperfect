@@ -30,8 +30,8 @@ function PrivacyPolicyComponent() {
             <div>
               <h3 class="mb-2 text-lg font-bold text-white">Responsible Party (Controller)</h3>
               <p>
-                The data controller for this website is the operator of Tune Perfect, a non-commercial open-source
-                project. You can contact us at{" "}
+                The data controller for this website, the game and the companion app is Nina Franke, who runs Tune
+                Perfect as a non-commercial open-source project. You can write to{" "}
                 <a href={`mailto:${supportEmail()}`} class="font-bold text-sky-400 underline-offset-4 hover:underline">
                   {supportEmail()}
                 </a>{" "}
