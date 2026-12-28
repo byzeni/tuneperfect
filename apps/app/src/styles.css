@@ -148,6 +148,24 @@
   --color-slate-950: oklch(0.129 0.042 264.695);
 
   --animate-aurora: aurora 18s ease-in-out infinite alternate;
+  --animate-equalizer: equalizer 1s ease-in-out infinite;
+
+  /* Song preview: one bar of the equalizer */
+  @keyframes equalizer {
+    0%,
+    100% {
+      transform: scaleY(0.25);
+    }
+    30% {
+      transform: scaleY(1);
+    }
+    55% {
+      transform: scaleY(0.45);
+    }
+    75% {
+      transform: scaleY(0.8);
+    }
+  }
 
 
   /* Background: slow drift of the aurora glows */

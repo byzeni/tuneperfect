@@ -46,6 +46,7 @@
     "cva": "catalog:",
     "date-fns": "catalog:",
     "howler": "^2.2.4",
+    "mediabunny": "1.66.7",
     "minisearch": "catalog:",
     "mitt": "^3.0.1",
     "qrcode": "^1.5.4",

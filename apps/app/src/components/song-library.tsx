@@ -167,7 +167,11 @@ export function PagedSongs(props: LibrarySearch) {
             >
               {(song) => (
                 <div class="flex min-h-16 items-center gap-3 rounded-[12px] bg-white/6 p-2">
-                  <Label song={song()} detail={song().available ? undefined : t("queue.missing")} />
+                  <Label
+                    song={song()}
+                    detail={song().available ? undefined : t("queue.missing")}
+                    preview={song().available}
+                  />
                   <Show when={song().available}>
                     <RequestButton songId={song().songId} title={song().title} />
                   </Show>

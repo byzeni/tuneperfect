@@ -35,6 +35,14 @@ export const songCoverContract = oc
   .input(v.object({ hash: v.pipe(v.string(), v.maxLength(64)) }))
   .output(v.object({ dataUrl: v.nullable(v.string()) }));
 
+/** Games listing this in `ping` answer `songs.preview`. */
+export const SONG_PREVIEW_FEATURE = "song-preview";
+
+/** A few seconds of a song (a public song id, as in the queue) as a data URL, or null if there's nothing to hear. */
+export const songPreviewContract = oc
+  .input(v.object({ songId: v.pipe(v.string(), v.minLength(1), v.maxLength(128)) }))
+  .output(v.object({ dataUrl: v.nullable(v.string()) }));
+
 export const pingContract = oc.output(
   v.object({
     timestamp: v.number(),
@@ -53,6 +61,8 @@ export const gameContract = {
   songs: {
     list: listSongsContract,
     cover: songCoverContract,
+    /** Only games listing `SONG_PREVIEW_FEATURE` in `ping` answer it. */
+    preview: songPreviewContract,
   },
   /** Only games listing `REMOTE_FEATURE` in `ping` answer these. */
   remote: remoteContract,

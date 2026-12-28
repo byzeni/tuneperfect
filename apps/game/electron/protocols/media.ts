@@ -38,7 +38,11 @@ export function mediaTarget(url: string): MediaTarget | null {
 export function handleMediaProtocol(appOrigin: string, warn: (message: string) => void) {
   protocol.handle(MEDIA_SCHEME, async (request) => {
     // Media loaded with `crossorigin` (see `schemes.ts`) needs CORS, but only ever from the app.
-    const cors = { "Access-Control-Allow-Origin": appOrigin };
+    const cors = {
+      "Access-Control-Allow-Origin": appOrigin,
+      // For code that reads parts of a file itself (phones' song previews). Media elements see it anyway.
+      "Access-Control-Expose-Headers": "Content-Range, Accept-Ranges",
+    };
 
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response(null, { status: 405, headers: { ...cors, Allow: "GET, HEAD" } });
@@ -51,7 +55,7 @@ export function handleMediaProtocol(appOrigin: string, warn: (message: string) =
         return fileResponse(request, target.path, cors);
       case "usdb-sample": {
         const response = await usdbSampleResponse(request, target.url, { warn });
-        response.headers.set("Access-Control-Allow-Origin", appOrigin);
+        for (const [name, value] of Object.entries(cors)) response.headers.set(name, value);
         return response;
       }
       default:

@@ -24,6 +24,8 @@ export default defineConfig({
     entries: ["index.html", "playground.html"],
     // ui-sdk's components and the core entries the game imports must share one copy of the core.
     exclude: ["@ui-sdk/core"],
+    // Only a worker imports it, which Vite would first notice when a phone previews a song, and reload the game.
+    include: ["mediabunny"],
   },
   server: {
     port: 1420,
