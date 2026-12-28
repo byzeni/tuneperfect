@@ -7,6 +7,7 @@ import { createLibrary, LibraryContext } from "~/lib/library";
 import { createPhoneMic, PhoneMicProvider } from "~/lib/phone-mic";
 import { createQueue, QueueContext } from "~/lib/queue";
 import { createRemote, RemoteProvider } from "~/lib/remote";
+import { createSongPreview, SongPreviewContext } from "~/lib/song-preview";
 import { createGameConnection } from "~/lib/webrtc/game-connection";
 
 export default function LobbyLayout() {
@@ -16,6 +17,7 @@ export default function LobbyLayout() {
   const remote = createRemote(gameConnection);
   // And one microphone: the game turns it on when it picks this phone's player, on any lobby screen.
   const phoneMic = createPhoneMic(gameConnection);
+  const songPreview = createSongPreview(gameConnection, phoneMic.active);
   // The game's queue and library too: the Songs page and the controller's song card share one follow of each.
   const queue = createQueue(gameConnection);
   const library = createLibrary(gameConnection);
@@ -26,7 +28,9 @@ export default function LobbyLayout() {
         <QueueContext value={queue}>
           <LibraryContext value={library}>
             <PhoneMicProvider mic={phoneMic}>
-              <Outlet />
+              <SongPreviewContext value={songPreview}>
+                <Outlet />
+              </SongPreviewContext>
               <RemoteSheet />
               <PhoneMicOverlay />
             </PhoneMicProvider>

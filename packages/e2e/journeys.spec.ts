@@ -61,6 +61,12 @@ test("sign in, restore the session, join the TV, queue a song and leave", async 
   await expect(page.getByText("The game hasn't shared any songs yet")).toBeHidden();
   noticed = true;
   await expect(page.getByRole("button", { name: `Add ${title} to the queue` })).toBeVisible();
+  // The game copies a piece out of the song file and the phone plays it.
+  await page.getByRole("button", { name: `Listen to ${title}` }).click();
+  const stopPreview = page.getByRole("button", { name: `Stop ${title}` });
+  await expect(stopPreview.locator(".animate-equalizer").first()).toBeVisible();
+  await stopPreview.click();
+  await expect(page.getByRole("button", { name: `Listen to ${title}` })).toBeVisible();
   const search = page.getByPlaceholder("Search songs");
   await search.fill("no matching chart");
   await expect(page.getByText("No songs match your search")).toBeVisible();
