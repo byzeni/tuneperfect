@@ -8,7 +8,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { bundledPackages, crates, type License, npmPackage, sortedLicenses, toLicense } from "@tuneperfect/licenses";
+import {
+  bundledPackages,
+  crates,
+  installed,
+  type License,
+  npmPackage,
+  sortedLicenses,
+  toLicense,
+} from "@tuneperfect/licenses";
 import { circleFlags, lato, phosphor, voiceRecordings } from "@tuneperfect/licenses/assets";
 import * as esbuild from "esbuild";
 
@@ -35,6 +43,14 @@ async function mainProcessPackages(): Promise<License[]> {
     if (dir) dirs.add(path.resolve(dir));
   }
   return [...dirs].map((dir) => toLicense(npmPackage(dir)));
+}
+
+/** What the game runs in. The notices of everything in it are 20 MB, electron-builder puts them next to the game. */
+function electron(): License {
+  const license = toLicense(installed("electron", import.meta.url));
+  const notices =
+    "Electron contains Chromium, Node.js and many other open source projects. Their licenses are in the file LICENSES.chromium.html in the game's folder, on macOS inside the app under Contents/Resources.";
+  return { ...license, name: "Electron", url: "https://www.electronjs.org", text: `${notices}\n\n${license.text}` };
 }
 
 /** What isn't code: fonts, icons, sounds and what the voice model learned from. */
@@ -76,7 +92,7 @@ const packages = sortedLicenses([
 // Hundreds of packages share a few texts.
 const texts: string[] = [];
 const indices = new Map<string, number>();
-const entries = [...assets(), ...packages].map(({ text, ...entry }) => {
+const entries = [electron(), ...assets(), ...packages].map(({ text, ...entry }) => {
   if (!indices.has(text)) indices.set(text, texts.push(text) - 1);
   return { ...entry, text: indices.get(text)! };
 });

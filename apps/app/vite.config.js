@@ -5,7 +5,7 @@ import solidPlugin from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { TanStackRouterVite } from "@tanstack/router-plugin/vite";
 import { crates } from "@tuneperfect/licenses";
-import { circleFlags, lato, phosphor, voiceRecordings } from "@tuneperfect/licenses/assets";
+import { circleFlags, lato, logos, phosphor, voiceRecordings } from "@tuneperfect/licenses/assets";
 import { licensesPage } from "@tuneperfect/licenses/vite";
 import trainingSources from "@tuneperfect/pitch/training/sources.json" with { type: "json" };
 import icons from "unplugin-icons/vite";
@@ -26,6 +26,7 @@ export default defineConfig({
       lato(import.meta.url),
       phosphor(import.meta.url),
       circleFlags(import.meta.url),
+      logos,
       ...voiceRecordings(trainingSources.songs.training),
       ...crates(fileURLToPath(new URL("../../packages/pitch/rust/Cargo.toml", import.meta.url))),
     ]),

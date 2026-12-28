@@ -20,6 +20,14 @@ export const circleFlags = (from: string): License =>
     authors: "HatScripts",
   });
 
+/** The Google and Discord logos on the login buttons. */
+export const logos: License = {
+  name: "SVG Logos (icons)",
+  license: "CC0-1.0",
+  url: "https://github.com/gilbarbara/logos",
+  text: "Icons by Gil Barbara (https://github.com/gilbarbara/logos), in the public domain. The logos themselves are trademarks of their owners.",
+};
+
 interface TrainingSong {
   artist: string;
   title: string;
