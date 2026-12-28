@@ -192,10 +192,10 @@ export default function GameScreen() {
     void navigate({ to: "/game/restart", replace: true });
   };
 
-  const handleError = () =>
+  const handleError = (message = t("game.songFailed")) =>
     endOnce(() => {
       countOutcome("failed");
-      notify({ message: t("game.songFailed"), intent: "error" });
+      notify({ message, intent: "error" });
       const current = queueStore.state().current;
       if (current && current.id === roundStore.settings()?.queueItemId) {
         const failed = current.ref ?? current.medley[roundStore.results().length]?.song.ref;
@@ -249,7 +249,7 @@ export default function GameScreen() {
                         class="h-full w-full"
                         song={localSong()}
                         onEnded={handleEnded}
-                        onError={handleError}
+                        onError={() => handleError()}
                         onVideoFailed={() => {
                           videoFailed = true;
                         }}
@@ -268,7 +268,7 @@ export default function GameScreen() {
                       audioYoutubeId={usdbAudioYoutubeId()}
                       videoYoutubeId={usdbVideoYoutubeId()}
                       onEnded={handleEnded}
-                      onError={handleError}
+                      onError={(blocked) => handleError(blocked ? t("game.youtubeBlocked") : undefined)}
                     />
                   </Show>
                 </div>

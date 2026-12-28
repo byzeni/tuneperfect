@@ -383,6 +383,8 @@ const de = {
     nowSinging: "Jetzt singen",
     pitchAccuracy: "Tongenauigkeit",
     songFailed: "Der Song konnte nicht abgespielt werden",
+    youtubeBlocked:
+      "YouTube blockiert wahrscheinlich deine Internetverbindung. Schalte dein VPN ein oder aus oder versuche es später noch einmal",
     microphonesFailed: "Die Mikrofone konnten nicht gestartet werden",
     phraseRating: {
       perfect: "Perfekt",
