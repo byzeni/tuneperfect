@@ -6,7 +6,7 @@ import type { LocalSong } from "~/lib/ultrastar/song";
 import type { SongPreviewRequest } from "./song-preview.worker";
 
 const local = (audioUrl: string | null, videoUrl: string | null = null) =>
-  ({ audioUrl, videoUrl, previewStart: 30_000 }) as unknown as LocalSong;
+  ({ audioUrl, videoUrl, videoGap: 2000, previewStart: 30_000 }) as unknown as LocalSong;
 const entry = (title: string, more: Partial<LibraryEntry>) => ({ title, artist: "Band", ...more }) as LibraryEntry;
 const online = (sampleUrl: string | null) => ({ sampleUrl }) as LibraryEntry["online"];
 
@@ -50,6 +50,7 @@ it("takes the local file from its preview position, or the video when it has the
   expect(await songPreview("member", "file")).toBe("clip of media://local/file");
   expect(asked[0]!.startMs).toBe(30_000);
   expect(await songPreview("member", "video")).toBe("clip of media://local/video");
+  expect(asked[1]!.startMs).toBe(32_000);
 });
 
 it("falls back to USDB's sample of the same song", async () => {

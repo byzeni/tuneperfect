@@ -1,5 +1,5 @@
 import type { GameClient } from "@tuneperfect/webrtc/contracts/game";
-import { createRoot, createSignal, flush } from "solid-js";
+import { createMemo, createRoot, createSignal, flush, onCleanup } from "solid-js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { createSongPreview } from "./song-preview";
@@ -118,6 +118,24 @@ it("stops when this phone becomes a microphone, goes to the background or loses 
     setVisible(true);
     flush();
   }
+});
+
+it("stops when the row of its song is taken down", async () => {
+  const { preview, answer, tap } = setup();
+  tap("a");
+  await answer("a", CLIP);
+  const [shown, setShown] = createSignal(true);
+  const removeRow = createRoot((cleanup) => {
+    createMemo(() => {
+      if (shown()) onCleanup(() => preview.leave("a"));
+    });
+    return cleanup;
+  });
+  flush();
+  setShown(false);
+  flush();
+  expect(preview.current()).toBeUndefined();
+  removeRow();
 });
 
 it("isn't offered by older games or while singing", () => {

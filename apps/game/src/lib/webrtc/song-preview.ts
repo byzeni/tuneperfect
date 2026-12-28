@@ -3,6 +3,7 @@ import { resolveSongId } from "~/lib/library/song-id";
 import type { LibraryEntry } from "~/lib/library/types";
 import { previewStartMs } from "~/lib/media/playback-controller";
 import { isMember } from "~/lib/remote/access";
+import type { LocalSong } from "~/lib/ultrastar/song";
 import { libraryStore } from "~/stores/library";
 
 import type { SongPreviewRequest, SongPreviewResponse } from "./song-preview.worker";
@@ -71,6 +72,13 @@ function onlineVersion(entry: LibraryEntry) {
   return libraryStore.entries("usdb").find((other) => !!other.online?.sampleUrl && versionKey(other) === key);
 }
 
+function localPreview(song: LocalSong) {
+  const startMs = previewStartMs(song);
+  if (song.audioUrl) return clip(song.audioUrl, startMs);
+  // Without an audio file the video has the sound, shifted by its gap like on the TV.
+  return song.videoUrl ? clip(song.videoUrl, startMs && Math.max(0, startMs + (song.videoGap ?? 0))) : null;
+}
+
 /**
  * A few seconds of a song as a data URL, for the companion app: from the local file, where the song select's own preview
  * starts, else USDB's sample. Phones only name songs, they never see a path or an address.
@@ -79,9 +87,7 @@ export async function songPreview(userId: string, songId: string): Promise<strin
   const entry = isMember(userId) ? resolveSongId(songId) : undefined;
   if (!entry) return null;
   const { local } = entry;
-  // Without an audio file the video has the sound.
-  const file = local && (local.audioUrl ?? local.videoUrl);
-  const preview = file ? await clip(file, previewStartMs(local)) : null;
+  const preview = local && (await localPreview(local));
   if (preview) return preview;
   const sample = libraryStore.sampleUrl(local ? onlineVersion(entry) : entry);
   return sample ? clip(sample, 0) : null;

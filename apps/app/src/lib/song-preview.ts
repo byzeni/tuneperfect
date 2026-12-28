@@ -26,7 +26,8 @@ function toBlob(dataUrl: string) {
  * asks anyone else for them. Create it once per lobby. `micActive`: this phone is a microphone, which would hear it.
  */
 export function createSongPreview(connection: GameConnection, micActive: Accessor<boolean>) {
-  const [current, setCurrent] = createSignal<CurrentPreview>();
+  // Also cleared while a song's row is taken down, which Solid only allows for signals that opt in.
+  const [current, setCurrent] = createSignal<CurrentPreview | undefined>(undefined, { ownedWrite: true });
   let audio: HTMLAudioElement | undefined;
   let objectUrl: string | undefined;
   /** The latest tap: an answer to an earlier one comes too late. */
