@@ -72,3 +72,22 @@ it("sends nothing after a no", async () => {
   await settled();
   expect(fetched).not.toHaveBeenCalled();
 });
+
+it("only asks once something went wrong, and never again after an answer", async () => {
+  const reports = await open();
+  expect(reports.shouldAsk()).toBe(false);
+  reports.report("window.error", new TypeError("Failed to fetch"));
+  await settled();
+  expect(reports.shouldAsk()).toBe(false);
+  reports.report("window.error", failure());
+  await settled();
+  expect(reports.shouldAsk()).toBe(true);
+  await reports.setSharing(false);
+  await settled();
+  expect(reports.shouldAsk()).toBe(false);
+
+  const later = await open();
+  later.report("window.error", failure());
+  await settled();
+  expect(later.shouldAsk()).toBe(false);
+});
