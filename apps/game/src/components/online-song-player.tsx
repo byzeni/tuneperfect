@@ -1,7 +1,9 @@
 import { createEffect, createSignal, onSettled, type Ref, untrack } from "solid-js";
 
 import type { SongPlayerRef } from "~/components/song-player";
+import { getAudioContext } from "~/lib/audio/context";
 import { type ClassValue, cn } from "~/lib/cn";
+import { OnlineTiming } from "~/lib/media/online-timing";
 import { PlaybackClock } from "~/lib/media/playback-clock";
 import { native } from "~/lib/native/client";
 import { report } from "~/lib/report";
@@ -246,6 +248,7 @@ export default function OnlineSongPlayer(props: OnlineSongPlayerProps) {
   let hasSeparateVideo = false;
 
   let duration = 0;
+  const timing = new OnlineTiming(() => getAudioContext().outputLatency);
 
   const [ready, setReady] = createSignal(false);
 
@@ -372,6 +375,7 @@ export default function OnlineSongPlayer(props: OnlineSongPlayerProps) {
     ([shouldPlay, isReady]) => {
       if (!audioPlayer || !isReady) return;
       if (shouldPlay) {
+        timing.refresh();
         audioPlayer.play();
         videoPlayer?.play();
       } else {
@@ -401,7 +405,7 @@ export default function OnlineSongPlayer(props: OnlineSongPlayerProps) {
   createRefContent(
     () => props.ref,
     () => ({
-      getCurrentTime: () => audioPlayer?.currentTime() ?? 0,
+      getCurrentTime: () => (audioPlayer ? timing.toSong(audioPlayer.currentTime()) : 0),
       getDuration: () => {
         if (audioPlayer && ready()) {
           return audioPlayer.duration || duration;
@@ -410,8 +414,9 @@ export default function OnlineSongPlayer(props: OnlineSongPlayerProps) {
       },
       setCurrentTime: (time: number) => {
         if (audioPlayer && ready()) {
-          audioPlayer.seekTo(time);
-          videoPlayer?.seekTo(time);
+          const position = timing.toVideo(time);
+          audioPlayer.seekTo(position);
+          videoPlayer?.seekTo(position);
         }
       },
     }),
