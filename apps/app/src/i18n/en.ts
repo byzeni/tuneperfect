@@ -563,6 +563,9 @@ const en = {
     },
   },
   songs: {
+    noPreview: "No preview available",
+    playPreview: "Listen to {{title}}",
+    stopPreview: "Stop {{title}}",
     title: "Songs",
     connecting: "Connecting to the game…",
     connectionFailed: "Couldn't connect to the game",

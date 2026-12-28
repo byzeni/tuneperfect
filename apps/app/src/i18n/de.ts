@@ -567,6 +567,9 @@ const de: Dict = {
     },
   },
   songs: {
+    noPreview: "Keine Hörprobe verfügbar",
+    playPreview: "In {{title}} reinhören",
+    stopPreview: "{{title}} stoppen",
     title: "Songs",
     connecting: "Verbinde mit dem Spiel…",
     connectionFailed: "Verbindung zum Spiel fehlgeschlagen",

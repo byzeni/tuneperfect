@@ -12,6 +12,7 @@ import IconMusicNotes from "~icons/ph/music-notes-fill";
 import IconRemove from "~icons/ph/x-bold";
 
 import SongCover, { SongCoverPlaceholder } from "~/components/song-cover";
+import { PreviewCover } from "~/components/song-preview";
 import Button from "~/components/ui/button";
 import Dialog from "~/components/ui/dialog";
 import DropdownMenu from "~/components/ui/dropdown-menu";
@@ -179,18 +180,25 @@ export function Label(props: {
   detail?: string;
   /** A third line, e.g. who sings. */
   extra?: JSX.Element;
+  /** Tapping the cover plays a few seconds of the song on this phone. */
+  preview?: boolean;
 }) {
   const client = useGameClient();
+  const cover = () => (
+    // USDB songs bring their cover's address. Local ones ask the game, medleys have none.
+    <Show
+      when={props.song.coverUrl || !(props.song.songId.startsWith("usdb:") || props.song.songId.startsWith("medley:"))}
+      fallback={<SongCoverPlaceholder class="size-12 rounded-[8px]" />}
+    >
+      <SongCover hash={props.song.songId} url={props.song.coverUrl} client={client()} class="size-12 rounded-[8px]" />
+    </Show>
+  );
   return (
     <>
-      {/* USDB songs bring their cover's address. Local ones ask the game, medleys have none. */}
-      <Show
-        when={
-          props.song.coverUrl || !(props.song.songId.startsWith("usdb:") || props.song.songId.startsWith("medley:"))
-        }
-        fallback={<SongCoverPlaceholder class="size-12 rounded-[8px]" />}
-      >
-        <SongCover hash={props.song.songId} url={props.song.coverUrl} client={client()} class="size-12 rounded-[8px]" />
+      <Show when={props.preview} fallback={cover()}>
+        <PreviewCover songId={props.song.songId} title={props.song.title}>
+          {cover()}
+        </PreviewCover>
       </Show>
       <div class="min-w-0 grow leading-tight">
         <p class="truncate text-[16px] font-bold">{props.song.title}</p>
@@ -221,7 +229,7 @@ export function OnlineRequests(props: { query: string; actions?: (song: QueueSon
       >
         {(song) => (
           <div class="flex min-h-16 items-center gap-3 rounded-[12px] bg-white/6 p-2">
-            <Label song={song} detail={song.songId.replace("usdb:", "USDB #")} />
+            <Label song={song} detail={song.songId.replace("usdb:", "USDB #")} preview />
             <RequestButton songId={song.songId} title={song.title} />
             {props.actions?.(song)}
           </div>

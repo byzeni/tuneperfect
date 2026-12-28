@@ -8,6 +8,7 @@ import {
   QUEUE_FEATURE,
   QUEUE_SINGERS_FEATURE,
   REMOTE_FEATURE,
+  SONG_PREVIEW_FEATURE,
   type SongSummary,
 } from "@tuneperfect/webrtc/contracts/game";
 
@@ -19,6 +20,7 @@ import { songsStore } from "../../stores/songs";
 import { coverThumbnail } from "./cover-thumbnail";
 import { dispatchLibrary, pageLibrary, watchLibrary } from "./library";
 import { dispatchQueue, searchQueue, watchQueue } from "./queue";
+import { songPreview } from "./song-preview";
 
 export interface GameRouterContext {
   userId: string;
@@ -62,6 +64,7 @@ export const gameRouter = os.router({
       QUEUE_FEATURE,
       QUEUE_SINGERS_FEATURE,
       LIBRARY_FEATURE,
+      SONG_PREVIEW_FEATURE,
     ],
   })),
 
@@ -71,6 +74,9 @@ export const gameRouter = os.router({
       const coverUrl = songsStore.songsByHash().get(input.hash)?.coverUrl;
       return { dataUrl: coverUrl ? await coverThumbnail(coverUrl) : null };
     }),
+    preview: os.songs.preview.handler(async ({ context, input }) => ({
+      dataUrl: await songPreview(context.userId, input.songId),
+    })),
   },
 
   queue: {

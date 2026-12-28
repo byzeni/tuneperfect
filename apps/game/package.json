@@ -46,6 +46,7 @@
     "cn": "catalog:",
     "date-fns": "catalog:",
     "howler": "^2.2.4",
+    "mediabunny": "1.66.7",
     "minisearch": "catalog:",
     "qrcode": "^1.5.4",
     "solid-js": "catalog:",
