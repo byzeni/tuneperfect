@@ -260,9 +260,8 @@ function PrivacyPolicyComponent() {
         <section>
           <h2 class="mb-4 text-2xl font-bold text-white">4f. Microphones</h2>
           <p>
-            Your singing is never saved or sent to us. The game analyses the microphone's sound on your computer.
-            When you sing with your phone, the phone analyses the sound itself and only sends pitch and volume to the
-            game.
+            Your singing is never saved or sent to us. The game analyses the microphone's sound on your computer. When
+            you sing with your phone, the phone analyses the sound itself and only sends pitch and volume to the game.
           </p>
         </section>
 
