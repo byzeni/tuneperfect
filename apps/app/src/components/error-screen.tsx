@@ -3,6 +3,7 @@ import { createEffect } from "solid-js";
 import IconWarning from "~icons/ph/warning-bold";
 
 import { ConnectionState } from "~/components/connection-state";
+import ShareReportsCard from "~/components/share-reports-card";
 import Button from "~/components/ui/button";
 import { t } from "~/lib/i18n";
 import { report } from "~/lib/reports";
@@ -18,7 +19,7 @@ export default function ErrorScreen(props: ErrorComponentProps) {
   );
 
   return (
-    <main class="flex grow items-center justify-center px-6">
+    <main class="mx-auto flex w-full max-w-md grow flex-col items-center justify-center gap-8 px-6 py-4">
       <ConnectionState
         icon={IconWarning}
         failed
@@ -29,6 +30,7 @@ export default function ErrorScreen(props: ErrorComponentProps) {
           </Button>
         }
       />
+      <ShareReportsCard />
     </main>
   );
 }

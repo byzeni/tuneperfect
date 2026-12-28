@@ -20,7 +20,7 @@ function PrivacyPolicyComponent() {
       <div class="mb-14 flex flex-col items-start gap-4">
         <Tag>Legal</Tag>
         <h1 class="text-4xl font-bold md:text-6xl">Privacy Policy</h1>
-        <p class="text-white/50">Last updated: December 26th, 2026</p>
+        <p class="text-white/50">Last updated: December 28th, 2026</p>
       </div>
 
       <div class="space-y-12 leading-relaxed text-white/75">
@@ -30,8 +30,8 @@ function PrivacyPolicyComponent() {
             <div>
               <h3 class="mb-2 text-lg font-bold text-white">Responsible Party (Controller)</h3>
               <p>
-                The data controller for this website is the operator of Tune Perfect, a non-commercial open-source
-                project. You can contact us at{" "}
+                The data controller for this website, the game and the companion app is Nina Franke, who runs Tune
+                Perfect as a non-commercial open-source project. You can write to{" "}
                 <a href={`mailto:${supportEmail()}`} class="font-bold text-sky-400 underline-offset-4 hover:underline">
                   {supportEmail()}
                 </a>{" "}
@@ -43,16 +43,6 @@ function PrivacyPolicyComponent() {
                   class="font-bold text-sky-400 underline-offset-4 hover:underline"
                 >
                   GitHub repository
-                </a>
-                .
-              </p>
-            </div>
-            <div>
-              <h3 class="mb-2 text-lg font-bold text-white">Data Protection Officer</h3>
-              <p>
-                If you have questions about data protection, you can contact us at{" "}
-                <a href={`mailto:${supportEmail()}`} class="font-bold text-sky-400 underline-offset-4 hover:underline">
-                  {supportEmail()}
                 </a>
                 .
               </p>
@@ -116,8 +106,8 @@ function PrivacyPolicyComponent() {
             <li>IP address</li>
           </ul>
           <p class="mt-4">
-            This data is not merged with other data sources. The basis for data processing is Art. 6 para. 1 lit. f
-            GDPR, which allows the processing of data to fulfill a contract or for measures preliminary to a contract.
+            This data is not merged with other data sources. The legal basis is Art. 6 para. 1 lit. f GDPR: our
+            legitimate interest in running the website securely and without errors.
           </p>
         </section>
 
@@ -127,6 +117,10 @@ function PrivacyPolicyComponent() {
             This website has no analytics and no tracking cookies. The desktop game and the companion app can send
             anonymous error reports, and the game also usage data, but only if you agree. Sections 4b and 4c explain
             what they contain.
+          </p>
+          <p class="mt-4">
+            We also look at how often each version of the game was downloaded. GitHub, where the files are stored, only
+            tells us the total numbers.
           </p>
           <p class="mt-4">
             <strong>Older versions of the game:</strong> Versions of the desktop game before 0.8.0 still use PostHog
@@ -197,9 +191,9 @@ function PrivacyPolicyComponent() {
         <section>
           <h2 class="mb-4 text-2xl font-bold text-white">4c. Error Reports from the Companion App</h2>
           <p>
-            The companion app asks you once in the lobby whether it may share error reports. It sends nothing before you
-            answer, and nothing if you decline. You can change your answer at any time in your profile. Your answer is
-            stored in your browser.
+            The first time something goes wrong in the companion app, it asks you whether it may send error reports, for
+            this error and future ones. It sends nothing before you answer, and nothing if you decline. You can change
+            your answer at any time in your profile. Your answer is stored in your browser.
           </p>
           <p class="mt-4">
             A report contains the kind of error, the place in our source code, and whether you use iOS, Android or
@@ -231,6 +225,43 @@ function PrivacyPolicyComponent() {
               {supportEmail()}
             </a>
             .
+          </p>
+        </section>
+
+        <section>
+          <h2 class="mb-4 text-2xl font-bold text-white">4e. Other Services</h2>
+          <p>
+            Some things come directly from other services. They see your IP address when your device loads something
+            from them, and their own privacy policies apply:
+          </p>
+          <ul class="mt-2 list-disc space-y-2 pl-6 marker:text-white/40">
+            <li>
+              <strong>GitHub:</strong> The files of the game and its updates are stored there.
+            </li>
+            <li>
+              <strong>YouTube:</strong> When you sing an online song, the game plays its video with YouTube's player in
+              the privacy-enhanced mode (youtube-nocookie.com).
+            </li>
+            <li>
+              <strong>USDB:</strong> If you use online songs, the game loads the song list, lyrics and covers from
+              usdb.animux.de, with the USDB account you enter. The companion app loads the covers of these songs from
+              there too.
+            </li>
+            <li>
+              <strong>Song previews:</strong> For online songs, the game loads short previews from the addresses listed
+              on USDB, mostly from Apple and hitparade.ch. The companion app gets them from the game.
+            </li>
+          </ul>
+          <p class="mt-4">
+            <strong>Legal basis:</strong> Art. 6 para. 1 lit. b GDPR, because the features you use need them.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="mb-4 text-2xl font-bold text-white">4f. Microphones</h2>
+          <p>
+            Your singing is never saved or sent to us. The game analyses the microphone's sound on your computer. When
+            you sing with your phone, the phone analyses the sound itself and only sends pitch and volume to the game.
           </p>
         </section>
 

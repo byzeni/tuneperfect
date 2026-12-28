@@ -221,9 +221,9 @@ const en = {
     },
   },
   shareReports: {
-    title: "Help improve Tune Perfect?",
-    what: "Send anonymous error reports. You can change this anytime in your profile.",
-    yes: "Yes, share",
+    title: "Send an error report?",
+    what: "Something just went wrong. An anonymous report helps us fix it. This phone then also sends one for future errors. You can change this anytime in your profile.",
+    yes: "Yes, send",
     no: "No thanks",
     privacy: "Privacy policy",
     setting: "Share error reports",

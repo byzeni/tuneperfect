@@ -10,12 +10,17 @@ import { describeUserAgent } from "./user-agent";
 
 const STORAGE_KEY = "share-reports";
 
-/** Whether this phone sends error reports. Null until its player was asked. */
+/** Whether this phone sends error reports. Null until its player answered. */
 const [sharing, setSharingSignal] = makePersisted(createSignal<boolean | null>(null), {
   name: STORAGE_KEY,
   sync: storageSync,
 });
 export { sharing };
+
+/** An error is waiting for an answer. Also set by a screen that breaks while Solid builds it. */
+const [failed, setFailed] = createSignal(false, { ownedWrite: true });
+/** Only asked once something went wrong: most players never have anything to report. */
+export const shouldAsk = () => sharing() === null && failed();
 
 /** Its own client: without the session cookie, a report doesn't say who sent it. */
 const api: { telemetry: { reportAppError: Client<object, AppErrorReport, void, Error> } } = createORPCClient(
@@ -59,6 +64,7 @@ export function report(code: AppErrorCode, error: unknown) {
   seen.add(key);
   const os = describeUserAgent(navigator.userAgent).os;
   const system = os === "Android" ? "android" : os === "iOS" || os === "iPadOS" ? "ios" : "other";
+  if (currentAnswer() === undefined) setFailed(true);
   void queue.add({ ...description, code, system });
 }
 

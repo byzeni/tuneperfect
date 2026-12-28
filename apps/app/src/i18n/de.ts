@@ -224,9 +224,9 @@ const de: Dict = {
     },
   },
   shareReports: {
-    title: "Hilfst du mit, Tune Perfect zu verbessern?",
-    what: "Sende anonyme Fehlerberichte. Du kannst das jederzeit in deinem Profil ändern.",
-    yes: "Ja, teilen",
+    title: "Fehlerbericht senden?",
+    what: "Gerade ist etwas schiefgelaufen. Ein anonymer Bericht hilft uns, es zu beheben. Dieses Handy sendet dann auch bei künftigen Fehlern einen. Du kannst das jederzeit in deinem Profil ändern.",
+    yes: "Ja, senden",
     no: "Nein, danke",
     privacy: "Datenschutzerklärung",
     setting: "Fehlerberichte teilen",

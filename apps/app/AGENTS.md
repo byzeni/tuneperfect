@@ -34,7 +34,7 @@ Route files hold guards, loaders and search validation. Screens read them with `
 
 ## Error reports
 
-- `report(code, error)` (`src/lib/reports.ts`) sends an error if this phone's player agreed, without the session. Codes are in `packages/telemetry`
+- `report(code, error)` (`src/lib/reports.ts`) sends an error if this phone's player agreed, without the session. They're asked after the first one (`ShareReportsCard`). Codes are in `packages/telemetry`
 - The build is minified but keeps function names. The API turns its places into original files with the source maps deployed next to the bundles (`apps/api/src/telemetry/app-sources.ts`), so keep `sourcemap` on
 
 ## Interface
