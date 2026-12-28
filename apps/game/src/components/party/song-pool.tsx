@@ -63,6 +63,7 @@ export function usePartySource(initial?: SongPool, cells?: () => number) {
     ownedWrite: true,
   });
   const shown = () => (picking() && peek()?.read()) || source();
+  const cover = () => collectionsStore.playlist(playlistIdOf(shown()) ?? "")?.cover;
   createEffect(
     () => includesUsdb(shown()),
     (online) => {
@@ -112,7 +113,7 @@ export function usePartySource(initial?: SongPool, cells?: () => number) {
   /** The chosen (or previewed) source's songs: a fanned stack, or a board of `board` × `board` covers. */
   const Preview = (props: { board?: number }) => (
     <div class="flex min-w-0 flex-col items-center text-center">
-      <Show when={props.board} fallback={<PlaylistDeck songs={songs()} class="w-[26cqw]" />}>
+      <Show when={props.board} fallback={<PlaylistDeck songs={songs()} cover={cover()} class="w-[26cqw]" />}>
         {(size) => <BoardPreview size={size()} songs={songs()} />}
       </Show>
       <h2 class="mt-6 line-clamp-2 text-[3cqw] leading-tight font-black wrap-anywhere">
@@ -188,7 +189,7 @@ export function usePartySource(initial?: SongPool, cells?: () => number) {
                       when={playlist()}
                       fallback={<Dynamic component={poolIcon(id)} class="w-[2.2cqw] shrink-0 text-2xl" />}
                     >
-                      {(list) => <PlaylistMix songs={list().songs} class="h-[2.4cqw]" />}
+                      {(list) => <PlaylistMix songs={list().songs} cover={list().cover} class="h-[2.4cqw]" />}
                     </Show>
                     <span class="min-w-0 grow truncate">{libraryStore.poolLabel(id)}</span>
                     <Show when={playlist()}>

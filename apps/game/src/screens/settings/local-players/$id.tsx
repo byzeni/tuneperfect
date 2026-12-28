@@ -66,7 +66,13 @@ export default function LocalPlayerScreen() {
     if (dataUrl) {
       const croppedImage = await popup.show<string | null>({
         render: (resolve) => (
-          <ImageCrop imageUrl={dataUrl} onCrop={(data) => resolve(data)} onCancel={() => resolve(null)} layer={1} />
+          <ImageCrop
+            imageUrl={dataUrl}
+            title={t("settings.sections.localPlayers.cropAvatar")}
+            onCrop={(data) => resolve(data)}
+            onCancel={() => resolve(null)}
+            layer={1}
+          />
         ),
       });
 

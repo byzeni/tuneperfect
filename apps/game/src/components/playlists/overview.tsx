@@ -158,7 +158,7 @@ export function PlaylistOverview(props: {
                 >
                   {(playlist) => (
                     <>
-                      <PlaylistMix songs={playlist().songs} class="h-11/12 max-h-14" />
+                      <PlaylistMix songs={playlist().songs} cover={playlist().cover} class="h-11/12 max-h-14" />
                       <span class="grow truncate text-xl font-black">{playlist().name}</span>
                       <span class="shrink-0 text-base font-bold text-white/75">
                         {songCount(playlist().songs.length)}
@@ -185,7 +185,7 @@ export function PlaylistOverview(props: {
         >
           {(playlist) => (
             <div class="flex min-w-0 flex-col items-center text-center transition-[opacity,translate] duration-200 ease-out starting:translate-y-2 starting:opacity-0">
-              <PlaylistDeck songs={playlist.songs} class="w-[26cqw]" />
+              <PlaylistDeck songs={playlist.songs} cover={playlist.cover} class="w-[26cqw]" />
               <h2 class="mt-6 line-clamp-2 text-[3.4cqw] leading-tight font-black wrap-anywhere">{playlist.name}</h2>
               <p class="mt-2 text-xl font-bold text-white/75">{playlistSummary(playlist)}</p>
               <Show when={playlist.songs.length}>
