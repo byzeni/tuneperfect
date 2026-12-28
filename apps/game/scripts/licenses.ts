@@ -29,6 +29,29 @@ const dist = path.join(root, "dist");
 /** What Vite lists, see `build.license` in vite.config.js. */
 const rendererList = path.join(dist, "licenses-renderer.json");
 
+/** The packages `files` are from. */
+function packagesOf(files: string[]): License[] {
+  const dirs = new Set<string>();
+  for (const file of files) {
+    const dir = /^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(file.replaceAll("\\", "/"))?.[1];
+    if (dir) dirs.add(path.resolve(dir));
+  }
+  return [...dirs].map((dir) => toLicense(npmPackage(dir)));
+}
+
+/** What the renderer's workers bundle: they're builds of their own, which Vite leaves out of its list. */
+function workerPackages(): License[] {
+  const assets = path.join(dist, "assets");
+  const maps = fs.readdirSync(assets).filter((file) => /\.worker-.*\.js\.map$/.test(file));
+  if (maps.length === 0) throw new Error("Found no source maps of the workers to list their packages from");
+  return packagesOf(
+    maps.flatMap((file) => {
+      const { sources }: { sources: string[] } = JSON.parse(fs.readFileSync(path.join(assets, file), "utf8"));
+      return sources.map((source) => path.resolve(assets, source));
+    }),
+  );
+}
+
 /** What the main process bundles. */
 async function mainProcessPackages(): Promise<License[]> {
   const { metafile } = await esbuild.build({
@@ -37,12 +60,7 @@ async function mainProcessPackages(): Promise<License[]> {
     write: false,
     logLevel: "error",
   });
-  const dirs = new Set<string>();
-  for (const input of Object.keys(metafile.inputs)) {
-    const dir = /^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(input)?.[1];
-    if (dir) dirs.add(path.resolve(dir));
-  }
-  return [...dirs].map((dir) => toLicense(npmPackage(dir)));
+  return packagesOf(Object.keys(metafile.inputs));
 }
 
 /** What the game runs in. The notices of everything in it are 20 MB, electron-builder puts them next to the game. */
@@ -85,6 +103,7 @@ const target =
 
 const packages = sortedLicenses([
   ...bundledPackages(JSON.parse(fs.readFileSync(rendererList, "utf8")), import.meta.url),
+  ...workerPackages(),
   ...(await mainProcessPackages()),
   ...crates(path.join(root, "native/Cargo.toml"), target),
 ]);
