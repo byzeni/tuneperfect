@@ -54,12 +54,16 @@ export function resolveCollection(refs: readonly SongRef[], resolve: (ref: SongR
   return [...result.values()];
 }
 
+/** The same for every version of a song: its exact artist and title. */
+export const versionKey = ({ artist, title }: Pick<LibraryEntry, "artist" | "title">) =>
+  `${artist.trim()}\0${title.trim()}`.normalize("NFC").toLowerCase();
+
 // A matching title alone doesn't make two charts interchangeable. Group exact artist/title
 // pairs in the mixed browser only, and always keep each selectable version's own reference.
 export function groupVersions(items: readonly LibraryEntry[]) {
   const groups = new Map<string, LibraryEntry[]>();
   for (const item of items) {
-    const id = `${item.artist.trim()}\0${item.title.trim()}`.normalize("NFC").toLowerCase();
+    const id = versionKey(item);
     const group = groups.get(id);
     if (group) group.push(item);
     else groups.set(id, [item]);
