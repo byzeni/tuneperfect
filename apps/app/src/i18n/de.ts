@@ -109,6 +109,7 @@ const de: Dict = {
     save: "Änderungen speichern",
     changePassword: "Passwort ändern",
     devices: "Geräte",
+    licenses: "Lizenzen",
     success: "Profil erfolgreich aktualisiert",
     invalidImage: "Das Bild konnte nicht gelesen werden. Nutze ein PNG-, JPEG- oder WebP-Bild.",
     invalidFileType: "Bitte wähle eine Bilddatei aus",

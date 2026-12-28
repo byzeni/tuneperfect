@@ -7,7 +7,8 @@
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/packages/pitch/rust/Cargo.toml",
         "$TURBO_ROOT$/packages/pitch/rust/build.rs",
-        "$TURBO_ROOT$/packages/pitch/rust/src/**"
+        "$TURBO_ROOT$/packages/pitch/rust/src/**",
+        "$TURBO_ROOT$/packages/pitch/training/sources.json"
       ],
       "outputs": ["dist/**", "dist-electron/**", "native/*.node", "native/index.cjs", "native/index.d.ts"]
     }

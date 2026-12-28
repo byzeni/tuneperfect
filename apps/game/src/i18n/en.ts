@@ -498,9 +498,10 @@ const en = {
       },
       credits: {
         title: "Credits",
-        soundsKenney: "Sound effects by Kenney",
-        soundsFreesound: "Sound effects from Freesound (CC0)",
-        voiceRecordings: "Voice recordings for pitch detection: VocalSet and LibriSpeech (CC BY 4.0)",
+      },
+      licenses: {
+        title: "Licenses",
+        unavailable: "The list is made when the game is built. It isn't available in development.",
       },
     },
   },

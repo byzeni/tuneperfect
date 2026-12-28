@@ -60,6 +60,11 @@ export default function SettingsScreen() {
         label: t("settings.sections.credits.title"),
         action: () => navigate({ to: "/settings/credits" }),
       },
+      {
+        type: "button",
+        label: t("settings.sections.licenses.title"),
+        action: () => navigate({ to: "/settings/licenses" }),
+      },
     ];
     return items;
   });

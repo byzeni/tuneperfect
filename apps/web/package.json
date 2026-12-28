@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "@solidjs/vite-plugin": "catalog:",
-    "@tanstack/solid-router-devtools": "catalog:",
+    "@tuneperfect/licenses": "workspace:*",
     "@tuneperfect/typescript-config": "workspace:*",
     "nitro": "^3.0.261211-rc",
     "typescript": "catalog:",

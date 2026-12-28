@@ -107,6 +107,7 @@ const en = {
     save: "Save Changes",
     changePassword: "Change Password",
     devices: "Devices",
+    licenses: "Licenses",
     success: "Profile updated successfully",
     invalidImage: "That picture couldn't be read. Use a PNG, JPEG or WebP image.",
     invalidFileType: "Please select an image file",

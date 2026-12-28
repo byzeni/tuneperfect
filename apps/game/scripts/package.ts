@@ -127,6 +127,8 @@ const config: Configuration = {
   copyright: COPYRIGHT,
   electronVersion,
   directories: { output: outputDir, buildResources: path.join(root, "resources") },
+  // Everything is bundled. electron-builder would add what the workspace's root package.json depends on.
+  files: ["**/*", "!node_modules"],
   asar: true,
   // Native addons can't be loaded from inside the archive.
   asarUnpack: ["**/*.node"],
@@ -233,6 +235,7 @@ const platform =
   process.platform === "darwin" ? Platform.MAC : process.platform === "win32" ? Platform.WINDOWS : Platform.LINUX;
 
 run("bun", ["run", "build:vite"]);
+run("bun", ["run", "build:licenses", "--target", native.rustTarget]);
 run("bun", ["run", "build:electron"]);
 run("bun", ["run", "native:build:release", "--target", native.rustTarget]);
 stage();
