@@ -18,12 +18,18 @@ export default function LicenseScreen() {
   const license = () => licenses()[Number(params().id)];
 
   let page: HTMLDivElement | undefined;
-  const scroll = (pages: number) => page?.scrollBy({ top: page.clientHeight * pages, behavior: "smooth" });
+  const scroll = (pages: number, behavior: ScrollBehavior = "smooth") =>
+    page?.scrollBy({ top: page.clientHeight * pages, behavior });
+  /** Held, it keeps going in small steps: smooth ones would restart before they get anywhere. */
+  const step = (direction: 1 | -1) => ({
+    down: () => scroll(direction * 0.3),
+    repeat: () => scroll(direction * 0.05, "instant"),
+  });
   useNavigation(() => ({
     actions: {
       back: onBack,
-      up: () => scroll(-0.3),
-      down: () => scroll(0.3),
+      up: step(-1),
+      down: step(1),
       "page-up": () => scroll(-0.9),
       "page-down": () => scroll(0.9),
     },
