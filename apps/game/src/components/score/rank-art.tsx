@@ -86,7 +86,7 @@ export default function RankArt(props: RankArtProps) {
             </g>
           </g>
           <For
-            each={["M98 38 L108 34 L104 46 L116 42", "M84 8 L90 2 L92 12 L102 6", "M100 62 L108 64 L102 72 L112 76"]}
+            each={["M98 38 L108 34 L104 46 L116 42", "M86 15 L92 9 L94 19 L104 13", "M100 62 L108 64 L102 72 L112 76"]}
           >
             {(d, i) => (
               <path
@@ -199,37 +199,39 @@ export default function RankArt(props: RankArtProps) {
 
         <Show when={props.tier === "a"}>
           {/* A framed gold record */}
-          <rect x="10" y="6" width="100" height="108" rx="8" {...shape("#7c2d12")} />
-          <rect x="19" y="15" width="82" height="90" rx="4" {...shape("#fef3c7")} />
-          <circle cx="60" cy="53" r="33" {...shape("#facc15")} />
-          <circle cx="60" cy="53" r="25" fill="none" {...line("#ca8a04", 2)} />
-          <circle cx="60" cy="53" r="19" fill="none" {...line("#ca8a04", 2)} />
-          <path
-            d="M42 33 Q50 26 60 26 M78 73 Q70 80 60 80"
-            fill="none"
-            class={anim("animate-art-spin")}
-            {...line("#fffbeb", 5)}
-          />
-          <circle cx="60" cy="53" r="11" {...shape("#ec4899")} />
-          <circle cx="60" cy="53" r="2.5" fill={INK} />
-          <rect x="38" y="92" width="44" height="9" rx="2" {...shape("#facc15")} />
-          <path d={sparkle(100, 16, 11)} class={anim("animate-art-flash")} {...shape("#ffffff")} />
-          <path d={sparkle(18, 96, 8)} class={anim("animate-art-flash")} style={delay(600)} {...shape("#ffffff")} />
+          <g transform="translate(3 6) scale(0.95)">
+            <rect x="10" y="6" width="100" height="108" rx="8" {...shape("#7c2d12")} />
+            <rect x="19" y="15" width="82" height="90" rx="4" {...shape("#fef3c7")} />
+            <circle cx="60" cy="53" r="33" {...shape("#facc15")} />
+            <circle cx="60" cy="53" r="25" fill="none" {...line("#ca8a04", 2)} />
+            <circle cx="60" cy="53" r="19" fill="none" {...line("#ca8a04", 2)} />
+            <path
+              d="M42 33 Q50 26 60 26 M78 73 Q70 80 60 80"
+              fill="none"
+              class={anim("animate-art-spin")}
+              {...line("#fffbeb", 5)}
+            />
+            <circle cx="60" cy="53" r="11" {...shape("#ec4899")} />
+            <circle cx="60" cy="53" r="2.5" fill={INK} />
+            <rect x="38" y="92" width="44" height="9" rx="2" {...shape("#facc15")} />
+            <path d={sparkle(100, 16, 11)} class={anim("animate-art-flash")} {...shape("#ffffff")} />
+            <path d={sparkle(18, 96, 8)} class={anim("animate-art-flash")} style={delay(600)} {...shape("#ffffff")} />
+          </g>
         </Show>
 
         <Show when={props.tier === "aplus"}>
-          {/* A star-shaped electric guitar */}
+          {/* A star-shaped electric guitar. Its neck stays inside the canvas: the rank name is right above. */}
           <g class={anim("animate-art-twinkle")}>
-            <g transform="rotate(42 60 60)">
-              <rect x="54" y="-8" width="12" height="62" rx="2" {...shape("#b45309")} />
-              <path d="M54 4 H66 M54 14 H66 M54 24 H66 M54 34 H66" {...line("#fde68a", 2)} />
-              <path d="M51 -8 L54 -28 H70 L67 -8 Z" {...shape("#ec4899")} />
-              <path d="M50 -22 H46 M49 -14 H45 M71 -22 H75 M70 -14 H74" {...line(INK, 5)} />
+            <g transform="translate(0 3) rotate(42 60 60) translate(4 4) scale(0.93)">
+              <rect x="54" y="8" width="12" height="46" rx="2" {...shape("#b45309")} />
+              <path d="M54 18 H66 M54 26 H66 M54 34 H66" {...line("#fde68a", 2)} />
+              <path d="M51 8 L54 -12 H70 L67 8 Z" {...shape("#ec4899")} />
+              <path d="M50 -6 H46 M49 2 H45 M71 -6 H75 M70 2 H74" {...line(INK, 5)} />
               <path d={star(60, 78, 42, 21)} {...shape("#facc15")} />
               <path d={star(60, 78, 24, 13)} fill="#ec4899" />
               <rect x="50" y="62" width="20" height="6" rx="2" {...shape("#f8fafc")} />
               <rect x="48" y="86" width="24" height="6" rx="2" {...shape("#f8fafc")} />
-              <path d="M57 -6 V86 M60 -6 V86 M63 -6 V86" {...line("#f8fafc", 1)} />
+              <path d="M57 10 V86 M60 10 V86 M63 10 V86" {...line("#f8fafc", 1)} />
             </g>
           </g>
           <path d={sparkle(24, 26, 12)} class={anim("animate-art-flash")} style={delay(300)} {...shape("#ffffff")} />
