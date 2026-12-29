@@ -37,7 +37,7 @@ export default function ModeCardRow(props: ModeCardRowProps) {
     const card = props.cards[index];
     if (!card) return;
     playSound("confirm");
-    opened.open(index);
+    opened.open({ index });
     card.action();
   };
 
@@ -45,7 +45,7 @@ export default function ModeCardRow(props: ModeCardRowProps) {
     get count() {
       return props.cards.length;
     },
-    start: opened.start,
+    start: opened.start?.index,
     layer: 0,
     keys: ["left", "right"],
     onActivate: activate,

@@ -96,7 +96,7 @@ export default function Menu(props: MenuProps) {
       return interactiveIndices().length;
     },
     get start() {
-      if (!("initialIndex" in props)) return opened?.start;
+      if (!("initialIndex" in props)) return opened?.start?.index;
       const start = props.initialIndex;
       return start !== undefined && start < props.items.length ? Math.max(0, positionOf(start)) : undefined;
     },
@@ -180,7 +180,7 @@ export default function Menu(props: MenuProps) {
                         gradient={props.gradient || "gradient-settings"}
                         selected={selected()}
                         onClick={() => {
-                          opened?.open(positionOf(index));
+                          opened?.open({ index: positionOf(index) });
                           item().action?.();
                           playSound("confirm");
                         }}

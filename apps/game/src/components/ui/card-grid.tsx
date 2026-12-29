@@ -4,7 +4,7 @@ import IconPlus from "~icons/ph/plus-bold";
 import IconSpinner from "~icons/ph/spinner-gap-bold";
 
 import { createListNavigation } from "~/hooks/list-navigation";
-import { useOpenedEntry } from "~/hooks/opened-entries";
+import { returnIndex, useOpenedEntry } from "~/hooks/opened-entries";
 import { cn } from "~/lib/cn";
 import { selectOnHover } from "~/lib/hover";
 import { playSound } from "~/lib/sound";
@@ -48,7 +48,7 @@ export default function CardGrid(props: CardGridProps) {
     const card = props.cards[index];
     if (!card || card.loading) return;
     playSound("confirm");
-    opened.open(index);
+    opened.open({ index, id: card.id });
     card.action();
   };
 
@@ -56,7 +56,9 @@ export default function CardGrid(props: CardGridProps) {
     get count() {
       return props.cards.length;
     },
-    start: opened.start,
+    get start() {
+      return opened.start && returnIndex(props.cards, opened.start);
+    },
     layer: 0,
     get columns() {
       return columns();
