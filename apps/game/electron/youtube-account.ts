@@ -47,8 +47,8 @@ export async function signOut() {
 let signInWindow: BrowserWindow | undefined;
 
 /**
- * Lets the player sign in on Google's own page. Only YouTube's cookies are kept, so the game never
- * has a login for the rest of the Google account. Resolves to whether they're signed in.
+ * Lets the player sign in on Google's own page. Only YouTube's cookies are kept, the player needs no
+ * others. Resolves to whether they're signed in.
  */
 export async function signIn(parent: BrowserWindow | null): Promise<boolean> {
   if (signInWindow) {

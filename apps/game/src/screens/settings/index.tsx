@@ -57,11 +57,6 @@ export default function SettingsScreen() {
       },
       {
         type: "button",
-        label: t("settings.sections.youtube.title"),
-        action: () => navigate({ to: "/settings/youtube" }),
-      },
-      {
-        type: "button",
         label: t("settings.sections.credits.title"),
         action: () => navigate({ to: "/settings/credits" }),
       },

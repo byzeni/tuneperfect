@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/solid-router";
+import { getRouteApi, useNavigate } from "@tanstack/solid-router";
 import { createMemo, createSignal, Show } from "solid-js";
 
 import Layout from "~/components/layout";
@@ -6,13 +6,19 @@ import Menu, { type MenuItem } from "~/components/menu";
 import SettingsFooter from "~/components/settings-footer";
 import TitleBar from "~/components/title-bar";
 import { t } from "~/lib/i18n";
+import { native } from "~/lib/native/client";
 import { playSound } from "~/lib/sound";
 import { notify } from "~/lib/toast";
 import { usdbStore } from "~/stores/usdb";
 
+const route = getRouteApi("/settings/usdb");
+
 export default function UsdbSettingsScreen() {
   const navigate = useNavigate();
   const [loggingIn, setLoggingIn] = createSignal(false);
+  const initiallyOnYoutube = route.useLoaderData();
+  const [onYoutube, setOnYoutube] = createSignal(() => initiallyOnYoutube());
+  const [youtubeBusy, setYoutubeBusy] = createSignal(false);
 
   const onBack = () => {
     playSound("confirm");
@@ -51,6 +57,29 @@ export default function UsdbSettingsScreen() {
     } catch (error) {
       console.error("Failed to log out of USDB:", error);
     }
+  };
+
+  const toggleYoutube = async () => {
+    if (youtubeBusy()) return;
+    const signOut = onYoutube();
+    setYoutubeBusy(true);
+    try {
+      if (signOut) await native.youtube.signOut();
+      const signedIn = !signOut && (await native.youtube.signIn());
+      setOnYoutube(signedIn);
+      if (signedIn) notify({ message: t("settings.sections.usdb.youtube.signedIn"), intent: "success" });
+      playSound("confirm");
+    } catch (error) {
+      console.error("YouTube account:", error);
+      notify({ message: t("settings.sections.usdb.youtube.failed"), intent: "error" });
+    } finally {
+      setYoutubeBusy(false);
+    }
+  };
+
+  const youtubeLabel = () => {
+    if (onYoutube()) return t("settings.sections.usdb.youtube.signOut");
+    return youtubeBusy() ? t("settings.sections.usdb.youtube.signingIn") : t("settings.sections.usdb.youtube.signIn");
   };
 
   const menuItems = createMemo((): MenuItem[] => {
@@ -98,6 +127,8 @@ export default function UsdbSettingsScreen() {
       });
     }
 
+    items.push({ type: "button", label: youtubeLabel(), action: toggleYoutube });
+
     return items;
   });
 
@@ -128,7 +159,10 @@ export default function UsdbSettingsScreen() {
       }
       footer={<SettingsFooter />}
     >
-      <Menu items={menuItems()} onBack={onBack} />
+      <div class="flex w-full grow flex-col justify-center gap-[3cqh]">
+        <Menu items={menuItems()} onBack={onBack} class="h-min grow-0" />
+        <p class="mx-auto max-w-[64cqw] text-center text-base text-white/60">{t("settings.sections.usdb.youtube.why")}</p>
+      </div>
     </Layout>
   );
 }

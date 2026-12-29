@@ -240,7 +240,7 @@ function PrivacyPolicyComponent() {
             </li>
             <li>
               <strong>YouTube:</strong> When you sing an online song, the game plays its video with YouTube's player in
-              the privacy-enhanced mode (youtube-nocookie.com). You can also sign in to YouTube in the settings. The game
+              the privacy-enhanced mode (youtube-nocookie.com). You can also sign in to YouTube in the USDB settings. The game
               then uses YouTube's normal player, and YouTube knows which songs you play. You type your password on
               Google's own page. The game only stores YouTube's login on your computer, never sends it to us, and deletes
               it when you sign out.
