@@ -47,18 +47,29 @@ export async function signOut() {
 /** YouTube sets it shortly after Google sent the player there. */
 const ACCOUNT_COOKIE_WAIT_MS = 10_000;
 
+/** Chromium can't sandbox as root (e.g. Batocera), where the app itself runs with --no-sandbox. */
+const isRoot = process.getuid?.() === 0;
+
 let signInWindow: BrowserWindow | undefined;
+let signingIn: Promise<boolean> | undefined;
 
 /**
  * Lets the player sign in on Google's own page. Only YouTube's cookies are kept, the player needs no
- * others. Resolves to whether they're signed in.
+ * others. Resolves to whether they're signed in. Called again while a window is open, it focuses that
+ * one and resolves with the same result, so a reopened settings screen can't start a second sign-in.
  */
-export async function signIn(parent: BrowserWindow | null): Promise<boolean> {
-  if (signInWindow) {
-    signInWindow.focus();
-    return isSignedIn();
+export function signIn(parent: BrowserWindow | null): Promise<boolean> {
+  if (signingIn) {
+    signInWindow?.focus();
+    return signingIn;
   }
+  signingIn = runSignIn(parent).finally(() => {
+    signingIn = undefined;
+  });
+  return signingIn;
+}
 
+async function runSignIn(parent: BrowserWindow | null): Promise<boolean> {
   const temporary = session.fromPartition(SIGN_IN_PARTITION);
   temporary.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   temporary.setPermissionCheckHandler(() => false);
@@ -70,7 +81,7 @@ export async function signIn(parent: BrowserWindow | null): Promise<boolean> {
     title: "YouTube",
     autoHideMenuBar: true,
     fullscreenable: false,
-    webPreferences: { session: temporary, sandbox: true, contextIsolation: true, nodeIntegration: false },
+    webPreferences: { session: temporary, sandbox: !isRoot, contextIsolation: true, nodeIntegration: false },
   });
   signInWindow = window;
 
@@ -85,6 +96,7 @@ export async function signIn(parent: BrowserWindow | null): Promise<boolean> {
   });
 
   let reachedYoutube = false;
+  let loadFailed = false;
   let timeout: NodeJS.Timeout | undefined;
   const close = () => {
     if (!window.isDestroyed()) window.close();
@@ -103,15 +115,22 @@ export async function signIn(parent: BrowserWindow | null): Promise<boolean> {
         reachedYoutube = true;
         timeout ??= setTimeout(close, ACCOUNT_COOKIE_WAIT_MS);
       });
-      // Offline: the window shows nothing then, so it closes and the game says it didn't work.
-      window.loadURL(SIGN_IN_URL).catch(() => {
-        if (!window.isDestroyed() && window.webContents.getURL() === "") close();
+      // The page itself couldn't load (offline), as opposed to a navigation we aborted by
+      // closing the window (ERR_ABORTED, -3). Then the sign-in failed rather than being cancelled.
+      window.webContents.on("did-fail-load", (_event, errorCode, _description, _url, isMainFrame) => {
+        if (isMainFrame && errorCode !== -3) {
+          loadFailed = true;
+          close();
+        }
       });
+      void window.loadURL(SIGN_IN_URL).catch(() => {});
     });
 
     const cookies = await youtubeCookies(temporary);
     if (!hasAccount(cookies)) {
-      if (reachedYoutube) throw new Error("YouTube didn't sign the player in");
+      // Reached YouTube without the login cookie, or the page never loaded: that's a failure to
+      // report. Just closing the window without signing in is a silent cancel instead.
+      if (reachedYoutube || loadFailed) throw new Error("YouTube sign-in didn't complete");
       return false;
     }
     await signOut();
