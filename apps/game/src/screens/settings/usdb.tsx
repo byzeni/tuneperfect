@@ -1,4 +1,4 @@
-import { getRouteApi, useNavigate } from "@tanstack/solid-router";
+import { useNavigate } from "@tanstack/solid-router";
 import { createMemo, createSignal, Show } from "solid-js";
 
 import Layout from "~/components/layout";
@@ -11,13 +11,16 @@ import { playSound } from "~/lib/sound";
 import { notify } from "~/lib/toast";
 import { usdbStore } from "~/stores/usdb";
 
-const route = getRouteApi("/settings/usdb");
+/**
+ * Shared across screen instances so a settings screen reopened during a sign-in still shows the
+ * result once it finishes. The route loader refreshes it on every entry.
+ */
+const [youtubeSignedIn, setYoutubeSignedIn] = createSignal(false);
+export { setYoutubeSignedIn };
 
 export default function UsdbSettingsScreen() {
   const navigate = useNavigate();
   const [loggingIn, setLoggingIn] = createSignal(false);
-  const initiallyOnYoutube = route.useLoaderData();
-  const [onYoutube, setOnYoutube] = createSignal(() => initiallyOnYoutube());
   const [youtubeBusy, setYoutubeBusy] = createSignal(false);
 
   const onBack = () => {
@@ -61,12 +64,12 @@ export default function UsdbSettingsScreen() {
 
   const toggleYoutube = async () => {
     if (youtubeBusy()) return;
-    const signOut = onYoutube();
+    const signOut = youtubeSignedIn();
     setYoutubeBusy(true);
     try {
       if (signOut) await native.youtube.signOut();
       const signedIn = !signOut && (await native.youtube.signIn());
-      setOnYoutube(signedIn);
+      setYoutubeSignedIn(signedIn);
       if (signedIn) notify({ message: t("settings.sections.usdb.youtube.signedIn"), intent: "success" });
       playSound("confirm");
     } catch (error) {
@@ -78,7 +81,7 @@ export default function UsdbSettingsScreen() {
   };
 
   const youtubeLabel = () => {
-    if (onYoutube()) return t("settings.sections.usdb.youtube.signOut");
+    if (youtubeSignedIn()) return t("settings.sections.usdb.youtube.signOut");
     return youtubeBusy() ? t("settings.sections.usdb.youtube.signingIn") : t("settings.sections.usdb.youtube.signIn");
   };
 
