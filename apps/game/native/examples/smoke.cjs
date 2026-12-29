@@ -22,7 +22,7 @@ async function main() {
       if (event.type === "start") console.log("parsing", event.total, "files");
       else progress++;
     });
-    const songs = groups.flatMap((group) => group.songs);
+    const songs = JSON.parse(groups).flatMap((group) => group.songs);
     console.log(
       `parsed ${songs.length} songs (${progress} progress events) in ${Math.round(performance.now() - started)} ms`,
     );

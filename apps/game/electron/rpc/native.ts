@@ -59,14 +59,19 @@ export function nativeProcedures({ songFolders }: NativeDependencies) {
         songFolders.grantKnown();
         return stream<ParseSongsEvent, ParsedSongs>(
           (emit) => native.parseSongsFromPaths(input.paths, SONG_FILES_BASE_URL, emit),
-          ({ groups, notes, noteRanges }) => ({ type: "done", groups: groups as SongGroup[], notes, noteRanges }),
+          ({ groups, notes, noteRanges }) => ({
+            type: "done",
+            groups: JSON.parse(groups) as SongGroup[],
+            notes,
+            noteRanges,
+          }),
         );
       }),
       // One event rather than a plain result: only stream events keep the notes binary.
       rescan: os.songs.rescan.handler(({ input }) =>
         stream<RescannedSongs, NativeRescannedSongs>(
           () => native.rescanSongs(input.paths, SONG_FILES_BASE_URL),
-          (rescan) => ({ ...rescan, groups: rescan.groups as SongDirGroup[] }),
+          (rescan) => ({ ...rescan, groups: JSON.parse(rescan.groups) as SongDirGroup[] }),
         ),
       ),
       unreadable: os.songs.unreadable.handler(({ input }) => native.unreadableSongs(input.path)),
