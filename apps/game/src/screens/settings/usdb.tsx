@@ -6,17 +6,10 @@ import Menu, { type MenuItem } from "~/components/menu";
 import SettingsFooter from "~/components/settings-footer";
 import TitleBar from "~/components/title-bar";
 import { t } from "~/lib/i18n";
-import { native } from "~/lib/native/client";
 import { playSound } from "~/lib/sound";
 import { notify } from "~/lib/toast";
 import { usdbStore } from "~/stores/usdb";
-
-/**
- * Shared across screen instances so a settings screen reopened during a sign-in still shows the
- * result once it finishes. The route loader refreshes it on every entry.
- */
-const [youtubeSignedIn, setYoutubeSignedIn] = createSignal(false);
-export { setYoutubeSignedIn };
+import { youtubeStore } from "~/stores/youtube";
 
 export default function UsdbSettingsScreen() {
   const navigate = useNavigate();
@@ -64,13 +57,12 @@ export default function UsdbSettingsScreen() {
 
   const toggleYoutube = async () => {
     if (youtubeBusy()) return;
-    const signOut = youtubeSignedIn();
     setYoutubeBusy(true);
     try {
-      if (signOut) await native.youtube.signOut();
-      const signedIn = !signOut && (await native.youtube.signIn());
-      setYoutubeSignedIn(signedIn);
-      if (signedIn) notify({ message: t("settings.sections.usdb.youtube.signedIn"), intent: "success" });
+      if (youtubeStore.signedIn()) await youtubeStore.signOut();
+      else if (await youtubeStore.signIn()) {
+        notify({ message: t("settings.sections.usdb.youtube.signedIn"), intent: "success" });
+      }
       playSound("confirm");
     } catch (error) {
       console.error("YouTube account:", error);
@@ -81,7 +73,7 @@ export default function UsdbSettingsScreen() {
   };
 
   const youtubeLabel = () => {
-    if (youtubeSignedIn()) return t("settings.sections.usdb.youtube.signOut");
+    if (youtubeStore.signedIn()) return t("settings.sections.usdb.youtube.signOut");
     return youtubeBusy() ? t("settings.sections.usdb.youtube.signingIn") : t("settings.sections.usdb.youtube.signIn");
   };
 
@@ -162,11 +154,14 @@ export default function UsdbSettingsScreen() {
       }
       footer={<SettingsFooter />}
     >
-      <div class="flex w-full grow flex-col justify-center gap-[3cqh]">
+      <div class="flex w-full grow flex-col justify-center">
         <Menu items={menuItems()} onBack={onBack} class="h-min grow-0" />
-        <p class="mx-auto max-w-[64cqw] text-center text-base text-white/60">
-          {t("settings.sections.usdb.youtube.why")}
-        </p>
+        <div class="mx-auto flex max-w-[56cqw] flex-col gap-[0.5cqh] text-center text-base text-balance text-white/60">
+          <Show when={!youtubeStore.signedIn()} fallback={<p>{t("settings.sections.usdb.youtube.history")}</p>}>
+            <p class="font-bold text-white/85">{t("settings.sections.usdb.youtube.optional")}</p>
+            <p>{t("settings.sections.usdb.youtube.why")}</p>
+          </Show>
+        </div>
       </div>
     </Layout>
   );

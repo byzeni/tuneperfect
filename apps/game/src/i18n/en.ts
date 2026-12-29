@@ -507,7 +507,9 @@ const en = {
           signOut: "Sign out of YouTube",
           signedIn: "Signed in to YouTube",
           failed: "That didn't work. Check your connection and try again.",
-          why: "Online songs play from YouTube, usually without signing in. It can help when YouTube asks you to confirm that you're not a bot. Songs you sing can then show up in your YouTube history.",
+          optional: "Online songs also play without signing in to YouTube.",
+          why: "If YouTube asks you to confirm that you're not a bot, signing in can help. Songs you sing may then show up in your YouTube history.",
+          history: "You're signed in to YouTube. Songs you sing may show up in your YouTube history.",
         },
       },
       credits: {

@@ -122,8 +122,8 @@ const fuses: FuseV1Config = {
 /**
  * Encrypts the stored cookies (the YouTube sign-in among them) at rest, except on macOS. There the
  * key lives in the Keychain tied to the code signature, and ad-hoc signatures change every release,
- * so players would get a Keychain prompt after each update. Windows (DPAPI) and Linux (the login
- * keyring, or a plain fallback where there is none) encrypt without ever prompting.
+ * so players would get a Keychain prompt after each update. Windows (DPAPI) never asks. Linux uses the
+ * desktop's keyring, which is usually unlocked with the login, and stores them plain without one.
  */
 const cookieEncryption = (platform: string) => platform !== "darwin";
 
