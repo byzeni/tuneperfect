@@ -19,6 +19,8 @@ serde_json = "1"
 # TypeScript types for the renderer are generated from these (see src/typescript.rs).
 specta = { version = "=2.0.0-rc.25", features = ["derive"] }
 thiserror = "2"
+# `local_dynamic_tls`: Linux only has room for it in a library that is loaded later, like this one.
+mimalloc = { version = "3", default-features = false, features = ["local_dynamic_tls"] }
 lofty = "0.25"
 cpal = "0.18.2"
 ringbuf = "0"
