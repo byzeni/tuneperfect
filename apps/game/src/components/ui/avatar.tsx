@@ -1,4 +1,4 @@
-import { createSignal, Show } from "solid-js";
+import { createMemo, createSignal, Show } from "solid-js";
 import { joinURL } from "ufo";
 
 import { type ClassValue, cn } from "~/lib/cn";
@@ -16,9 +16,11 @@ interface AvatarProps {
 const AVATAR_COLORS = ["sky", "red", "blue", "green", "pink", "purple", "yellow", "orange"];
 
 export default function Avatar(props: AvatarProps) {
+  // A memo: the user is often a new object with the same picture, which won't load again.
+  const image = createMemo(() => props.user?.image);
   // A new picture gets a new chance to load.
   const [picture, setPicture] = createSignal((): "loading" | "loaded" | "failed" => {
-    void props.user?.image;
+    image();
     return "loading";
   });
 
