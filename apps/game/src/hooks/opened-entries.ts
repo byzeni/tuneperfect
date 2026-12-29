@@ -3,7 +3,7 @@ import { untrack } from "solid-js";
 
 export interface OpenedEntry {
   index: number;
-  /** For lists that change while the player is away (see `returnIndex`). */
+  /** For lists that change while the player is away. */
   id?: string;
 }
 
@@ -33,6 +33,16 @@ export function createTrail() {
 export function returnIndex(cards: { id: string }[], opened: OpenedEntry): number {
   const index = cards.findIndex((card) => card.id === opened.id);
   return index < 0 ? opened.index : index;
+}
+
+/**
+ * Where a menu starts for a player who comes back: on the opened entry, or at the top if it's gone. Not on what took
+ * its place: that's "Restart" where "Start" was, once a party game is running.
+ */
+export function returnPosition(labels: (string | undefined)[], opened: OpenedEntry): number | undefined {
+  if (opened.id === undefined) return opened.index;
+  const position = labels.indexOf(opened.id);
+  return position < 0 ? undefined : position;
 }
 
 const trail = createTrail();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createTrail, returnIndex } from "./opened-entries";
+import { createTrail, returnIndex, returnPosition } from "./opened-entries";
 
 describe("createTrail", () => {
   it("returns to the entry that was opened", () => {
@@ -56,5 +56,19 @@ describe("returnIndex", () => {
 
   it("goes to the next card when the opened one is gone", () => {
     expect(returnIndex(cards("a", "c", "add"), { index: 1, id: "b" })).toBe(1);
+  });
+});
+
+describe("returnPosition", () => {
+  it("follows the opened entry", () => {
+    expect(returnPosition(["General", "Volume", "USDB"], { index: 3, id: "USDB" })).toBe(2);
+  });
+
+  it("starts at the top instead of on what replaced the entry", () => {
+    expect(returnPosition([undefined, "Restart", "Continue"], { index: 1, id: "Start" })).toBeUndefined();
+  });
+
+  it("goes by the position without a plain label", () => {
+    expect(returnPosition([undefined, undefined], { index: 1 })).toBe(1);
   });
 });

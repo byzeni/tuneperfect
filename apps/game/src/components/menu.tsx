@@ -2,7 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, For, Match, onSettled, Show, Switch, untrack } from "solid-js";
 
 import { createListNavigation } from "~/hooks/list-navigation";
-import { useOpenedEntry } from "~/hooks/opened-entries";
+import { returnPosition, useOpenedEntry } from "~/hooks/opened-entries";
 import { type ClassValue, cn } from "~/lib/cn";
 import { selectOnHover } from "~/lib/hover";
 import { playSound } from "~/lib/sound";
@@ -75,6 +75,9 @@ export interface MenuProps {
   selectRef?: (select: (index: number) => void) => void;
 }
 
+/** What tells a button from the others, if its label is plain text. */
+const labelOf = (item: MenuItem) => (item.type === "button" && typeof item.label === "string" ? item.label : undefined);
+
 /** The item as its specific type if it has that type (narrows for `<Match>`). */
 const ofType = <K extends MenuItem["type"]>(item: MenuItem, type: K) =>
   item.type === type ? (item as Extract<MenuItem, { type: K }>) : undefined;
@@ -92,12 +95,24 @@ export default function Menu(props: MenuProps) {
   const ownStart = "initialIndex" in props;
   const opened = ownStart || untrack(() => props.layer) ? undefined : useOpenedEntry();
 
+  // Only now: entries that come later mustn't move the selection any more.
+  const returnTo = untrack(() => {
+    const entry = opened?.start;
+    return (
+      entry &&
+      returnPosition(
+        interactiveIndices().map((index) => labelOf(props.items[index]!)),
+        entry,
+      )
+    );
+  });
+
   const list = createListNavigation({
     get count() {
       return interactiveIndices().length;
     },
     get start() {
-      if (!ownStart) return opened?.start?.index;
+      if (!ownStart) return returnTo;
       const start = props.initialIndex;
       return start !== undefined && start < props.items.length ? Math.max(0, positionOf(start)) : undefined;
     },
@@ -181,7 +196,7 @@ export default function Menu(props: MenuProps) {
                         gradient={props.gradient || "gradient-settings"}
                         selected={selected()}
                         onClick={() => {
-                          opened?.open({ index: positionOf(index) });
+                          opened?.open({ index: positionOf(index), id: labelOf(item()) });
                           item().action?.();
                           playSound("confirm");
                         }}
