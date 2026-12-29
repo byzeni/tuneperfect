@@ -16,4 +16,6 @@ export interface AppErrorReport extends Omit<ErrorDescription, "frames"> {
   code: AppErrorCode;
   frames: BundledFrame[];
   system: (typeof APP_SYSTEMS)[number];
+  /** The route pattern where it happened, if known. */
+  screen?: string;
 }

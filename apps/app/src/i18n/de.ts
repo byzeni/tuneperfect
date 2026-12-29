@@ -348,6 +348,7 @@ const de: Dict = {
       times: "In 90 Tagen aufgetreten: {{ count }}×",
       lastDays: "Letzte {{ count }} Tage",
       where: "Wo",
+      screen: "Bildschirm",
       versions: "Versionen",
       systems: "Systeme",
       firstSeen: "Zuerst gesehen",

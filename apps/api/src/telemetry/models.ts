@@ -13,6 +13,7 @@ import {
   MAX_FUNCTION,
   MAX_MESSAGE,
   MAX_NAME,
+  MAX_SCREEN,
   SYSTEMS,
 } from "@tuneperfect/telemetry";
 import * as v from "valibot";
@@ -28,6 +29,7 @@ export const AppErrorSchema = v.object({
   ...description,
   frames: v.pipe(v.array(v.object({ ...frame, column: position })), v.maxLength(MAX_FRAMES)),
   system: v.picklist(APP_SYSTEMS),
+  screen: v.optional(text(MAX_SCREEN)),
 }) satisfies v.GenericSchema<AppErrorReport>;
 
 export const GameErrorSchema = v.object({
@@ -36,6 +38,7 @@ export const GameErrorSchema = v.object({
   frames: v.pipe(v.array(v.object(frame)), v.maxLength(MAX_FRAMES)),
   version: text(30),
   system: v.picklist(SYSTEMS),
+  screen: v.optional(text(MAX_SCREEN)),
   again: v.optional(v.boolean()),
 }) satisfies v.GenericSchema<GameErrorReport>;
 
