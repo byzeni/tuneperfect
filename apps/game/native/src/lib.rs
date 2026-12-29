@@ -19,3 +19,8 @@ mod usdb;
 
 #[cfg(any(test, feature = "typegen"))]
 mod typescript;
+
+/// Electron replaces the system's allocator with its own, where threads wait for each other: parsing a
+/// big library on all cores took five times as long as in plain Node.
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;

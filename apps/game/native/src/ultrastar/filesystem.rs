@@ -4,6 +4,7 @@ use std::{
     hash::{DefaultHasher, Hash, Hasher},
     path::{Path, PathBuf},
     sync::Arc,
+    thread,
     time::UNIX_EPOCH,
 };
 
@@ -48,7 +49,7 @@ pub fn scan_roots(roots: &[String]) -> Vec<RootScan> {
         .collect();
     let mut visited = HashSet::new();
 
-    roots
+    let mut scans: Vec<RootScan> = roots
         .iter()
         .map(|root| {
             let mut scan = RootScan {
@@ -76,7 +77,31 @@ pub fn scan_roots(roots: &[String]) -> Vec<RootScan> {
             }
             scan
         })
-        .collect()
+        .collect();
+
+    fingerprint_all(scans.iter_mut().flat_map(|scan| &mut scan.dirs).collect());
+    scans
+}
+
+/// More hardly help, and a hard disk or network drive only gets busier.
+const MAX_FINGERPRINT_THREADS: usize = 8;
+
+/// Asking for every file's size and time takes longest in a big library, so it's shared by a few
+/// threads. Finding the folders isn't: which root a folder belongs to depends on their order.
+fn fingerprint_all(mut dirs: Vec<&mut SongDir>) {
+    let threads = thread::available_parallelism()
+        .map_or(1, usize::from)
+        .min(MAX_FINGERPRINT_THREADS);
+    let share = dirs.len().div_ceil(threads).max(1);
+    thread::scope(|scope| {
+        for dirs in dirs.chunks_mut(share) {
+            scope.spawn(move || {
+                for dir in dirs {
+                    dir.fingerprint = fingerprint(&dir.files);
+                }
+            });
+        }
+    });
 }
 
 fn is_txt(path: &Path) -> bool {
@@ -148,23 +173,32 @@ fn collect(
 
     for subdir in subdirs {
         // Another root's folder belongs to that root.
-        let is_other_root = fs::canonicalize(&subdir)
-            .map(|canonical| {
+        let is_other_root = root_dirs.len() > 1
+            && fs::canonicalize(&subdir).is_ok_and(|canonical| {
                 root_dirs.contains(&canonical) && Some(canonical.as_path()) != own_root
-            })
-            .unwrap_or(false);
+            });
         if !is_other_root {
             collect(&subdir, own_root, root_dirs, visited, scan);
         }
     }
 }
 
-/// Fingerprints the folder's files by name, size and modification time. Hidden files (like
-/// `.DS_Store`, which changes whenever Finder shows the folder) don't count.
+/// The fingerprint comes later, see [`fingerprint_all`].
 fn song_dir(dir: &Path, mut txts: Vec<String>, mut files: Vec<FileEntry>) -> SongDir {
     txts.sort();
     files.sort_by(|a, b| a.filename.cmp(&b.filename));
 
+    SongDir {
+        dir: dir.to_string_lossy().to_string(),
+        txts,
+        files: Arc::new(files),
+        fingerprint: 0,
+    }
+}
+
+/// Fingerprints a folder's files by name, size and modification time. Hidden files (like
+/// `.DS_Store`, which changes whenever Finder shows the folder) don't count.
+fn fingerprint(files: &[FileEntry]) -> u64 {
     let mut hasher = DefaultHasher::new();
     for file in files.iter().filter(|file| !file.filename.starts_with('.')) {
         file.filename.hash(&mut hasher);
@@ -182,13 +216,7 @@ fn song_dir(dir: &Path, mut txts: Vec<String>, mut files: Vec<FileEntry>) -> Son
             Err(_) => 0u8.hash(&mut hasher),
         }
     }
-
-    SongDir {
-        dir: dir.to_string_lossy().to_string(),
-        txts,
-        files: Arc::new(files),
-        fingerprint: hasher.finish(),
-    }
+    hasher.finish()
 }
 
 fn list_files(dir: &Path) -> Vec<FileEntry> {
@@ -277,7 +305,7 @@ mod tests {
         let _ = fs::remove_dir_all(base);
     }
 
-    fn fingerprint(root: &Path, dir: &str) -> u64 {
+    fn fingerprint_of(root: &Path, dir: &str) -> u64 {
         scan_roots(&[root.to_string_lossy().to_string()])[0]
             .dirs
             .iter()
@@ -290,18 +318,18 @@ mod tests {
     fn fingerprint_changes_with_the_files_but_not_hidden_ones() {
         let base = temp_root("fingerprint");
         song(&base.join("a"), "a");
-        let initial = fingerprint(&base, "a");
-        assert_eq!(fingerprint(&base, "a"), initial);
+        let initial = fingerprint_of(&base, "a");
+        assert_eq!(fingerprint_of(&base, "a"), initial);
 
         fs::write(base.join("a/.DS_Store"), "x").unwrap();
-        assert_eq!(fingerprint(&base, "a"), initial);
+        assert_eq!(fingerprint_of(&base, "a"), initial);
 
         fs::write(base.join("a/cover.jpg"), "x").unwrap();
-        let with_cover = fingerprint(&base, "a");
+        let with_cover = fingerprint_of(&base, "a");
         assert_ne!(with_cover, initial);
 
         fs::write(base.join("a/a.mp3"), "longer").unwrap();
-        assert_ne!(fingerprint(&base, "a"), with_cover);
+        assert_ne!(fingerprint_of(&base, "a"), with_cover);
         let _ = fs::remove_dir_all(base);
     }
 

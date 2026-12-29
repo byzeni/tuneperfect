@@ -381,7 +381,17 @@ pub fn parse_ultrastar_txt(content: &str) -> Result<Song, AppError> {
 
 /// Reads a song file in whatever encoding it was saved in.
 fn read_txt(txt: &str) -> Result<String, AppError> {
-    let bytes = fs::read(txt)?;
+    // Most are UTF-8, and checking that is much faster than guessing.
+    let bytes = match String::from_utf8(fs::read(txt)?) {
+        Ok(mut content) => {
+            // Decoding drops it too.
+            if content.starts_with('\u{FEFF}') {
+                content.remove(0);
+            }
+            return Ok(content);
+        }
+        Err(error) => error.into_bytes(),
+    };
     let mut detector = EncodingDetector::new(Iso2022JpDetection::Deny);
     detector.feed(&bytes, true);
     let encoding = detector.guess(None, Utf8Detection::Allow);
@@ -806,5 +816,15 @@ mod tests {
                 "{file}: its players would lose their scores"
             );
         }
+    }
+
+    #[test]
+    fn a_byte_order_mark_doesnt_hide_a_song_file() {
+        let path = std::env::temp_dir().join(format!("tp-bom-test-{}.txt", std::process::id()));
+        fs::write(&path, "\u{FEFF}#TITLE:Söng\n").unwrap();
+        let txt = path.to_string_lossy();
+        assert_eq!(read_txt(&txt).unwrap(), "#TITLE:Söng\n");
+        assert!(is_song_file(&txt));
+        let _ = fs::remove_file(&path);
     }
 }

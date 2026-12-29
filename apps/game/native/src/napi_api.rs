@@ -36,6 +36,12 @@ fn to_json<T: Serialize>(value: T) -> Result<Value> {
     serde_json::to_value(value).map_err(|e| Error::from(AppError::IoError(e.to_string())))
 }
 
+/// For lists that grow with the song library: `Value`s cross one by one, and napi refuses more than a
+/// million of them (about 22,000 songs).
+fn to_json_text<T: Serialize>(value: &T) -> Result<String> {
+    serde_json::to_string(value).map_err(|e| Error::from(AppError::IoError(e.to_string())))
+}
+
 fn from_json<T: serde::de::DeserializeOwned>(value: Value) -> Result<T> {
     serde_json::from_value(value).map_err(|e| Error::new(Status::InvalidArg, e.to_string()))
 }
@@ -169,10 +175,10 @@ pub fn unsubscribe_missing_microphones(id: u32) {
     state().missing_mics.unsubscribe(id);
 }
 
-/// A scanned library (see `songs::ParsedLibrary`). `groups` are `SongGroup`s.
+/// A scanned library (see `songs::ParsedLibrary`). `groups` are `SongGroup`s as JSON text.
 #[napi(object)]
 pub struct ParsedSongs {
-    pub groups: Value,
+    pub groups: String,
     pub notes: Uint8Array,
     pub note_ranges: Uint32Array,
 }
@@ -198,17 +204,17 @@ pub async fn parse_songs_from_paths(
 
     let library = songs::parse_songs_from_paths(paths, media_base_url, sink).await?;
     Ok(ParsedSongs {
-        groups: to_json(library.groups)?,
+        groups: to_json_text(&library.groups)?,
         notes: Uint8Array::new(library.notes),
         note_ranges: Uint32Array::new(library.note_ranges),
     })
 }
 
 /// The song folders that changed since the last parse or rescan (see `songs::Rescan`).
-/// `groups` are `SongDirGroup`s, each replacing everything its folder had before.
+/// `groups` are `SongDirGroup`s as JSON text, each replacing everything its folder had before.
 #[napi(object)]
 pub struct RescannedSongs {
-    pub groups: Value,
+    pub groups: String,
     pub notes: Uint8Array,
     pub note_ranges: Uint32Array,
     pub missing_roots: Vec<String>,
@@ -221,7 +227,7 @@ pub struct RescannedSongs {
 pub async fn rescan_songs(paths: Vec<String>, media_base_url: String) -> Result<RescannedSongs> {
     let rescan = songs::rescan_songs(paths, media_base_url).await?;
     Ok(RescannedSongs {
-        groups: to_json(rescan.changes.groups)?,
+        groups: to_json_text(&rescan.changes.groups)?,
         notes: Uint8Array::new(rescan.changes.notes),
         note_ranges: Uint32Array::new(rescan.changes.note_ranges),
         missing_roots: rescan.missing_roots,
