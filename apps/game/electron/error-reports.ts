@@ -38,6 +38,7 @@ export function createErrorReports({ version, system, sharing, send, sources, on
   const prepare = async (error: CaughtError, describe: typeof describeError | typeof describeForPlayer) => ({
     ...describe(error, await sources(error.stack)),
     code: error.code,
+    ...(error.screen && { screen: error.screen }),
     version,
     system,
   });

@@ -6,6 +6,8 @@ export interface CaughtError {
   name: string;
   message: string;
   stack: string;
+  /** The route pattern the player was on, set in `report`. */
+  screen?: string;
 }
 
 /** Anything thrown, as it's passed on inside the game. */

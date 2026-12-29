@@ -42,6 +42,7 @@ const caughtErrorSchema = v.object({
   name: v.string(),
   message: v.string(),
   stack: v.string(),
+  screen: v.optional(v.string()),
 });
 
 /**

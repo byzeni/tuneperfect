@@ -4,7 +4,7 @@ import { createRouter, RouterProvider } from "@tanstack/solid-router";
 
 import { RouteError } from "./components/route-error";
 import { native, safe } from "./lib/native/client";
-import { report, setReportSink } from "./lib/report";
+import { report, setReportScreen, setReportSink } from "./lib/report";
 import { roundTransition } from "./lib/round-transition";
 import { forwardConsole } from "./lib/utils/console";
 import { routeTree } from "./routeTree.gen";
@@ -57,6 +57,11 @@ const router = createRouter({
     types: ({ fromLocation, toLocation }) => roundTransition(fromLocation?.pathname, toLocation.pathname),
   },
 });
+
+// The route pattern (not the real path, which can hold ids) so a report says which screen broke.
+const currentScreen = () => router.state.matches.at(-1)?.fullPath;
+setReportScreen(currentScreen());
+router.subscribe("onResolved", () => setReportScreen(currentScreen()));
 
 declare module "@tanstack/solid-router" {
   interface Register {

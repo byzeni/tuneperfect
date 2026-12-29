@@ -6,7 +6,7 @@ import ErrorScreen from "./components/error-screen";
 
 import "./styles.css";
 import { applyMode } from "./lib/mode";
-import { report } from "./lib/reports";
+import { report, setReportScreen } from "./lib/reports";
 import { routeTree } from "./routeTree.gen";
 
 export const queryClient = new QueryClient({
@@ -32,6 +32,11 @@ const router = createRouter({
 // Section colours follow navigation; set outside Solid's reactivity, straight from the router.
 applyMode(window.location.pathname);
 router.subscribe("onBeforeNavigate", ({ toLocation }) => applyMode(toLocation.pathname));
+
+// The route pattern (not the real path, which can hold ids) so a report says which screen broke.
+const currentScreen = () => router.state.matches.at(-1)?.fullPath;
+setReportScreen(currentScreen());
+router.subscribe("onResolved", () => setReportScreen(currentScreen()));
 
 declare module "@tanstack/solid-router" {
   interface Register {
