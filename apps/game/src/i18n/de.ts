@@ -508,6 +508,18 @@ const de = {
         clearIndex: "Songindex löschen",
         indexCleared: "Songindex gelöscht.",
       },
+      youtube: {
+        title: "YouTube",
+        signIn: "Anmelden",
+        signingIn: "Warte auf das Anmeldefenster",
+        signOut: "Abmelden",
+        signedIn: "Angemeldet",
+        notSignedIn: "Nicht angemeldet",
+        signInFailed: "Die Anmeldung hat nicht geklappt. Prüfe deine Verbindung und versuch es noch mal.",
+        signOutFailed: "Die Abmeldung hat nicht geklappt.",
+        why: "Online-Songs laufen normalerweise auch ohne Anmeldung. Sie hilft, wenn YouTube wissen will, dass du kein Bot bist.",
+        what: "Gesungene Songs können dann in deinem YouTube-Verlauf auftauchen. Das Spiel behält nur die Anmeldung für YouTube, nicht die für dein Google-Konto.",
+      },
       credits: {
         title: "Credits",
       },

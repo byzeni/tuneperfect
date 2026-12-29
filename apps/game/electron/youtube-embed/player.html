@@ -78,10 +78,11 @@
           }
         }
 
-        function create(videoId, muted) {
+        function create(videoId, muted, signedIn) {
           player = new YT.Player("player", {
             videoId: videoId,
-            host: "https://www.youtube-nocookie.com",
+            // The private player doesn't get the login.
+            host: signedIn ? "https://www.youtube.com" : "https://www.youtube-nocookie.com",
             width: "100%",
             height: "100%",
             playerVars: {
@@ -116,10 +117,10 @@
         function handle(msg) {
           if (msg.type === "init") {
             if (window.YT && window.YT.Player) {
-              create(msg.videoId, msg.muted);
+              create(msg.videoId, msg.muted, msg.signedIn);
             } else {
               window.onYouTubeIframeAPIReady = function () {
-                create(msg.videoId, msg.muted);
+                create(msg.videoId, msg.muted, msg.signedIn);
               };
               var tag = document.createElement("script");
               tag.src = "https://www.youtube.com/iframe_api";

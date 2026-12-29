@@ -502,6 +502,18 @@ const en = {
         clearIndex: "Clear Song Index",
         indexCleared: "Song index cleared.",
       },
+      youtube: {
+        title: "YouTube",
+        signIn: "Sign in",
+        signingIn: "Waiting for the sign-in window",
+        signOut: "Sign out",
+        signedIn: "Signed in",
+        notSignedIn: "Not signed in",
+        signInFailed: "Signing in didn't work. Check your connection and try again.",
+        signOutFailed: "Signing out didn't work.",
+        why: "Online songs usually play without signing in. It helps when YouTube asks you to confirm that you're not a bot.",
+        what: "Songs you sing can then show up in your YouTube history. The game only keeps the YouTube login, not the one for your Google account.",
+      },
       credits: {
         title: "Credits",
       },

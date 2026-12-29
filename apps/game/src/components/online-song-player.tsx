@@ -124,7 +124,7 @@ class RemoteYTPlayer {
     container: HTMLElement,
     playerUrl: string,
     videoId: string,
-    opts?: { muted?: boolean; signal?: AbortSignal },
+    opts?: { muted?: boolean; signedIn?: boolean; signal?: AbortSignal },
   ): Promise<RemoteYTPlayer> {
     return new Promise((resolve, reject) => {
       const signal = opts?.signal;
@@ -164,7 +164,7 @@ class RemoteYTPlayer {
         switch (data.type) {
           case "boot": {
             frame.contentWindow?.postMessage(
-              { source: "tp-host", type: "init", videoId, muted: !!opts?.muted },
+              { source: "tp-host", type: "init", videoId, muted: !!opts?.muted, signedIn: !!opts?.signedIn },
               origin,
             );
             break;
@@ -297,7 +297,11 @@ export default function OnlineSongPlayer(props: OnlineSongPlayerProps) {
 
   /** Creates the players. Each one is kept (and destroyed on unmount) as soon as it's there. */
   const initialize = async (audioId: string | null, videoId: string | null, signal: AbortSignal) => {
-    const playerUrl = await native.youtube.playerUrl();
+    const [playerUrl, signedIn] = await Promise.all([
+      native.youtube.playerUrl(),
+      // Without an answer, the private player is fine.
+      native.youtube.isSignedIn().catch(() => false),
+    ]);
     signal.throwIfAborted();
     if (!playerUrl) throw new Error("YouTube player page unavailable");
 
@@ -318,10 +322,10 @@ export default function OnlineSongPlayer(props: OnlineSongPlayerProps) {
 
       // Both settle before going on, so a player that came after the other one failed is still destroyed.
       const [audio, video] = await Promise.allSettled([
-        RemoteYTPlayer.create(audioContainer, playerUrl, audioId, { muted: false, signal }).then((player) => {
+        RemoteYTPlayer.create(audioContainer, playerUrl, audioId, { muted: false, signedIn, signal }).then((player) => {
           audioPlayer = own(player);
         }),
-        RemoteYTPlayer.create(containerRef, playerUrl, videoId, { muted: true, signal }).then((player) => {
+        RemoteYTPlayer.create(containerRef, playerUrl, videoId, { muted: true, signedIn, signal }).then((player) => {
           videoPlayer = own(player);
         }),
       ]);
@@ -335,7 +339,7 @@ export default function OnlineSongPlayer(props: OnlineSongPlayerProps) {
       // Single player: audio-only or same ID for both
       const id = audioId || videoId;
       if (!id) throw new Error("No YouTube video to play");
-      audioPlayer = own(await RemoteYTPlayer.create(containerRef, playerUrl, id, { signal }));
+      audioPlayer = own(await RemoteYTPlayer.create(containerRef, playerUrl, id, { signedIn, signal }));
     }
 
     signal.throwIfAborted();

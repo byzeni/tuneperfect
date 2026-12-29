@@ -27,6 +27,7 @@ import { Route as PartyIndexRouteImport } from './routes/party/index'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as SettingsCreditsRouteImport } from './routes/settings/credits'
 import { Route as SettingsUsdbRouteImport } from './routes/settings/usdb'
+import { Route as SettingsYoutubeRouteImport } from './routes/settings/youtube'
 import { Route as SingIndexRouteImport } from './routes/sing/index'
 import { Route as SingPlaylistsRouteImport } from './routes/sing/playlists'
 import { Route as SingSelectRouteImport } from './routes/sing/select'
@@ -135,6 +136,11 @@ const SettingsCreditsRoute = SettingsCreditsRouteImport.update({
 const SettingsUsdbRoute = SettingsUsdbRouteImport.update({
   id: '/settings/usdb',
   path: '/settings/usdb',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsYoutubeRoute = SettingsYoutubeRouteImport.update({
+  id: '/settings/youtube',
+  path: '/settings/youtube',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SingIndexRoute = SingIndexRouteImport.update({
@@ -251,6 +257,7 @@ export interface FileRoutesByFullPath {
   '/lobby/select-club': typeof LobbySelectClubRoute
   '/settings/credits': typeof SettingsCreditsRoute
   '/settings/usdb': typeof SettingsUsdbRoute
+  '/settings/youtube': typeof SettingsYoutubeRoute
   '/sing/playlists': typeof SingPlaylistsRoute
   '/sing/select': typeof SingSelectRoute
   '/game/': typeof GameIndexRoute
@@ -290,6 +297,7 @@ export interface FileRoutesByTo {
   '/lobby/select-club': typeof LobbySelectClubRoute
   '/settings/credits': typeof SettingsCreditsRoute
   '/settings/usdb': typeof SettingsUsdbRoute
+  '/settings/youtube': typeof SettingsYoutubeRoute
   '/sing/playlists': typeof SingPlaylistsRoute
   '/sing/select': typeof SingSelectRoute
   '/game': typeof GameIndexRoute
@@ -330,6 +338,7 @@ export interface FileRoutesById {
   '/lobby/select-club': typeof LobbySelectClubRoute
   '/settings/credits': typeof SettingsCreditsRoute
   '/settings/usdb': typeof SettingsUsdbRoute
+  '/settings/youtube': typeof SettingsYoutubeRoute
   '/sing/playlists': typeof SingPlaylistsRoute
   '/sing/select': typeof SingSelectRoute
   '/game/': typeof GameIndexRoute
@@ -371,6 +380,7 @@ export interface FileRouteTypes {
     | '/lobby/select-club'
     | '/settings/credits'
     | '/settings/usdb'
+    | '/settings/youtube'
     | '/sing/playlists'
     | '/sing/select'
     | '/game/'
@@ -410,6 +420,7 @@ export interface FileRouteTypes {
     | '/lobby/select-club'
     | '/settings/credits'
     | '/settings/usdb'
+    | '/settings/youtube'
     | '/sing/playlists'
     | '/sing/select'
     | '/game'
@@ -449,6 +460,7 @@ export interface FileRouteTypes {
     | '/lobby/select-club'
     | '/settings/credits'
     | '/settings/usdb'
+    | '/settings/youtube'
     | '/sing/playlists'
     | '/sing/select'
     | '/game/'
@@ -489,6 +501,7 @@ export interface RootRouteChildren {
   LobbySelectClubRoute: typeof LobbySelectClubRoute
   SettingsCreditsRoute: typeof SettingsCreditsRoute
   SettingsUsdbRoute: typeof SettingsUsdbRoute
+  SettingsYoutubeRoute: typeof SettingsYoutubeRoute
   SingPlaylistsRoute: typeof SingPlaylistsRoute
   SingSelectRoute: typeof SingSelectRoute
   GameIndexRoute: typeof GameIndexRoute
@@ -642,6 +655,13 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof SettingsUsdbRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings/youtube': {
+      id: '/settings/youtube'
+      path: '/settings/youtube'
+      fullPath: '/settings/youtube'
+      preLoaderRoute: typeof SettingsYoutubeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sing/': {
       id: '/sing/'
       path: '/sing'
@@ -793,6 +813,7 @@ const rootRouteChildren: RootRouteChildren = {
   LobbySelectClubRoute: LobbySelectClubRoute,
   SettingsCreditsRoute: SettingsCreditsRoute,
   SettingsUsdbRoute: SettingsUsdbRoute,
+  SettingsYoutubeRoute: SettingsYoutubeRoute,
   SingPlaylistsRoute: SingPlaylistsRoute,
   SingSelectRoute: SingSelectRoute,
   GameIndexRoute: GameIndexRoute,

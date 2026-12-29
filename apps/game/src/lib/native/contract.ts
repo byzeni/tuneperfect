@@ -117,6 +117,10 @@ export const contract = {
     playerUrl: base.output(type<string | null>()),
     /** Loads YouTube over IPv4 only, or normally again. Returns whether that changed anything. */
     useIpv4: base.input(v.boolean()).output(type<boolean>()),
+    isSignedIn: base.output(type<boolean>()),
+    /** Opens Google's sign-in and waits until it's done or closed. Whether they're signed in then. */
+    signIn: base.output(type<boolean>()),
+    signOut: base,
   },
   usdb: {
     login: base.input(v.object({ username: v.string(), password: v.string() })).output(type<boolean>()),
