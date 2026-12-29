@@ -12,6 +12,8 @@ const LIST_REPEAT_MS = 120;
 
 interface ListNavigationOptions {
   count: number;
+  /** Item to start on. Applied once it exists, since items may load later. */
+  start?: number;
   layer?: number;
   enabled?: boolean;
   /** Items per row: left/right step through all items (wrapping), up/down move a row (stopping at the edges). */
@@ -39,7 +41,10 @@ interface ListNavigationOptions {
  * Only moves by key scroll the selected item into view (register items with `itemRef`), so hovering never scrolls.
  */
 export function createListNavigation(options: ListNavigationOptions) {
-  const { position, set } = createLoop(() => options.count);
+  const { position, set } = createLoop(
+    () => options.count,
+    untrack(() => options.start),
+  );
   const [pressed, setPressed] = createSignal(false);
   const elements = new Map<number, HTMLElement>();
 
@@ -64,6 +69,19 @@ export function createListNavigation(options: ListNavigationOptions) {
   const select = (index: number, behavior: ScrollBehavior = "smooth") => {
     scrollToIndex(set(index), behavior);
   };
+
+  let started = false;
+  createEffect(
+    () => {
+      const start = options.start;
+      return start !== undefined && start < options.count ? start : undefined;
+    },
+    (start) => {
+      if (started || start === undefined) return;
+      started = true;
+      select(start, "instant");
+    },
+  );
 
   /**
    * Steps like the arrow keys do, scrolling the new item into view. A held key stops at the ends. An action (key

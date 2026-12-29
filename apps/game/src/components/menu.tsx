@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, For, Match, onSettled, Show, Switch, untrack } from "solid-js";
 
 import { createListNavigation } from "~/hooks/list-navigation";
+import { useOpenedEntry } from "~/hooks/opened-entries";
 import { type ClassValue, cn } from "~/lib/cn";
 import { selectOnHover } from "~/lib/hover";
 import { playSound } from "~/lib/sound";
@@ -68,7 +69,7 @@ export interface MenuProps {
   gradient?: "gradient-settings" | "gradient-lobby" | "gradient-sing" | "gradient-party";
   layer?: number;
   class?: ClassValue;
-  /** Item to start on (e.g. the current choice). Applied once it exists, since items may load later. */
+  /** Item to start on (e.g. the current choice) instead of the one that was opened before coming back. */
   initialIndex?: number;
   /** Hands out a function that moves the selection to an item, for screens where one step leads to the next. */
   selectRef?: (select: (index: number) => void) => void;
@@ -87,9 +88,17 @@ export default function Menu(props: MenuProps) {
   /** The item's position among the interactive items, -1 if it isn't one. */
   const positionOf = (index: number) => positions().get(index) ?? -1;
 
+  // Popups are no place to come back to.
+  const opened = untrack(() => props.layer) ? undefined : useOpenedEntry();
+
   const list = createListNavigation({
     get count() {
       return interactiveIndices().length;
+    },
+    get start() {
+      if (!("initialIndex" in props)) return opened?.start;
+      const start = props.initialIndex;
+      return start !== undefined && start < props.items.length ? Math.max(0, positionOf(start)) : undefined;
     },
     get layer() {
       return props.layer;
@@ -142,20 +151,6 @@ export default function Menu(props: MenuProps) {
     ),
   );
 
-  // Jump to the initial item once, as soon as it's there (items may arrive after a query).
-  let startApplied = false;
-  createEffect(
-    () => {
-      const start = props.initialIndex;
-      return start !== undefined && start < props.items.length ? positionOf(start) : undefined;
-    },
-    (start) => {
-      if (startApplied || start === undefined) return;
-      startApplied = true;
-      list.select(Math.max(0, start), "instant");
-    },
-  );
-
   return (
     <div class={cn("flex h-full max-h-full w-full grow flex-col", props.class)}>
       <div class="styled-scrollbars scroll-fade flex min-h-0 grow flex-col overflow-y-auto">
@@ -185,6 +180,7 @@ export default function Menu(props: MenuProps) {
                         gradient={props.gradient || "gradient-settings"}
                         selected={selected()}
                         onClick={() => {
+                          opened?.open(positionOf(index));
                           item().action?.();
                           playSound("confirm");
                         }}
