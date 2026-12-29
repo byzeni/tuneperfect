@@ -43,6 +43,8 @@ export interface GameErrorReport extends ErrorDescription {
   code: GameErrorCode;
   version: string;
   system: (typeof SYSTEMS)[number];
+  /** The route pattern where it happened, if known (`/sing/$songId/game`). */
+  screen?: string;
   /** Sent by hand after it already went out by itself: adds the message, but isn't another error. */
   again?: boolean;
 }

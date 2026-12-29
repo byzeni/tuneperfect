@@ -241,6 +241,8 @@ export const errorGroups = p.pgTable(
     name: p.text("name").notNull(),
     /** From the first report, or the first one that had a message. */
     message: p.text("message").notNull(),
+    /** The route pattern where it happened, or empty. From the first report that had one. */
+    screen: p.text("screen").notNull().default(""),
     stack: p.text("stack").notNull(),
     status: p
       .text("status", { enum: ["open", "fixed", "ignored"] })

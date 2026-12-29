@@ -38,6 +38,7 @@ export function createErrorReports({ version, system, sharing, send, sources, on
   const prepare = async (error: CaughtError, describe: typeof describeError | typeof describeForPlayer) => ({
     ...describe(error, await sources(error.stack)),
     code: error.code,
+    ...(error.screen && { screen: error.screen }),
     version,
     system,
   });
@@ -60,11 +61,10 @@ export function createErrorReports({ version, system, sharing, send, sources, on
 
     /** Exactly what `sendByHand` sends, to read before. */
     async preview(error: CaughtError): Promise<string> {
-      const { code, name, message, frames } = await prepare(error, describeForPlayer);
+      const { code, name, message, frames, screen } = await prepare(error, describeForPlayer);
       const title = message ? `${name}: ${message}` : name;
-      return [title, ...frames.map((frame) => `  ${formatFrame(frame)}`), "", `${code}, ${version}, ${system}`].join(
-        "\n",
-      );
+      const footer = `${code}, ${version}, ${system}${screen ? `, ${screen}` : ""}`;
+      return [title, ...frames.map((frame) => `  ${formatFrame(frame)}`), "", footer].join("\n");
     },
 
     /** The player pressed "Send report": that's the permission for this one. Fails when it didn't arrive. */

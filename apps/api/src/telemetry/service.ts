@@ -15,6 +15,8 @@ export interface ErrorReport extends ErrorDescription {
   code: string;
   version: string;
   system: string;
+  /** The route pattern where it happened, if the report carried one. */
+  screen?: string;
   /** Counted before, this only adds its message. */
   again?: boolean;
 }
@@ -222,6 +224,7 @@ export class TelemetryService {
     const seen = {
       lastSeenAt: now,
       message: sql`CASE WHEN ${errorGroups.message} = '' THEN ${report.message} ELSE ${errorGroups.message} END`,
+      screen: sql`CASE WHEN ${errorGroups.screen} = '' THEN ${report.screen ?? ""} ELSE ${errorGroups.screen} END`,
     };
 
     return await this.db.transaction(async (tx) => {
@@ -241,6 +244,7 @@ export class TelemetryService {
             code: report.code,
             name: report.name,
             message: report.message,
+            screen: report.screen ?? "",
             stack: report.frames.map(formatFrame).join("\n"),
             lastSeenAt: now,
             createdAt: now,
@@ -300,6 +304,7 @@ export class TelemetryService {
         code: group.code,
         name: group.name,
         message: group.message,
+        screen: group.screen,
         stack: group.stack,
         status: group.status,
         fixedAfter: group.fixedAfter,

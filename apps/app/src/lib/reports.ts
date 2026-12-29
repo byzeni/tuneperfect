@@ -17,6 +17,12 @@ const [sharing, setSharingSignal] = makePersisted(createSignal<boolean | null>(n
 });
 export { sharing };
 
+/** The route pattern the player is on, kept current from the router in `main.tsx`. */
+let currentScreen: string | undefined;
+export function setReportScreen(screen: string | undefined) {
+  currentScreen = screen || undefined;
+}
+
 /** An error is waiting for an answer. Also set by a screen that breaks while Solid builds it. */
 const [failed, setFailed] = createSignal(false, { ownedWrite: true });
 /** Only asked once something went wrong: most players never have anything to report. */
@@ -65,7 +71,7 @@ export function report(code: AppErrorCode, error: unknown) {
   const os = describeUserAgent(navigator.userAgent).os;
   const system = os === "Android" ? "android" : os === "iOS" || os === "iPadOS" ? "ios" : "other";
   if (currentAnswer() === undefined) setFailed(true);
-  void queue.add({ ...description, code, system });
+  void queue.add({ ...description, code, system, ...(currentScreen && { screen: currentScreen }) });
 }
 
 /** Cancelled, offline, or an answer of the API or the game, which count their own errors. */

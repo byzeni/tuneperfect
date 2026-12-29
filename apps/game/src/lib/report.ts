@@ -15,6 +15,12 @@ export function setReportSink(next: Partial<Sink>) {
   sink = { ...NOWHERE, ...next };
 }
 
+/** The route pattern the player is on, kept current from the router in `main.tsx`. */
+let currentScreen: string | undefined;
+export function setReportScreen(screen: string | undefined) {
+  currentScreen = screen || undefined;
+}
+
 /** Counts that something happened, if the player shares usage. The list of what's counted is in `@tuneperfect/telemetry`. */
 export function count(...key: CountKey) {
   sink.count(key);
@@ -32,7 +38,11 @@ export function report(code: GameErrorCode, error: unknown) {
 export function toCaught(code: GameErrorCode, error: unknown): CaughtError {
   const native =
     error instanceof ORPCError && error.code === "NATIVE_ERROR" ? (error.data as { type?: unknown }) : null;
-  return { ...caught(code, error), ...(typeof native?.type === "string" && { name: native.type }) };
+  return {
+    ...caught(code, error),
+    ...(typeof native?.type === "string" && { name: native.type }),
+    ...(currentScreen && { screen: currentScreen }),
+  };
 }
 
 /** Cancelled, offline, or an answer of the API, which counts its own errors. */

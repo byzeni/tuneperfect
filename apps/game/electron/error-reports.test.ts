@@ -101,3 +101,11 @@ it("says when an error sent by hand already went out by itself", async () => {
     ["Something broke", true],
   ]);
 });
+
+it("shows and sends which screen the error happened on", async () => {
+  const { send, reports } = setup(false);
+  const error = { ...failure(), stack: "", screen: "/sing/$songId/game" };
+  expect(await reports.preview(error)).toContain("/sing/$songId/game");
+  await reports.sendByHand(error);
+  expect(send.mock.calls[0]![0].screen).toBe("/sing/$songId/game");
+});

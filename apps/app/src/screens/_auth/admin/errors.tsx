@@ -158,6 +158,7 @@ function ErrorDetails(props: { error: AdminError }) {
   const date = (value: Date) => value.toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" });
   const details = (): [string, string][] => [
     [t("admin.errors.where"), `${props.error.source}, ${props.error.code}`],
+    ...(props.error.screen ? ([[t("admin.errors.screen"), props.error.screen]] as [string, string][]) : []),
     [t("admin.errors.versions"), props.error.versions.join(", ")],
     [t("admin.errors.systems"), props.error.systems.join(", ")],
     [t("admin.errors.firstSeen"), date(props.error.firstSeenAt)],

@@ -345,6 +345,7 @@ const en = {
       times: "Times in 90 days: {{ count }}",
       lastDays: "Last {{ count }} days",
       where: "Where",
+      screen: "Screen",
       versions: "Versions",
       systems: "Systems",
       firstSeen: "First seen",

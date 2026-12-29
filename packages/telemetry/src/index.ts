@@ -37,6 +37,8 @@ export const MAX_NAME = 60;
 export const MAX_MESSAGE = 300;
 export const MAX_FUNCTION = 80;
 export const MAX_FILE = 120;
+/** A route pattern like `/sing/$songId/game`, never a resolved path with real ids. */
+export const MAX_SCREEN = 120;
 
 const IDENTIFIER = String.raw`[\w$.]{1,60}`;
 

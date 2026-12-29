@@ -20,7 +20,7 @@ function PrivacyPolicyComponent() {
       <div class="mb-14 flex flex-col items-start gap-4">
         <Tag>Legal</Tag>
         <h1 class="text-4xl font-bold md:text-6xl">Privacy Policy</h1>
-        <p class="text-white/50">Last updated: December 28th, 2026</p>
+        <p class="text-white/50">Last updated: December 29th, 2026</p>
       </div>
 
       <div class="space-y-12 leading-relaxed text-white/75">
@@ -153,6 +153,10 @@ function PrivacyPolicyComponent() {
             </p>
             <ul class="list-disc space-y-2 pl-6 marker:text-white/40">
               <li>The kind of error and the place in our source code where it happened.</li>
+              <li>
+                Which screen you were on, as a general area like the song list or the sing screen, never a specific song
+                or lobby.
+              </li>
               <li>The version of the game, your operating system, and the type of processor.</li>
               <li>
                 No account, no name, no song, no file or folder names, no microphone names, no scores, and no ID that
@@ -196,9 +200,9 @@ function PrivacyPolicyComponent() {
             your answer at any time in your profile. Your answer is stored in your browser.
           </p>
           <p class="mt-4">
-            A report contains the kind of error, the place in our source code, and whether you use iOS, Android or
-            another system. It is sent without your login. Storage and legal basis are the same as for the desktop game
-            in section 4b.
+            A report contains the kind of error, the place in our source code, which screen you were on (a general area,
+            never a specific song or lobby), and whether you use iOS, Android or another system. It is sent without your
+            login. Storage and legal basis are the same as for the desktop game in section 4b.
           </p>
         </section>
 

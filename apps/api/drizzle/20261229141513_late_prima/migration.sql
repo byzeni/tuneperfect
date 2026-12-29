@@ -1,0 +1,1 @@
+ALTER TABLE "error_groups" ADD COLUMN "screen" text DEFAULT '' NOT NULL;
