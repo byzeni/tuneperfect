@@ -115,11 +115,17 @@ const fuses: FuseV1Config = {
   [FuseV1Options.EnableEmbeddedAsarIntegrityValidation]: true,
   // The app is served from app://, never file://.
   [FuseV1Options.GrantFileProtocolExtraPrivileges]: false,
-  // Left off on purpose: macOS keeps the key in the Keychain tied to the code signature,
-  // and ad-hoc signatures change every release, so players would get a Keychain prompt
-  // after each update.
+  // Set per platform in `afterPack` (see `cookieEncryption`).
   [FuseV1Options.EnableCookieEncryption]: false,
 };
+
+/**
+ * Encrypts the stored cookies (the YouTube sign-in among them) at rest, except on macOS. There the
+ * key lives in the Keychain tied to the code signature, and ad-hoc signatures change every release,
+ * so players would get a Keychain prompt after each update. Windows (DPAPI) and Linux (the login
+ * keyring, or a plain fallback where there is none) encrypt without ever prompting.
+ */
+const cookieEncryption = (platform: string) => platform !== "darwin";
 
 const config: Configuration = {
   appId: APP_ID,
@@ -195,7 +201,10 @@ const config: Configuration = {
   afterPack: async (context) => {
     // Applied here instead of through `electronFuses`, which electron-builder runs after
     // this hook: flipping fuses modifies the binary, so it has to happen before signing.
-    await context.packager.addElectronFuses(context, fuses);
+    await context.packager.addElectronFuses(context, {
+      ...fuses,
+      [FuseV1Options.EnableCookieEncryption]: cookieEncryption(context.electronPlatformName),
+    });
 
     if (context.electronPlatformName === "linux") {
       // Next to the binary, only the game itself finds it. The AppImage's `usr/lib` is also searched by programs the
