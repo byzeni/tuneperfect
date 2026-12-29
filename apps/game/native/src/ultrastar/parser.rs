@@ -381,7 +381,11 @@ pub fn parse_ultrastar_txt(content: &str) -> Result<Song, AppError> {
 
 /// Reads a song file in whatever encoding it was saved in.
 fn read_txt(txt: &str) -> Result<String, AppError> {
-    let bytes = fs::read(txt)?;
+    // Most are UTF-8, and checking that is much faster than guessing.
+    let bytes = match String::from_utf8(fs::read(txt)?) {
+        Ok(content) => return Ok(content),
+        Err(error) => error.into_bytes(),
+    };
     let mut detector = EncodingDetector::new(Iso2022JpDetection::Deny);
     detector.feed(&bytes, true);
     let encoding = detector.guess(None, Utf8Detection::Allow);
