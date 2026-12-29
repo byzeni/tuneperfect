@@ -17,9 +17,9 @@ const AVATAR_COLORS = ["sky", "red", "blue", "green", "pink", "purple", "yellow"
 
 export default function Avatar(props: AvatarProps) {
   // A new picture gets a new chance to load.
-  const [error, setError] = createSignal(() => {
+  const [picture, setPicture] = createSignal((): "loading" | "loaded" | "failed" => {
     void props.user?.image;
-    return false;
+    return "loading";
   });
 
   const fallback = () => props.user?.username?.at(0) || "?";
@@ -58,11 +58,15 @@ export default function Avatar(props: AvatarProps) {
               }
         }
       >
-        <span class="text-[50cqh] font-black uppercase">{fallback()}</span>
+        {/* Pictures can be see-through: only the colour stays behind them. */}
+        <Show when={picture() !== "loaded"}>
+          <span class="text-[50cqh] font-black uppercase">{fallback()}</span>
+        </Show>
       </div>
-      <Show when={!error() && props.user?.image}>
+      <Show when={picture() !== "failed" && props.user?.image}>
         <img
-          onError={() => setError(true)}
+          onLoad={() => setPicture("loaded")}
+          onError={() => setPicture("failed")}
           src={pictureUrl()}
           alt={props.user?.username || "Avatar"}
           class="absolute inset-0 block h-full w-full rounded-full object-cover"
