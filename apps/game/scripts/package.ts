@@ -83,6 +83,9 @@ function stage() {
     fs.copyFileSync(path.join(nativeDir, file), path.join(stageDir, "native", file));
   }
 
+  // The window's icon on Linux (see `createWindow`).
+  fs.cpSync(path.join(root, "resources/icons/icon.png"), path.join(stageDir, "resources/icons/icon.png"));
+
   const stagedPackage = {
     name: "tuneperfect",
     productName,
@@ -91,6 +94,8 @@ function stage() {
     author: { name: PRODUCT_NAME, email: "support@tuneperfect.org" },
     homepage: "https://tuneperfect.org",
     main: "dist-electron/main.cjs",
+    // What windows call themselves on Linux. Desktops look for an installed `.desktop` file of that name for the icon.
+    desktopName: "tuneperfect.desktop",
   };
   fs.writeFileSync(path.join(stageDir, "package.json"), JSON.stringify(stagedPackage, null, 2));
 }

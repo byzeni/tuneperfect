@@ -134,6 +134,8 @@ function processGone(code: "window.crashed" | "process.crashed", type: string, r
   void reports.report({ code, name: `${type} ${reason}`.replaceAll("-", "_"), message: "", stack: "" });
 }
 
+const ICON = path.join(__dirname, "../resources/icons/icon.png");
+
 function createWindow(): BrowserWindow {
   const saved = loadWindowState(dataDir);
 
@@ -146,6 +148,8 @@ function createWindow(): BrowserWindow {
     useContentSize: true,
     backgroundColor: "#000000",
     show: false,
+    // Elsewhere it comes from the app itself. An AppImage usually isn't installed, so desktops don't find one for it.
+    ...(process.platform === "linux" && { icon: ICON }),
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
       contextIsolation: true,
@@ -198,7 +202,7 @@ async function start() {
 
   // Packaged apps get their icon from the bundle; in development the Dock would show Electron's.
   if (!app.isPackaged && process.platform === "darwin") {
-    app.dock?.setIcon(path.join(__dirname, "../resources/icons/icon.png"));
+    app.dock?.setIcon(ICON);
   }
 
   migrateFromTauri(dataDir, logger);
