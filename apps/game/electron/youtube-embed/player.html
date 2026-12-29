@@ -78,6 +78,18 @@
           }
         }
 
+        // YouTube shows its subtitles on its own, on top of the song's lyrics, and has no player setting
+        // against it. They load late, so this runs whenever they may have arrived. Undocumented: without
+        // it the song still plays.
+        function hideSubtitles() {
+          try {
+            player.setOption("captions", "track", {});
+            player.unloadModule("captions");
+          } catch (_) {
+            /* not loaded */
+          }
+        }
+
         function create(videoId, muted, signedIn) {
           player = new YT.Player("player", {
             videoId: videoId,
@@ -102,10 +114,12 @@
                 post({ type: "ready", duration: s.duration });
                 startTicker();
               },
+              onApiChange: hideSubtitles,
               onError: function (e) {
                 post({ type: "error", code: e.data });
               },
               onStateChange: function (e) {
+                if (e.data === YT.PlayerState.PLAYING) hideSubtitles();
                 var s = snapshot();
                 post({ type: "state", state: e.data, time: s.time, duration: s.duration });
                 if (e.data === YT.PlayerState.ENDED) stopTicker();
