@@ -1,12 +1,13 @@
 import { protocol } from "electron";
 
-import { MEDIA_SCHEME, SONG_FILES_HOST, USDB_SAMPLE_HOST } from "../../src/lib/native/media";
+import { MEDIA_SCHEME, SEEKABLE_PARAM, SONG_FILES_HOST, USDB_SAMPLE_HOST } from "../../src/lib/native/media";
 import { native } from "../native";
 import { fileResponse } from "./file-response";
+import { mp3SeekHeader } from "./mp3-seek-header";
 import { usdbSampleResponse } from "./usdb-sample";
 
 /** What a `media://` URL asks for (see `src/lib/native/media.ts` for the URL shapes). */
-export type MediaTarget = { kind: "song-file"; path: string } | { kind: "usdb-sample"; url: string };
+export type MediaTarget = { kind: "song-file"; path: string; seekable: boolean } | { kind: "usdb-sample"; url: string };
 
 export function mediaTarget(url: string): MediaTarget | null {
   const parsed = URL.parse(url);
@@ -21,7 +22,9 @@ export function mediaTarget(url: string): MediaTarget | null {
   }
   if (!value) return null;
 
-  if (parsed.host === SONG_FILES_HOST) return { kind: "song-file", path: value };
+  if (parsed.host === SONG_FILES_HOST) {
+    return { kind: "song-file", path: value, seekable: parsed.searchParams.has(SEEKABLE_PARAM) };
+  }
   if (parsed.host === USDB_SAMPLE_HOST) return { kind: "usdb-sample", url: value };
   return null;
 }
@@ -50,9 +53,11 @@ export function handleMediaProtocol(appOrigin: string, warn: (message: string) =
 
     const target = mediaTarget(request.url);
     switch (target?.kind) {
-      case "song-file":
+      case "song-file": {
         if (!native.isPathAllowed(target.path)) return new Response(null, { status: 403, headers: cors });
-        return fileResponse(request, target.path, cors);
+        const mp4Header = target.seekable ? await mp3SeekHeader(target.path, warn) : null;
+        return fileResponse(request, target.path, cors, mp4Header ?? undefined);
+      }
       case "usdb-sample": {
         const response = await usdbSampleResponse(request, target.url, { warn });
         for (const [name, value] of Object.entries(cors)) response.headers.set(name, value);

@@ -6,15 +6,16 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 const handlers = vi.hoisted(() => new Map<string, (request: Request) => Response | Promise<Response>>());
 const allowed = vi.hoisted(() => ({ root: "" }));
+const mp3SeekHeader = vi.hoisted(() => vi.fn<(file: string) => Promise<Uint8Array | null>>());
 
 vi.mock("electron", () => ({
   protocol: { handle: (scheme: string, handler: (request: Request) => Response) => handlers.set(scheme, handler) },
 }));
 vi.mock("../native", () => ({
-  native: { isPathAllowed: (file: string) => file.startsWith(allowed.root + path.sep) },
+  native: { isPathAllowed: (file: string) => file.startsWith(allowed.root + path.sep), mp3SeekHeader },
 }));
 
-const { SONG_FILES_BASE_URL, usdbSampleUrl } = await import("../../src/lib/native/media");
+const { SONG_FILES_BASE_URL, seekableUrl, usdbSampleUrl } = await import("../../src/lib/native/media");
 const { handleMediaProtocol, mediaTarget } = await import("./media");
 
 const urlFor = (file: string) => `${SONG_FILES_BASE_URL}/${encodeURIComponent(file)}`;
@@ -24,10 +25,12 @@ describe("mediaTarget", () => {
     expect(mediaTarget(urlFor("/Music/Artist - Title/song (live).mp3"))).toEqual({
       kind: "song-file",
       path: "/Music/Artist - Title/song (live).mp3",
+      seekable: false,
     });
-    expect(mediaTarget(urlFor("C:\\Songs\\Ärzte\\song.mp3"))).toEqual({
+    expect(mediaTarget(seekableUrl(urlFor("C:\\Songs\\Ärzte\\who?.mp3")))).toEqual({
       kind: "song-file",
-      path: "C:\\Songs\\Ärzte\\song.mp3",
+      path: "C:\\Songs\\Ärzte\\who?.mp3",
+      seekable: true,
     });
   });
 
@@ -74,6 +77,26 @@ describe("media protocol", () => {
     expect(response.status).toBe(206);
     expect(await response.text()).toBe("ong");
     expect(response.headers.get("access-control-allow-origin")).toBe("app://tuneperfect");
+  });
+
+  it("puts an MP4's header in front of an MP3 for players that seek", async () => {
+    mp3SeekHeader.mockResolvedValue(new TextEncoder().encode("index-"));
+
+    const response = await handle(seekableUrl(urlFor(song)));
+    expect(response.headers.get("content-type")).toBe("audio/mp4");
+    expect(await response.text()).toBe("index-song");
+
+    // Indexed once per file, and only when asked for.
+    expect(await (await handle(seekableUrl(urlFor(song)), { headers: { Range: "bytes=7-" } })).text()).toBe("ong");
+    expect(await (await handle(urlFor(song))).text()).toBe("song");
+    expect(mp3SeekHeader).toHaveBeenCalledTimes(1);
+
+    // A changed file needs a new index. One that can't be made leaves the file as it is.
+    fs.writeFileSync(song, "new song");
+    mp3SeekHeader.mockRejectedValue(new Error("unreadable"));
+    expect(await (await handle(seekableUrl(urlFor(song)))).text()).toBe("new song");
+    expect(mp3SeekHeader).toHaveBeenCalledTimes(2);
+    fs.writeFileSync(song, "song");
   });
 
   it("refuses files outside the granted folders", async () => {

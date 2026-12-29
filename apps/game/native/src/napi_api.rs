@@ -95,6 +95,14 @@ pub fn is_path_allowed(path: String) -> bool {
     state().allowlist.is_allowed(&path)
 }
 
+/// What to put in front of the MP3 at `path` to make it an MP4 that seeks exactly (see `mp3_index`), or
+/// `null` when it's better served as it is.
+#[napi]
+pub async fn mp3_seek_header(path: String) -> Result<Option<Uint8Array>> {
+    let header = blocking(move || Ok(crate::mp3_index::mp4_header(&std::fs::read(path)?))).await?;
+    Ok(header.map(Uint8Array::new))
+}
+
 #[napi]
 pub async fn get_microphones() -> Result<Value> {
     let microphones = blocking(microphones::get_microphones).await?;
