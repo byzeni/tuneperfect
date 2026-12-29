@@ -13,7 +13,7 @@ interface ButtonProps {
   children?: JSX.Element;
   class?: ClassValue;
   onClick?: () => void;
-  onMouseEnter?: () => void;
+  onHover?: () => void;
   loading?: boolean;
   /** "sm": a shorter button with smaller text, e.g. in a footer next to key hints. */
   size?: "md" | "sm";
@@ -58,7 +58,7 @@ export default function Button(props: ButtonProps) {
       size={props.size}
       disabled={props.loading}
       onClick={() => props.onClick?.()}
-      onMouseEnter={() => props.onMouseEnter?.()}
+      onHover={() => props.onHover?.()}
       contentClass={[
         "flex items-center justify-center gap-3 text-center font-bold",
         props.size === "sm" ? "text-base" : "text-xl",

@@ -3,6 +3,7 @@ import { type Ref, Show } from "solid-js";
 import IconCaretRight from "~icons/ph/caret-right-fill";
 
 import { type ClassValue, cn } from "~/lib/cn";
+import { selectOnHover } from "~/lib/hover";
 
 import Panel from "./panel";
 
@@ -21,9 +22,8 @@ export interface PlateProps {
   ref?: Ref<HTMLElement>;
   children?: JSX.Element;
   onClick?: () => void;
-  onMouseEnter?: () => void;
-  /** Keep keyboard focus when a popup opens underneath a stationary pointer. */
-  onHoverMove?: () => void;
+  /** The pointer moves on it or presses it (not one lying still, see `selectOnHover`). */
+  onHover?: () => void;
   disabled?: boolean;
 }
 
@@ -36,6 +36,8 @@ export interface PlateProps {
 export default function Plate(props: PlateProps) {
   const rounding = () => (props.size === "sm" ? "rounded-[0.6cqw]" : "rounded-[0.8cqw]");
 
+  const hover = selectOnHover(() => props.onHover?.());
+
   return (
     <Panel
       as={props.as}
@@ -43,10 +45,8 @@ export default function Plate(props: PlateProps) {
       type={props.as === "button" ? "button" : undefined}
       disabled={props.disabled}
       onClick={() => props.onClick?.()}
-      onMouseEnter={() => props.onMouseEnter?.()}
-      onPointerMove={(event) => {
-        if (event.movementX || event.movementY) props.onHoverMove?.();
-      }}
+      onPointerMove={hover}
+      onPointerDown={hover}
       class={cn(
         "shrink-0 cursor-pointer text-left transition-[scale] duration-150 ease-out",
         props.size === "sm" ? "h-11 text-sm" : "h-16",

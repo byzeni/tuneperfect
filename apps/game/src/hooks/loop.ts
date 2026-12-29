@@ -35,14 +35,14 @@ export function nextListPosition(current: number, delta: number, layout: ListLay
 }
 
 /**
- * A position in `[0, max)` that wraps around at both ends. Stays 0 while `max` is 0.
+ * A position in `[0, max)`, at first `start`, that wraps around at both ends. Stays 0 while `max` is 0.
  *
  * Setters are batched: `position()` only has a new value after the update. `set` returns the position it set, for
  * code that needs it right away (e.g. to scroll to it).
  */
-export function createLoop(max: MaybeAccessor<number>) {
+export function createLoop(max: MaybeAccessor<number>, start = 0) {
   // Derived from the count, so it stays on the list when that shrinks; writes become its new previous value.
-  const [position, setPosition] = createSignal<number>((previous) => clampIndex(previous ?? 0, access(max)));
+  const [position, setPosition] = createSignal<number>((previous) => clampIndex(previous ?? start, access(max)));
 
   // Actions (often called from effects or key handlers): they read the count as it is.
   const set = (value: number) => {

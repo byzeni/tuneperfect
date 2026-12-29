@@ -11,6 +11,7 @@ import IconGamepadX from "~icons/sing/gamepad-x";
 import { useNavigation } from "~/hooks/navigation";
 import { useTextInput } from "~/hooks/use-text-input";
 import { cn } from "~/lib/cn";
+import { pointerMoved } from "~/lib/hover";
 import { t } from "~/lib/i18n";
 
 interface VirtualKeyboardProps {
@@ -199,9 +200,12 @@ export function VirtualKeyboard(props: VirtualKeyboardProps) {
                     },
                   )}
                   style={{ "grid-column": `span ${key.colSpan || 1}` }}
-                  onMouseEnter={() => setPosition({ row: rowIndex(), col: colIndex() })}
+                  onPointerMove={(event) => {
+                    if (pointerMoved(event) && !selected()) setPosition({ row: rowIndex(), col: colIndex() });
+                  }}
                   onPointerDown={(event) => {
                     event.preventDefault();
+                    setPosition({ row: rowIndex(), col: colIndex() });
                     if (key.action) {
                       key.action();
                     } else if (typeof key.content === "string") {

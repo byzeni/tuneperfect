@@ -2,8 +2,10 @@ import { Dynamic } from "@solidjs/web";
 import { type Component, createSignal, For, Show } from "solid-js";
 
 import { createListNavigation } from "~/hooks/list-navigation";
+import { useOpenedEntry } from "~/hooks/opened-entries";
 import { type ClassValue, cn } from "~/lib/cn";
 import { effectsEnabled } from "~/lib/fx";
+import { selectOnHover } from "~/lib/hover";
 import { playSound } from "~/lib/sound";
 
 export interface ModeCardItem {
@@ -29,10 +31,13 @@ export default function ModeCardRow(props: ModeCardRowProps) {
   // Pressing a card with the pointer; the keyboard/gamepad press comes from the list.
   const [pointerPressed, setPointerPressed] = createSignal(false);
 
+  const opened = useOpenedEntry();
+
   const activate = (index: number) => {
     const card = props.cards[index];
     if (!card) return;
     playSound("confirm");
+    opened.open({ index });
     card.action();
   };
 
@@ -40,6 +45,7 @@ export default function ModeCardRow(props: ModeCardRowProps) {
     get count() {
       return props.cards.length;
     },
+    start: opened.start?.index,
     layer: 0,
     keys: ["left", "right"],
     onActivate: activate,
@@ -72,7 +78,7 @@ export default function ModeCardRow(props: ModeCardRowProps) {
               type="button"
               class="h-full flex-1 cursor-pointer"
               aria-label={card.label}
-              onMouseEnter={() => list.set(index())}
+              onPointerMove={selectOnHover(() => list.set(index()))}
               // The cards sit below these zones, so the press is passed on by hand.
               onPointerDown={() => {
                 list.set(index());

@@ -100,7 +100,7 @@ function CheckVersion(props: {
           contentClass="grid place-items-center text-xl font-bold"
           selected={buttons.isSelected(0)}
           onClick={back}
-          onMouseEnter={() => buttons.set(0)}
+          onHover={() => buttons.set(0)}
         >
           {t("common.keyHints.back")}
         </Plate>
@@ -113,7 +113,7 @@ function CheckVersion(props: {
             contentClass="grid place-items-center text-xl font-bold"
             selected={buttons.isSelected(1)}
             onClick={confirm}
-            onMouseEnter={() => buttons.set(1)}
+            onHover={() => buttons.set(1)}
           >
             {t("playlists.replace")}
           </Plate>

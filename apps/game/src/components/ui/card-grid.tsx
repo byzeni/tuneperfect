@@ -4,7 +4,9 @@ import IconPlus from "~icons/ph/plus-bold";
 import IconSpinner from "~icons/ph/spinner-gap-bold";
 
 import { createListNavigation } from "~/hooks/list-navigation";
+import { returnIndex, useOpenedEntry } from "~/hooks/opened-entries";
 import { cn } from "~/lib/cn";
+import { selectOnHover } from "~/lib/hover";
 import { playSound } from "~/lib/sound";
 import { getColorVar } from "~/lib/utils/color";
 
@@ -40,16 +42,22 @@ interface CardGridProps {
 export default function CardGrid(props: CardGridProps) {
   const columns = () => props.columns ?? 5;
 
+  const opened = useOpenedEntry();
+
   const activate = (index: number) => {
     const card = props.cards[index];
     if (!card || card.loading) return;
     playSound("confirm");
+    opened.open({ index, id: card.id });
     card.action();
   };
 
   const list = createListNavigation({
     get count() {
       return props.cards.length;
+    },
+    get start() {
+      return opened.start && returnIndex(props.cards, opened.start);
     },
     layer: 0,
     get columns() {
@@ -112,7 +120,8 @@ export default function CardGrid(props: CardGridProps) {
                     />
                   </Show>
                 }
-                onMouseEnter={() => list.set(index())}
+                onPointerMove={selectOnHover(() => list.set(index()))}
+                onPointerDown={selectOnHover(() => list.set(index()))}
                 onClick={() => activate(index())}
               >
                 {/* Soft glow of the card's colour behind the selected card. */}

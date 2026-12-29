@@ -87,7 +87,7 @@ export function MenuPopup(props: MenuPopupProps) {
                   pressed={list.isSelected(index()) && list.pressed()}
                   contentClass="flex items-center px-4 font-bold"
                   onClick={() => activate(index())}
-                  onHoverMove={() => list.set(index())}
+                  onHover={() => list.set(index())}
                 >
                   <span class="flex w-full items-center justify-between gap-4">
                     <span>{option.label}</span>

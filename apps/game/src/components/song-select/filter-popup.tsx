@@ -11,6 +11,7 @@ import { createListNavigation } from "~/hooks/list-navigation";
 import { keyMode, type NavigationActions } from "~/hooks/navigation";
 import { DEFAULT_FILTERS, type SongFilters, type SongLike, type SortOption } from "~/hooks/use-song-filter";
 import { cn } from "~/lib/cn";
+import { pointerMoved } from "~/lib/hover";
 import { t } from "~/lib/i18n";
 import { filterFields, filterValue, filterValueLabel as valueLabel, withFilterValue } from "~/lib/library/song-filter";
 import { playSound } from "~/lib/sound";
@@ -178,7 +179,7 @@ export function FilterPopup(props: FilterPopupProps) {
                         row().onConfirm?.();
                         playSound("confirm");
                       }}
-                      onHoverMove={() => list.set(index())}
+                      onHover={() => list.set(index())}
                     >
                       <IconTrash />
                       <span>{row().label}</span>
@@ -195,7 +196,7 @@ export function FilterPopup(props: FilterPopupProps) {
                       "bg-white/20 ring-2 ring-white/70": selected(),
                     })}
                     onPointerMove={(event) => {
-                      if ((event.movementX || event.movementY) && !selected()) list.set(index());
+                      if (pointerMoved(event) && !selected()) list.set(index());
                     }}
                   >
                     <span

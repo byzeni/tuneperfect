@@ -35,6 +35,7 @@ import { createListNavigation } from "~/hooks/list-navigation";
 import { keyMode } from "~/hooks/navigation";
 import { cn } from "~/lib/cn";
 import { effectsEnabled } from "~/lib/fx";
+import { pointerMoved } from "~/lib/hover";
 import { t } from "~/lib/i18n";
 import { playableRefs, playlistSlots, sameSlot, type Slot } from "~/lib/library/slots";
 import type { Playlist } from "~/lib/library/types";
@@ -376,8 +377,7 @@ export function PlaylistEditor(props: {
               class="flex min-h-0 grow flex-col"
               onPointerMove={(event) => {
                 const scroller = event.currentTarget.querySelector<HTMLElement>("[data-playlist-scroll]");
-                if (moving() && !drag.dragging() && scroller && (event.movementX || event.movementY))
-                  drag.aim(scroller, event.clientY);
+                if (moving() && !drag.dragging() && scroller && pointerMoved(event)) drag.aim(scroller, event.clientY);
               }}
             >
               <Rows

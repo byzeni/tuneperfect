@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from "cva";
-import { createSignal, Show } from "solid-js";
+import { createMemo, createSignal, Show } from "solid-js";
 import { joinURL } from "ufo";
 
 import { cn } from "~/lib/cn";
@@ -44,11 +44,13 @@ export function fallbackGradient(name: string) {
 }
 
 export default function Avatar(props: AvatarProps) {
+  // A memo: the user is often a new object with the same picture, which won't load again.
+  const image = createMemo(() => props.user?.image);
   // Starts over for every picture: a broken one says nothing about the next (the user object stays the same
   // when only its picture changes).
-  const [error, setError] = createSignal(() => {
-    void props.user?.image;
-    return false;
+  const [picture, setPicture] = createSignal((): "loading" | "loaded" | "failed" => {
+    image();
+    return "loading";
   });
 
   const fallback = () => props.user?.username?.at(0) || "?";
@@ -69,11 +71,13 @@ export default function Avatar(props: AvatarProps) {
           fallbackGradient(props.user?.username ?? ""),
         )}
       >
-        {fallback()}
+        {/* Pictures can be see-through: only the colour stays behind them. */}
+        <Show when={picture() !== "loaded"}>{fallback()}</Show>
       </div>
-      <Show when={!error() && props.user?.image}>
+      <Show when={picture() !== "failed" && props.user?.image}>
         <img
-          onError={() => setError(true)}
+          onLoad={() => setPicture("loaded")}
+          onError={() => setPicture("failed")}
           src={pictureUrl()}
           alt={props.user?.username ?? ""}
           class="col-start-1 row-start-1 block h-full w-full rounded-full object-cover"

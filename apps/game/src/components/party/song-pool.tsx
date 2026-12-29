@@ -17,6 +17,7 @@ import Button from "~/components/ui/button";
 import { createListNavigation } from "~/hooks/list-navigation";
 import { useNavigation } from "~/hooks/navigation";
 import { cn } from "~/lib/cn";
+import { pointerMoved } from "~/lib/hover";
 import { formatNumber, t } from "~/lib/i18n";
 import { reference } from "~/lib/library/catalog";
 import type { SongPool, SongRef } from "~/lib/library/types";
@@ -181,7 +182,7 @@ export function usePartySource(initial?: SongPool, cells?: () => number) {
                       list.isSelected(index()) ? "gradient-party bg-linear-to-r" : "bg-black/20 hover:bg-black/30",
                     )}
                     onPointerMove={(event) => {
-                      if ((event.movementX || event.movementY) && !list.isSelected(index())) list.set(index());
+                      if (pointerMoved(event) && !list.isSelected(index())) list.set(index());
                     }}
                     onClick={() => take(index())}
                   >

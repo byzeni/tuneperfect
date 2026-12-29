@@ -1,4 +1,4 @@
-import { createSignal, Show } from "solid-js";
+import { createMemo, createSignal, Show } from "solid-js";
 import { joinURL } from "ufo";
 
 import { type ClassValue, cn } from "~/lib/cn";
@@ -16,10 +16,12 @@ interface AvatarProps {
 const AVATAR_COLORS = ["sky", "red", "blue", "green", "pink", "purple", "yellow", "orange"];
 
 export default function Avatar(props: AvatarProps) {
+  // A memo: the user is often a new object with the same picture, which won't load again.
+  const image = createMemo(() => props.user?.image);
   // A new picture gets a new chance to load.
-  const [error, setError] = createSignal(() => {
-    void props.user?.image;
-    return false;
+  const [picture, setPicture] = createSignal((): "loading" | "loaded" | "failed" => {
+    image();
+    return "loading";
   });
 
   const fallback = () => props.user?.username?.at(0) || "?";
@@ -58,11 +60,15 @@ export default function Avatar(props: AvatarProps) {
               }
         }
       >
-        <span class="text-[50cqh] font-black uppercase">{fallback()}</span>
+        {/* Pictures can be see-through: only the colour stays behind them. */}
+        <Show when={picture() !== "loaded"}>
+          <span class="text-[50cqh] font-black uppercase">{fallback()}</span>
+        </Show>
       </div>
-      <Show when={!error() && props.user?.image}>
+      <Show when={picture() !== "failed" && props.user?.image}>
         <img
-          onError={() => setError(true)}
+          onLoad={() => setPicture("loaded")}
+          onError={() => setPicture("failed")}
           src={pictureUrl()}
           alt={props.user?.username || "Avatar"}
           class="absolute inset-0 block h-full w-full rounded-full object-cover"

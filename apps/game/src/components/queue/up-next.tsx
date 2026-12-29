@@ -114,7 +114,7 @@ export default function UpNext(props: { actions: ReturnType<typeof useQueueActio
                 class="min-w-26 px-5"
                 selected={list.isSelected(i())}
                 loading={props.actions.loading() && list.isSelected(i())}
-                onMouseEnter={() => list.set(i())}
+                onHover={() => list.set(i())}
                 onClick={() => {
                   playSound("confirm");
                   button.run();

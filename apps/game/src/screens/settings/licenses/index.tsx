@@ -9,9 +9,6 @@ import TitleBar from "~/components/title-bar";
 import { t } from "~/lib/i18n";
 import { loadLicenses } from "~/lib/licenses";
 
-/** The one last opened: the list is long, so coming back starts there. */
-let opened = 0;
-
 export default function LicensesScreen() {
   const navigate = useNavigate();
   const onBack = () => navigate({ to: "/settings" });
@@ -26,10 +23,7 @@ export default function LicensesScreen() {
           <span class="shrink-0 text-base font-normal text-white/70">{license}</span>
         </span>
       ),
-      action: () => {
-        opened = index;
-        void navigate({ to: "/settings/licenses/$id", params: { id: String(index) } });
-      },
+      action: () => navigate({ to: "/settings/licenses/$id", params: { id: String(index) } }),
     })),
   );
 
@@ -60,7 +54,7 @@ export default function LicensesScreen() {
             </div>
           }
         >
-          <Menu items={menuItems()} onBack={() => void onBack()} initialIndex={opened} />
+          <Menu items={menuItems()} onBack={() => void onBack()} />
         </Loading>
       </Errored>
     </Layout>
