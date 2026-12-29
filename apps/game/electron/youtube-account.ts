@@ -44,6 +44,9 @@ export async function signOut() {
   await cookies.flushStore();
 }
 
+/** YouTube sets it shortly after Google sent the player there. */
+const ACCOUNT_COOKIE_WAIT_MS = 10_000;
+
 let signInWindow: BrowserWindow | undefined;
 
 /**
@@ -81,26 +84,43 @@ export async function signIn(parent: BrowserWindow | null): Promise<boolean> {
     window.close();
   });
 
+  let reachedYoutube = false;
+  let timeout: NodeJS.Timeout | undefined;
+  const close = () => {
+    if (!window.isDestroyed()) window.close();
+  };
+  const onCookie = (_event: Electron.Event, cookie: Cookie, _cause: string, removed: boolean) => {
+    if (!removed && isYoutubeCookie(cookie) && hasAccount([cookie])) close();
+  };
+
   try {
     await new Promise<void>((resolve) => {
       window.once("closed", resolve);
+      temporary.cookies.on("changed", onCookie);
       // Google sends them on to YouTube once they're signed in.
       window.webContents.on("did-navigate", (_event, url) => {
-        if (URL.parse(url)?.hostname === "www.youtube.com") window.close();
+        if (URL.parse(url)?.hostname !== "www.youtube.com") return;
+        reachedYoutube = true;
+        timeout ??= setTimeout(close, ACCOUNT_COOKIE_WAIT_MS);
       });
       // Offline: the window shows nothing then, so it closes and the game says it didn't work.
       window.loadURL(SIGN_IN_URL).catch(() => {
-        if (!window.isDestroyed() && window.webContents.getURL() === "") window.close();
+        if (!window.isDestroyed() && window.webContents.getURL() === "") close();
       });
     });
 
     const cookies = await youtubeCookies(temporary);
-    if (!hasAccount(cookies)) return false;
+    if (!hasAccount(cookies)) {
+      if (reachedYoutube) throw new Error("YouTube didn't sign the player in");
+      return false;
+    }
     await signOut();
     for (const cookie of cookies) await session.defaultSession.cookies.set(copyOf(cookie));
     await session.defaultSession.cookies.flushStore();
     return await isSignedIn();
   } finally {
+    clearTimeout(timeout);
+    temporary.cookies.off("changed", onCookie);
     signInWindow = undefined;
     await temporary.clearStorageData();
   }
