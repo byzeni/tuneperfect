@@ -5,6 +5,7 @@ import IconSpinner from "~icons/ph/spinner-gap-bold";
 
 import { createListNavigation } from "~/hooks/list-navigation";
 import { cn } from "~/lib/cn";
+import { selectOnHover } from "~/lib/hover";
 import { playSound } from "~/lib/sound";
 import { getColorVar } from "~/lib/utils/color";
 
@@ -112,7 +113,8 @@ export default function CardGrid(props: CardGridProps) {
                     />
                   </Show>
                 }
-                onMouseEnter={() => list.set(index())}
+                onPointerMove={selectOnHover(() => list.set(index()))}
+                onPointerDown={selectOnHover(() => list.set(index()))}
                 onClick={() => activate(index())}
               >
                 {/* Soft glow of the card's colour behind the selected card. */}

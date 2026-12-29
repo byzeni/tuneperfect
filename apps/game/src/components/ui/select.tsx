@@ -17,7 +17,7 @@ interface SelectProps<T extends string | number> {
   value: T | null;
   options?: ReadonlyArray<T>;
   onChange?: (value: T) => void;
-  onMouseEnter?: () => void;
+  onHover?: () => void;
   renderValue?: (value: T | null) => JSX.Element;
   layer?: number;
   ref?: Ref<HTMLDivElement>;
@@ -69,7 +69,7 @@ export default function Select<T extends string | number>(props: SelectProps<T>)
       selected={props.selected}
       gradient={props.gradient}
       label={props.label}
-      onMouseEnter={() => props.onMouseEnter?.()}
+      onHover={() => props.onHover?.()}
     >
       <div class="flex w-full items-center gap-6">
         <button class="cursor-pointer text-2xl" type="button" onClick={() => changeOptions("left")}>

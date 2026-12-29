@@ -17,6 +17,7 @@ import Panel from "~/components/ui/panel";
 import { useNavigation } from "~/hooks/navigation";
 import { cn } from "~/lib/cn";
 import { effectsEnabled } from "~/lib/fx";
+import { selectOnHover } from "~/lib/hover";
 import { t } from "~/lib/i18n";
 import { buildDuelPlayers, slotColor } from "~/lib/party/common";
 import { boardDrawSize, type PartyPool } from "~/lib/party/song-pool";
@@ -645,7 +646,8 @@ function MatchupBox(props: MatchupBoxProps) {
                       }
                     : undefined
                 }
-                onMouseEnter={() => props.onHover(index())}
+                onPointerMove={selectOnHover(() => props.onHover(index()))}
+                onPointerDown={selectOnHover(() => props.onHover(index()))}
                 onClick={() => props.onPick(index())}
               >
                 <Avatar user={player} class="size-7 shrink-0" />

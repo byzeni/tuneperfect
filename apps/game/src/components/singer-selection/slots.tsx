@@ -9,6 +9,7 @@ import Avatar from "~/components/ui/avatar";
 import type { createLoop } from "~/hooks/loop";
 import { useNavigation } from "~/hooks/navigation";
 import { cn } from "~/lib/cn";
+import { selectOnHover } from "~/lib/hover";
 import { t } from "~/lib/i18n";
 import { phoneMics } from "~/lib/phone-mic";
 import type { Spot } from "~/lib/phone-mic/spots";
@@ -51,7 +52,7 @@ export function PlayerSlotsRow(props: PlayerSlotsRowProps) {
             selection={props.getSlotSelection(index())}
             onSelect={(selection) => props.setSlotSelection(index(), selection)}
             selected={props.selected && props.playerSlotLoop.position() === index()}
-            onMouseEnter={() => props.playerSlotLoop.set(index())}
+            onHover={() => props.playerSlotLoop.set(index())}
           />
         )}
       </For>
@@ -74,7 +75,7 @@ interface SlotCardProps {
   emptyLabel?: string;
   selected?: boolean;
   onActivate: () => void;
-  onMouseEnter?: () => void;
+  onHover?: () => void;
 }
 
 /** One card in the row of singers: a wired microphone or a phone. */
@@ -101,7 +102,8 @@ function SlotCard(props: SlotCardProps) {
     <button
       type="button"
       onClick={() => props.onActivate()}
-      onMouseEnter={() => props.onMouseEnter?.()}
+      onPointerMove={selectOnHover(() => props.onHover?.())}
+      onPointerDown={selectOnHover(() => props.onHover?.())}
       class={cn(
         "relative flex h-[27cqh] w-48 cursor-pointer flex-col items-center overflow-hidden rounded-[1.4cqw] p-5 transition-[translate,scale,opacity,filter,outline-color] duration-200 ease-out",
         {
@@ -173,7 +175,7 @@ interface SpotCardProps {
   selection: Singer | null;
   onSelect: (selection: Singer | null) => void;
   selected?: boolean;
-  onMouseEnter?: () => void;
+  onHover?: () => void;
 }
 
 /** A player spot's card: confirming picks who sings in it, on the wired microphone or their phone. */
@@ -224,7 +226,7 @@ function SpotCard(props: SpotCardProps) {
       }
       selected={props.selected}
       onActivate={() => void openSelectPlayerPopup()}
-      onMouseEnter={props.onMouseEnter}
+      onHover={props.onHover}
     />
   );
 }

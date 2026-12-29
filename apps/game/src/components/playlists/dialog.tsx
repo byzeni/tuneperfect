@@ -8,6 +8,7 @@ import { VirtualKeyboard } from "~/components/ui/virtual-keyboard";
 import { createListNavigation } from "~/hooks/list-navigation";
 import { keyMode, topLayer } from "~/hooks/navigation";
 import { cn } from "~/lib/cn";
+import { pointerMoved } from "~/lib/hover";
 import { popup } from "~/lib/popup";
 import { useRemoteExtras } from "~/lib/remote";
 import { playSound } from "~/lib/sound";
@@ -94,7 +95,7 @@ function ChoicesDialog(props: Choices & { layer: number; resolve: (value: string
               <span
                 class="absolute inset-0"
                 onPointerMove={(event) => {
-                  if (event.movementX || event.movementY) list.set(index());
+                  if (pointerMoved(event)) list.set(index());
                 }}
               />
               <Show when={item.icon}>{(icon) => <Dynamic component={icon()} class="shrink-0 text-2xl" />}</Show>

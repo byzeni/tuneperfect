@@ -13,6 +13,7 @@ import IconPlaylist from "~icons/ph/playlist-fill";
 import { createClickOutside } from "~/hooks/click-outside";
 import { createListNavigation } from "~/hooks/list-navigation";
 import { cn } from "~/lib/cn";
+import { pointerMoved } from "~/lib/hover";
 import { t } from "~/lib/i18n";
 import type { SongPool } from "~/lib/library/types";
 import { playSound } from "~/lib/sound";
@@ -83,7 +84,7 @@ export function LibraryPopup(props: {
   // Opening or keyboard scrolling can move a row under a resting pointer, and Chromium then
   // reports a hover. Only real pointer movement may take the selection from the keys.
   const hover = (index: number) => (event: PointerEvent) => {
-    if ((event.movementX || event.movementY) && !list.isSelected(index)) list.set(index);
+    if (pointerMoved(event) && !list.isSelected(index)) list.set(index);
   };
   const row = (index: number) =>
     cn("flex w-full shrink-0 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left font-bold", {

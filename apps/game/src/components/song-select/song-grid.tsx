@@ -4,6 +4,7 @@ import { type Accessor, createEffect, createMemo, createSignal, For, onCleanup, 
 
 import { useNavigation } from "~/hooks/navigation";
 import { type ClassValue, cn } from "~/lib/cn";
+import { pointerMoved } from "~/lib/hover";
 
 import { pageIndex } from "./selection";
 
@@ -218,7 +219,7 @@ export function SongGrid<T>(props: SongGridProps<T>) {
   };
   onCleanup(cancelHover);
   const handlePointerMove = (event: PointerEvent, index: number) => {
-    if (event.movementX === 0 && event.movementY === 0) return;
+    if (!pointerMoved(event)) return;
     if (index === props.selectedIndex) return cancelHover();
     if (hover?.index === index) return;
     cancelHover();

@@ -6,6 +6,7 @@ import IconMusic from "~icons/ph/music-notes-fill";
 
 import { cn } from "~/lib/cn";
 import { effectsEnabled } from "~/lib/fx";
+import { pointerMoved } from "~/lib/hover";
 import { t } from "~/lib/i18n";
 import type { LibraryEntry, SongRef } from "~/lib/library/types";
 import { libraryStore } from "~/stores/library";
@@ -161,7 +162,7 @@ export function Rows<T>(props: {
                 })}
                 style={{ transform: `translateY(${row().start}px)`, height: `${row().size}px` }}
                 onPointerMove={(event) => {
-                  if ((event.movementX || event.movementY) && props.selected !== index()) {
+                  if (pointerMoved(event) && props.selected !== index()) {
                     pointer = index();
                     props.hover(index());
                   }

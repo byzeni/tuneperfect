@@ -2,6 +2,7 @@ import { For, Show } from "solid-js";
 
 import { type ClassValue, cn } from "~/lib/cn";
 import { effectsEnabled } from "~/lib/fx";
+import { selectOnHover } from "~/lib/hover";
 import { t } from "~/lib/i18n";
 import { getColorVar } from "~/lib/utils/color";
 import { libraryStore } from "~/stores/library";
@@ -91,7 +92,7 @@ export default function Board(props: BoardProps) {
                 disabled={ended() || cell.owner !== null}
                 color={cell.owner ? props.teamColor(cell.owner) : undefined}
                 onClick={() => props.onSelect(index())}
-                onMouseEnter={() => props.onHover(index())}
+                onHover={() => props.onHover(index())}
               />
             </div>
           )}
@@ -150,7 +151,7 @@ interface BoardCellProps {
   disabled: boolean;
   color?: string;
   onClick: () => void;
-  onMouseEnter: () => void;
+  onHover: () => void;
 }
 
 function BoardCell(props: BoardCellProps) {
@@ -162,7 +163,8 @@ function BoardCell(props: BoardCellProps) {
       type="button"
       disabled={props.disabled}
       onClick={() => props.onClick()}
-      onMouseEnter={() => props.onMouseEnter()}
+      onPointerMove={selectOnHover(() => props.onHover())}
+      onPointerDown={selectOnHover(() => props.onHover())}
       class={cn("relative block aspect-square w-full rounded-[1cqw] transition-[scale,translate] duration-200", {
         "cursor-pointer active:scale-95": !props.disabled,
         "z-10 -translate-y-[0.3cqw] scale-106 outline-[0.22cqw] outline-white": props.selected,

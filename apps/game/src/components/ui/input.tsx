@@ -22,7 +22,7 @@ interface InputProps {
   layer?: number;
   label?: string;
   gradient?: string;
-  onMouseEnter?: () => void;
+  onHover?: () => void;
   maxLength?: number;
   type?: "text" | "password";
 }
@@ -101,7 +101,7 @@ export default function Input(props: InputProps) {
         selected={props.selected}
         gradient={props.gradient}
         label={props.label}
-        onMouseEnter={() => props.onMouseEnter?.()}
+        onHover={() => props.onHover?.()}
       >
         <div class="w-full">
           <input

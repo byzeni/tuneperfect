@@ -252,7 +252,7 @@ function Manager(props: { layer: number; playing: boolean; close: (action?: Choi
         contentClass="flex items-center justify-center gap-3 px-4 text-xl font-black"
         selected={selected()}
         disabled={moving()}
-        onHoverMove={() => {
+        onHover={() => {
           if (!moving()) {
             list.set(0);
             setMedleyButton(button.medley);

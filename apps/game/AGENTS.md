@@ -29,7 +29,8 @@ Needs Rust and `.env`, on Linux also `libasound2-dev`, and `libcups2t64` for pac
 ## Interface
 
 - **Input**: keyboard, gamepad and phones all become the same actions. Handle them with `useNavigation({ layer, actions })`. The actions are also what phones with full control are offered, so leave out what doesn't work right now instead of ignoring it. Lists and grids use `createListNavigation`
-- **Everything must work without a mouse**, and key hints stay visible
+- **Everything must work without a mouse**, and key hints stay visible. Select on hover with `onHover` or `selectOnHover`,
+  never `onMouseEnter`: that also fires when something appears under a mouse lying still
 - **Screens** read params with `getRouteApi("/path")` and never import their route file: that would turn every edit into a full reload
 - **Saved state** goes through `createPersistentStore`, changed by methods like `settingsStore.saveMicrophone`. A file that can't be read is never overwritten
 - **Party rules** are pure functions with tests (`src/lib/party/`). Stores hold one immutable state and apply one rule per write

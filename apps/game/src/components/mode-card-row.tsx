@@ -4,6 +4,7 @@ import { type Component, createSignal, For, Show } from "solid-js";
 import { createListNavigation } from "~/hooks/list-navigation";
 import { type ClassValue, cn } from "~/lib/cn";
 import { effectsEnabled } from "~/lib/fx";
+import { selectOnHover } from "~/lib/hover";
 import { playSound } from "~/lib/sound";
 
 export interface ModeCardItem {
@@ -72,7 +73,7 @@ export default function ModeCardRow(props: ModeCardRowProps) {
               type="button"
               class="h-full flex-1 cursor-pointer"
               aria-label={card.label}
-              onMouseEnter={() => list.set(index())}
+              onPointerMove={selectOnHover(() => list.set(index()))}
               // The cards sit below these zones, so the press is passed on by hand.
               onPointerDown={() => {
                 list.set(index());

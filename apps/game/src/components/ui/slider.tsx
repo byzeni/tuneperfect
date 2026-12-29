@@ -19,7 +19,7 @@ interface SliderProps {
   step: number;
   value: number;
   onInput?: (value: number) => void;
-  onMouseEnter?: () => void;
+  onHover?: () => void;
   layer?: number;
   ref?: Ref<HTMLDivElement>;
   renderValue?: (value: number) => JSX.Element;
@@ -77,7 +77,7 @@ export default function Slider(props: SliderProps) {
       selected={props.selected}
       gradient={props.gradient}
       label={props.label}
-      onMouseEnter={() => props.onMouseEnter?.()}
+      onHover={() => props.onHover?.()}
     >
       <div class="flex w-full items-center gap-6">
         <button class="cursor-pointer text-2xl" type="button" onClick={() => changeValue("left")}>

@@ -3,6 +3,7 @@ import { createEffect, createMemo, createSignal, For, Match, onSettled, Show, Sw
 
 import { createListNavigation } from "~/hooks/list-navigation";
 import { type ClassValue, cn } from "~/lib/cn";
+import { selectOnHover } from "~/lib/hover";
 import { playSound } from "~/lib/sound";
 
 import Button from "./ui/button";
@@ -169,6 +170,10 @@ export default function Menu(props: MenuProps) {
             {(item, index) => {
               // One memo per row instead of comparing every row's index on each move.
               const selected = createMemo(() => selectedIndex() === index);
+              const hover = selectOnHover(() => {
+                const current = item();
+                if (current.type !== "custom" || current.interactive !== false) select(index);
+              });
               return (
                 <Switch>
                   <Match when={ofType(item(), "button")}>
@@ -183,7 +188,7 @@ export default function Menu(props: MenuProps) {
                           item().action?.();
                           playSound("confirm");
                         }}
-                        onMouseEnter={() => select(index)}
+                        onHover={() => select(index)}
                       >
                         {item().label}
                       </Button>
@@ -201,7 +206,7 @@ export default function Menu(props: MenuProps) {
                         placeholder={item().placeholder}
                         onValue={(value) => item().onInput(value)}
                         selected={selected()}
-                        onMouseEnter={() => select(index)}
+                        onHover={() => select(index)}
                         maxLength={item().maxLength}
                         type={item().inputType}
                       />
@@ -222,7 +227,7 @@ export default function Menu(props: MenuProps) {
                         }}
                         options={resolveOptions(item().options)}
                         selected={selected()}
-                        onMouseEnter={() => select(index)}
+                        onHover={() => select(index)}
                         renderValue={item().renderValue}
                       />
                     )}
@@ -243,7 +248,7 @@ export default function Menu(props: MenuProps) {
                           item().onInput(value);
                         }}
                         selected={selected()}
-                        onMouseEnter={() => select(index)}
+                        onHover={() => select(index)}
                         renderValue={item().renderValue}
                       />
                     )}
@@ -253,7 +258,8 @@ export default function Menu(props: MenuProps) {
                       <div
                         ref={list.itemRef(() => positionOf(index))}
                         class="shrink-0"
-                        onMouseEnter={() => (item().interactive !== false ? select(index) : undefined)}
+                        onPointerMove={hover}
+                        onPointerDown={hover}
                       >
                         {item().render({
                           selected,
