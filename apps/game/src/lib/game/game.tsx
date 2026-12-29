@@ -22,6 +22,7 @@ import type { Song } from "~/lib/ultrastar/song";
 import { roundStore, type Score } from "~/stores/round";
 import { settingsStore } from "~/stores/settings";
 
+import { countInMs, mediaStartMs } from "./count-in";
 import { GameContext, type GameContextValue, type PlayerPresentation } from "./game-context";
 import { createLivePitch, createSimulatedLivePitch } from "./live-pitch";
 import type { NoteEvent } from "./player-context";
@@ -184,6 +185,31 @@ export function createGame(options: Accessor<CreateGameOptions>) {
     };
   };
 
+  // A song that starts right on its first line: the notes and lyrics come up before the media plays. The round's
+  // clock runs on its own then, up to where the media starts.
+  const startMs = roundSong ? mediaStartMs(roundSong) : 0;
+  let countInLeft = roundSong
+    ? countInMs(
+        roundSong,
+        players.flatMap((player) => (player ? [player.voice] : [])),
+      )
+    : 0;
+  const [countingIn, setCountingIn] = createSignal(countInLeft > 0);
+  let lastFrame: number | undefined;
+
+  /** The media's position in ms, or where it would be while it's counted in. */
+  const mediaMs = (playerRef: SongPlayerRef, now: number) => {
+    if (countInLeft > 0) {
+      // Capped: nothing plays yet, so a hidden window or a slow frame doesn't have to be caught up with.
+      countInLeft -= Math.min(now - (lastFrame ?? now), 100);
+      lastFrame = now;
+      if (countInLeft > 0) return startMs - countInLeft;
+      setCountingIn(false);
+    }
+    // Until it has got to its start, the media reports 0.
+    return Math.max(startMs, playerRef.getCurrentTime() * 1000);
+  };
+
   const start = async () => {
     if (!session) throw new Error("No song provided");
     const wired = round.simulatedAccuracy === undefined && session.sources.native.length > 0;
@@ -200,6 +226,8 @@ export function createGame(options: Accessor<CreateGameOptions>) {
 
     // A silent singer scores zero. Only a playback failure should leave the round without scores.
     setScores(() => players.map(() => ({ ...ZERO_SCORE })));
+    // Already there when it starts, with its picture showing.
+    if (countInLeft > 0 && startMs > 0) options().songPlayerRef?.setCurrentTime(startMs / 1000);
     setStarted(true);
     setPlaying(true);
     return true;
@@ -226,6 +254,7 @@ export function createGame(options: Accessor<CreateGameOptions>) {
 
   const pause = () => {
     skipWanted = false;
+    lastFrame = undefined;
     if (session?.pause()) pauseFrames();
     setPlaying(false);
   };
@@ -255,6 +284,7 @@ export function createGame(options: Accessor<CreateGameOptions>) {
     playerRef.setCurrentTime(target);
   };
   const skip = () => {
+    if (countInLeft > 0) return;
     skipWanted = true;
     trySkip();
   };
@@ -266,16 +296,17 @@ export function createGame(options: Accessor<CreateGameOptions>) {
       const playerRef = options().songPlayerRef;
       if (!playerRef || !session) return;
 
-      const time = playerRef.getCurrentTime();
+      const now = performance.now();
+      const time = mediaMs(playerRef, now);
       // What's playing reaches the ears `outputLatency` ms late (e.g. Bluetooth or a TV's audio), so
       // notes, lyrics and scoring follow the moment that's heard, like the calibration preview does.
-      const songMs = time * 1000 - settingsStore.general().outputLatency;
+      const songMs = time - settingsStore.general().outputLatency;
       recordClock(songMs);
-      session.tick({ perfMs: performance.now(), songMs });
+      session.tick({ perfMs: now, songMs });
       if (skipWanted) trySkip();
       setMs(session.ms);
       setBeat(session.beat);
-      setCurrentTime(time);
+      setCurrentTime(time / 1000);
       setDuration(playerRef.getDuration());
     },
     () => started() && playing(),
@@ -325,6 +356,8 @@ export function createGame(options: Accessor<CreateGameOptions>) {
     GameProvider: Provider,
     finish,
     result,
+    /** Whether the song's media plays: not while it's counted in. */
+    mediaPlaying: () => playing() && !countingIn(),
     ...values,
   };
 }

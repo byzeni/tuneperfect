@@ -71,6 +71,7 @@ export default function GameScreen() {
     pause,
     resume,
     playing,
+    mediaPlaying,
     started,
     skip,
     setPreferInstrumental,
@@ -245,7 +246,7 @@ export default function GameScreen() {
                         volume={settingsStore.getVolume("game")}
                         onCanPlayThrough={() => setCanPlayThrough(true)}
                         ref={setSongPlayerRef}
-                        playing={playing()}
+                        playing={mediaPlaying()}
                         class="h-full w-full"
                         song={localSong()}
                         onEnded={handleEnded}
@@ -263,7 +264,7 @@ export default function GameScreen() {
                       volume={settingsStore.getVolume("game")}
                       onCanPlayThrough={() => setCanPlayThrough(true)}
                       ref={setSongPlayerRef}
-                      playing={playing()}
+                      playing={mediaPlaying()}
                       class="h-full w-full"
                       audioYoutubeId={usdbAudioYoutubeId()}
                       videoYoutubeId={usdbVideoYoutubeId()}
