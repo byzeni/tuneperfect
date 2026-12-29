@@ -70,19 +70,20 @@ jobs:
           DISCORD_CLIENT_SECRET: ${{ secrets.DISCORD_CLIENT_SECRET }}
         run: |
           echo "Deploying with image tag $IMAGE_TAG to domain $DOMAIN_NAME"
+          # Secrets as strings: Helm reads a Discord client ID, which is only digits, as a number otherwise.
           helm upgrade --install ${{ env.RELEASE_NAME }} ${{ env.HELM_CHART_PATH }} \
             --namespace ${{ env.KUBE_NAMESPACE }} \
             --create-namespace \
             --values ${{ env.HELM_CHART_PATH }}/values.yaml \
             --set global.image.tag=$IMAGE_TAG \
-            --set database.password=$POSTGRES_PASSWORD \
-            --set redis.password=$REDIS_PASSWORD \
-            --set secrets.api.jwtSecret=$JWT_SECRET \
-            --set secrets.api.emailSmtpUrl=$EMAIL_SMTP_URL \
-            --set secrets.api.googleClientId=$GOOGLE_CLIENT_ID \
-            --set secrets.api.googleClientSecret=$GOOGLE_CLIENT_SECRET \
-            --set secrets.api.discordClientId=$DISCORD_CLIENT_ID \
-            --set secrets.api.discordClientSecret=$DISCORD_CLIENT_SECRET \
+            --set-string database.password="$POSTGRES_PASSWORD" \
+            --set-string redis.password="$REDIS_PASSWORD" \
+            --set-string secrets.api.jwtSecret="$JWT_SECRET" \
+            --set-string secrets.api.emailSmtpUrl="$EMAIL_SMTP_URL" \
+            --set-string secrets.api.googleClientId="$GOOGLE_CLIENT_ID" \
+            --set-string secrets.api.googleClientSecret="$GOOGLE_CLIENT_SECRET" \
+            --set-string secrets.api.discordClientId="$DISCORD_CLIENT_ID" \
+            --set-string secrets.api.discordClientSecret="$DISCORD_CLIENT_SECRET" \
             --set apps.web.ingress.enabled=true \
             --set apps.web.ingress.hosts[0].host=$DOMAIN_NAME \
             --set apps.web.ingress.tls[0].hosts[0]=$DOMAIN_NAME \
