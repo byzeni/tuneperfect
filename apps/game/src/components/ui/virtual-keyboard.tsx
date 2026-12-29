@@ -205,6 +205,7 @@ export function VirtualKeyboard(props: VirtualKeyboardProps) {
                   }}
                   onPointerDown={(event) => {
                     event.preventDefault();
+                    setPosition({ row: rowIndex(), col: colIndex() });
                     if (key.action) {
                       key.action();
                     } else if (typeof key.content === "string") {
