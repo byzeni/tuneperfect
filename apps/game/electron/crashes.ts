@@ -25,3 +25,21 @@ export function clearCrashDumps(dir = app.getPath("crashDumps")): boolean {
   }
   return found;
 }
+
+/**
+ * Ends the process that writes the dumps, right before the game is gone. In an AppImage it would outlive the files it
+ * runs from by a moment, crash itself, and the desktop would tell the player about it.
+ */
+export function stopCrashHandler(folder = path.dirname(process.execPath)) {
+  if (process.platform !== "linux" || !process.env.APPIMAGE) return;
+  const handler = path.join(folder, "chrome_crashpad_handler");
+  for (const pid of fs.readdirSync("/proc")) {
+    if (!/^\d+$/.test(pid)) continue;
+    try {
+      // The path has this start's own mount folder in it, so it's never another game's.
+      if (fs.readlinkSync(`/proc/${pid}/exe`) === handler) process.kill(Number(pid), "SIGKILL");
+    } catch {
+      // Already gone, or someone else's process.
+    }
+  }
+}

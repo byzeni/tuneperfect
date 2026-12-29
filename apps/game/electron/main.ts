@@ -7,7 +7,7 @@ import { app, BrowserWindow, session, shell, webContents } from "electron";
 
 import { caught } from "../src/lib/native/reports";
 import { createCounts } from "./counts";
-import { clearCrashDumps, watchCrashes } from "./crashes";
+import { clearCrashDumps, stopCrashHandler, watchCrashes } from "./crashes";
 import { CONTENT_SECURITY_POLICY } from "./csp";
 import { createErrorReports } from "./error-reports";
 import { PRODUCT_NAME } from "./identity";
@@ -268,6 +268,7 @@ async function start() {
       .then(() => clearCrashDumps())
       .finally(() => app.quit());
   });
+  app.on("quit", () => stopCrashHandler());
 
   const window = createWindow();
   app.on("second-instance", () => {
