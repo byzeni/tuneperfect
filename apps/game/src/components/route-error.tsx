@@ -150,7 +150,8 @@ export function RouteError(props: ErrorComponentProps) {
         header={<TitleBar title={t("common.routeError.title")} onBack={goHome} />}
         footer={<KeyHints hints={["back", "navigate", "confirm"]} />}
       >
-        <Menu items={menuItems()} onBack={goHome} gradient="gradient-settings" />
+        {/* Its own start: it shows under the path of the screen that failed. */}
+        <Menu items={menuItems()} onBack={goHome} gradient="gradient-settings" initialIndex={0} />
       </Layout>
     </div>
   );

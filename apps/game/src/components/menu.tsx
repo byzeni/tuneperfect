@@ -88,15 +88,16 @@ export default function Menu(props: MenuProps) {
   /** The item's position among the interactive items, -1 if it isn't one. */
   const positionOf = (index: number) => positions().get(index) ?? -1;
 
-  // Popups are no place to come back to.
-  const opened = untrack(() => props.layer) ? undefined : useOpenedEntry();
+  // Popups are no place to come back to, and a menu with a start of its own always uses that.
+  const ownStart = "initialIndex" in props;
+  const opened = ownStart || untrack(() => props.layer) ? undefined : useOpenedEntry();
 
   const list = createListNavigation({
     get count() {
       return interactiveIndices().length;
     },
     get start() {
-      if (!("initialIndex" in props)) return opened?.start?.index;
+      if (!ownStart) return opened?.start?.index;
       const start = props.initialIndex;
       return start !== undefined && start < props.items.length ? Math.max(0, positionOf(start)) : undefined;
     },
