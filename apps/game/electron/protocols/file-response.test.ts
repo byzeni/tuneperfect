@@ -95,6 +95,25 @@ describe("fileResponse", () => {
     expect(response.headers.get("access-control-allow-origin")).toBe("app://tuneperfect");
   });
 
+  it.each([
+    ["all of it", undefined, 0, 10_099],
+    ["the header", "bytes=0-99", 0, 99],
+    ["part of the header", "bytes=10-19", 10, 19],
+    ["across the border", "bytes=90-109", 90, 109],
+    ["the file's first byte", "bytes=100-100", 100, 100],
+    ["the file", "bytes=5000-", 5000, 10_099],
+  ])("sends an MP4 header and the file like one file: %s", async (_, range, start, end) => {
+    const header = new Uint8Array(100).fill(252);
+    const response = await fileResponse(request(range ? { Range: range } : {}), file, {}, header);
+
+    expect(response.headers.get("content-type")).toBe("audio/mp4");
+    expect(response.headers.get("content-range")).toBe(range ? `bytes ${start}-${end}/10100` : null);
+    expect(response.headers.get("content-length")).toBe(String(end - start + 1));
+    expect(Buffer.from(await response.arrayBuffer())).toEqual(
+      Buffer.concat([header, content]).subarray(start, end + 1),
+    );
+  });
+
   it("is 404 for a missing file or a directory", async () => {
     expect((await fileResponse(request(), path.join(dir, "missing.mp3"))).status).toBe(404);
     expect((await fileResponse(request(), dir)).status).toBe(404);

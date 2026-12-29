@@ -11,6 +11,7 @@ mod audio;
 mod commands;
 mod error;
 mod logging;
+mod mp3_index;
 mod napi_api;
 mod path_allowlist;
 mod state;

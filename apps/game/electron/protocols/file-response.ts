@@ -74,33 +74,52 @@ export function parseRange(header: string | null, size: number): ByteRange | "un
  * ignores ranges, so media elements can't seek (electron/electron#38749). Chromium asks
  * for `bytes=0-` up front and then jumps around with open-ended ranges, cancelling the
  * previous request each time; cancelling the web stream closes the file.
+ *
+ * With `mp4Header`, the answer is an MP4: the header with the file right behind it, as if they were one file.
  */
-export async function fileResponse(request: Request, filePath: string, headers: HeadersInit = {}): Promise<Response> {
+export async function fileResponse(
+  request: Request,
+  filePath: string,
+  headers: HeadersInit = {},
+  mp4Header: Uint8Array = new Uint8Array(),
+): Promise<Response> {
   const stat = await fs.promises.stat(filePath).catch(() => null);
   if (!stat?.isFile()) return new Response(null, { status: 404, headers });
+  const size = mp4Header.length + stat.size;
 
   const responseHeaders = new Headers(headers);
-  responseHeaders.set("Content-Type", contentType(filePath));
+  responseHeaders.set("Content-Type", mp4Header.length ? "audio/mp4" : contentType(filePath));
   responseHeaders.set("Accept-Ranges", "bytes");
 
-  const range = parseRange(request.headers.get("range"), stat.size);
+  const range = parseRange(request.headers.get("range"), size);
   if (range === "unsatisfiable") {
-    responseHeaders.set("Content-Range", `bytes */${stat.size}`);
+    responseHeaders.set("Content-Range", `bytes */${size}`);
     return new Response(null, { status: 416, headers: responseHeaders });
   }
 
-  const { start, end } = range ?? { start: 0, end: stat.size - 1 };
+  const { start, end } = range ?? { start: 0, end: size - 1 };
   responseHeaders.set("Content-Length", String(Math.max(0, end - start + 1)));
-  if (range) responseHeaders.set("Content-Range", `bytes ${start}-${end}/${stat.size}`);
+  if (range) responseHeaders.set("Content-Range", `bytes ${start}-${end}/${size}`);
 
   const status = range ? 206 : 200;
   // An empty file has no byte to start a read stream at.
-  if (request.method === "HEAD" || stat.size === 0) {
+  if (request.method === "HEAD" || size === 0) {
     return new Response(null, { status, headers: responseHeaders });
   }
 
-  const body = Readable.toWeb(
-    fs.createReadStream(filePath, { start, end, highWaterMark: CHUNK_SIZE }),
-  ) as ReadableStream<Uint8Array>;
+  const body = Readable.toWeb(readStream(filePath, start, end, mp4Header)) as ReadableStream<Uint8Array>;
   return new Response(body, { status, headers: responseHeaders });
+}
+
+/** The bytes from `start` to `end` (inclusive) of `mp4Header` and the file behind it. */
+function readStream(filePath: string, start: number, end: number, mp4Header: Uint8Array): Readable {
+  const file = (from: number) =>
+    fs.createReadStream(filePath, { start: from, end: end - mp4Header.length, highWaterMark: CHUNK_SIZE });
+  if (start >= mp4Header.length) return file(start - mp4Header.length);
+
+  async function* parts() {
+    yield mp4Header.subarray(start, end + 1);
+    if (end >= mp4Header.length) yield* file(0);
+  }
+  return Readable.from(parts(), { objectMode: false });
 }

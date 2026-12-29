@@ -8,6 +8,15 @@ export const MEDIA_SCHEME = "media";
 export const SONG_FILES_HOST = "local";
 export const SONG_FILES_BASE_URL = `${MEDIA_SCHEME}://${SONG_FILES_HOST}`;
 
+/**
+ * A song file for a player that jumps around in it: MP3s with a variable bitrate then come as an MP4 with an
+ * exact index, because Chromium misses the position in them by up to seconds.
+ */
+export function seekableUrl(songFileUrl: string): string {
+  return `${songFileUrl}?${SEEKABLE_PARAM}`;
+}
+export const SEEKABLE_PARAM = "seekable";
+
 /** USDB audio samples, streamed from their upstream URL: `media://usdb-sample/<encoded URL>`. */
 export const USDB_SAMPLE_HOST = "usdb-sample";
 

@@ -6,6 +6,7 @@ import { platform } from "~/lib/desktop";
 import { t } from "~/lib/i18n";
 import { AudioGraph } from "~/lib/media/audio-graph";
 import { PlaybackController, type PlaybackSource } from "~/lib/media/playback-controller";
+import { seekableUrl } from "~/lib/native/media";
 import type { LocalSong } from "~/lib/ultrastar/song";
 import { createRefContent } from "~/lib/utils/ref";
 import { settingsStore } from "~/stores/settings";
@@ -48,7 +49,8 @@ export default function SongPlayer(props: SongPlayerProps) {
   // The files to play: the instrumental if it's preferred and there is one.
   const audioUrl = createMemo(() => {
     const song = props.song;
-    return (props.preferInstrumental && song?.instrumentalUrl) || song?.audioUrl || undefined;
+    const url = (props.preferInstrumental && song?.instrumentalUrl) || song?.audioUrl;
+    return url ? seekableUrl(url) : undefined;
   });
   const videoUrl = createMemo(() => props.song?.videoUrl || undefined);
   const source = createMemo((): PlaybackSource => ({ song: props.song, audioUrl: audioUrl(), videoUrl: videoUrl() }), {

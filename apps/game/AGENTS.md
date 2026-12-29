@@ -73,6 +73,8 @@ Needs Rust and `.env`, on Linux also `libasound2-dev`, and `libcups2t64` for pac
 - **Return binary data as a stream event, even a single one.** Plain results travel as JSON, where a typed array arrives as an object
 - Compare origins with `originOf()` in the main process: Node reports `app://` origins as `"null"`
 - Song files and USDB samples come from `media://`, which only exists inside the app. Samples are user content: https and public addresses only (`electron/protocols/usdb-sample.ts`)
+- Chromium misses the position in MP3s with a variable bitrate, by up to seconds. Players that seek in song files take
+  their URL through `seekableUrl`: those MP3s then come as an MP4 with an exact index (`native/src/mp3_index.rs`)
 - YouTube runs in a page on localhost (`electron/youtube-embed/`), because it only plays inside an http page.
   It answers "not a bot" checks with the same error 150 as videos that can't be embedded, so `YoutubeBlock` tries again
   over IPv4 (`ipv4.ts`) before the song counts as failed
