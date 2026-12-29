@@ -29,16 +29,10 @@ export function createTrail() {
   };
 }
 
-/**
- * Where a list of cards starts for a player who comes back: on the opened card, on the new one if they added it, or
- * on the one that took its place if it's gone.
- */
-export function returnIndex(cards: { id: string; add?: boolean }[], opened: OpenedEntry): number {
+/** Where a list of cards starts for a player who comes back: on the opened card, or on what took its place if it's gone. */
+export function returnIndex(cards: { id: string }[], opened: OpenedEntry): number {
   const index = cards.findIndex((card) => card.id === opened.id);
-  if (index < 0) return opened.index;
-  // New cards go before the "add" cards and push them back.
-  if (cards[index]!.add && index > opened.index) return cards.findIndex((card) => card.add) - 1;
-  return index;
+  return index < 0 ? opened.index : index;
 }
 
 const trail = createTrail();
