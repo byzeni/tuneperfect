@@ -12,6 +12,7 @@ import type { SongFolders } from "../song-folders";
 import type { JsonStores } from "../store";
 import type { createUpdateOutcome } from "../update-outcome";
 import { checkForUpdate, installUpdate } from "../updater";
+import { isSignedIn, signIn, signOut } from "../youtube-account";
 import { os, stream } from "./base";
 
 export interface PlatformDependencies {
@@ -161,6 +162,9 @@ export function platformProcedures({
     youtube: {
       playerUrl: os.youtube.playerUrl.handler(() => youtubePlayerUrl),
       useIpv4: os.youtube.useIpv4.handler(({ input }) => youtubeUseIpv4(input)),
+      isSignedIn: os.youtube.isSignedIn.handler(() => isSignedIn()),
+      signIn: os.youtube.signIn.handler(({ context }) => signIn(context.window)),
+      signOut: os.youtube.signOut.handler(() => signOut()),
     },
     app: {
       songPaths: os.app.songPaths.handler(() => songPaths),

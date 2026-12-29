@@ -507,6 +507,16 @@ const de = {
         notLoggedIn: "Nicht angemeldet",
         clearIndex: "Songindex löschen",
         indexCleared: "Songindex gelöscht.",
+        youtube: {
+          signIn: "Bei YouTube anmelden (optional)",
+          signingIn: "Warte auf das Anmeldefenster",
+          signOut: "Von YouTube abmelden",
+          signedIn: "Bei YouTube angemeldet",
+          failed: "Das hat nicht geklappt. Prüfe deine Verbindung und versuch es noch mal.",
+          optional: "Online-Songs laufen auch ohne Anmeldung bei YouTube.",
+          why: "Wenn YouTube wissen will, dass du kein Bot bist, kann eine Anmeldung helfen. Gesungene Songs können dann in deinem YouTube-Verlauf auftauchen.",
+          history: "Du bist bei YouTube angemeldet. Gesungene Songs können in deinem YouTube-Verlauf auftauchen.",
+        },
       },
       credits: {
         title: "Credits",

@@ -9,10 +9,12 @@ import { t } from "~/lib/i18n";
 import { playSound } from "~/lib/sound";
 import { notify } from "~/lib/toast";
 import { usdbStore } from "~/stores/usdb";
+import { youtubeStore } from "~/stores/youtube";
 
 export default function UsdbSettingsScreen() {
   const navigate = useNavigate();
   const [loggingIn, setLoggingIn] = createSignal(false);
+  const [youtubeBusy, setYoutubeBusy] = createSignal(false);
 
   const onBack = () => {
     playSound("confirm");
@@ -51,6 +53,28 @@ export default function UsdbSettingsScreen() {
     } catch (error) {
       console.error("Failed to log out of USDB:", error);
     }
+  };
+
+  const toggleYoutube = async () => {
+    if (youtubeBusy()) return;
+    setYoutubeBusy(true);
+    try {
+      if (youtubeStore.signedIn()) await youtubeStore.signOut();
+      else if (await youtubeStore.signIn()) {
+        notify({ message: t("settings.sections.usdb.youtube.signedIn"), intent: "success" });
+      }
+      playSound("confirm");
+    } catch (error) {
+      console.error("YouTube account:", error);
+      notify({ message: t("settings.sections.usdb.youtube.failed"), intent: "error" });
+    } finally {
+      setYoutubeBusy(false);
+    }
+  };
+
+  const youtubeLabel = () => {
+    if (youtubeStore.signedIn()) return t("settings.sections.usdb.youtube.signOut");
+    return youtubeBusy() ? t("settings.sections.usdb.youtube.signingIn") : t("settings.sections.usdb.youtube.signIn");
   };
 
   const menuItems = createMemo((): MenuItem[] => {
@@ -98,6 +122,8 @@ export default function UsdbSettingsScreen() {
       });
     }
 
+    items.push({ type: "button", label: youtubeLabel(), action: toggleYoutube });
+
     return items;
   });
 
@@ -128,7 +154,15 @@ export default function UsdbSettingsScreen() {
       }
       footer={<SettingsFooter />}
     >
-      <Menu items={menuItems()} onBack={onBack} />
+      <div class="flex w-full grow flex-col justify-center">
+        <Menu items={menuItems()} onBack={onBack} class="h-min grow-0" />
+        <div class="mx-auto flex max-w-[56cqw] flex-col gap-[0.5cqh] text-center text-base text-balance text-white/60">
+          <Show when={!youtubeStore.signedIn()} fallback={<p>{t("settings.sections.usdb.youtube.history")}</p>}>
+            <p class="font-bold text-white/85">{t("settings.sections.usdb.youtube.optional")}</p>
+            <p>{t("settings.sections.usdb.youtube.why")}</p>
+          </Show>
+        </div>
+      </div>
     </Layout>
   );
 }
