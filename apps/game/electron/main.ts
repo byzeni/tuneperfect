@@ -25,6 +25,7 @@ import { JsonStores } from "./store";
 import { cleanUpAfterTauri, migrateFromTauri } from "./tauri-migration";
 import { createUpdateOutcome } from "./update-outcome";
 import { loadWindowState, saveWindowState } from "./window-state";
+import { createYoutubeIpv4 } from "./youtube-embed/ipv4";
 import { startYoutubeEmbedServer } from "./youtube-embed/server";
 
 /** Set by the dev script; packaged and preview builds load the bundled frontend instead. */
@@ -233,6 +234,7 @@ async function start() {
     songPaths,
     songFolders,
     youtubePlayerUrl: youtubeEmbed?.playerUrl ?? null,
+    youtubeUseIpv4: createYoutubeIpv4(session.defaultSession),
     log: (level, message) => logger.write(level.toUpperCase(), "webview", message),
     reports,
     counts,

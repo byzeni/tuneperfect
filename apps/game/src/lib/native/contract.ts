@@ -115,6 +115,8 @@ export const contract = {
   youtube: {
     /** The loopback page that hosts YouTube embeds, or `null` if its server couldn't start. */
     playerUrl: base.output(type<string | null>()),
+    /** Loads YouTube over IPv4 only, or normally again. Returns whether that changed anything. */
+    useIpv4: base.input(v.boolean()).output(type<boolean>()),
   },
   usdb: {
     login: base.input(v.object({ username: v.string(), password: v.string() })).output(type<boolean>()),

@@ -19,6 +19,7 @@ export interface PlatformDependencies {
   songPaths: string[] | null;
   songFolders: SongFolders;
   youtubePlayerUrl: string | null;
+  youtubeUseIpv4: (on: boolean) => Promise<boolean>;
   log: (level: "warn" | "error", message: string) => void;
   reports: ErrorReports;
   counts: Counts;
@@ -48,6 +49,7 @@ export function platformProcedures({
   songPaths,
   songFolders,
   youtubePlayerUrl,
+  youtubeUseIpv4,
   log,
   reports,
   counts,
@@ -158,6 +160,7 @@ export function platformProcedures({
     },
     youtube: {
       playerUrl: os.youtube.playerUrl.handler(() => youtubePlayerUrl),
+      useIpv4: os.youtube.useIpv4.handler(({ input }) => youtubeUseIpv4(input)),
     },
     app: {
       songPaths: os.app.songPaths.handler(() => songPaths),

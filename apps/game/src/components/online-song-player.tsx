@@ -5,6 +5,7 @@ import { getAudioContext } from "~/lib/audio/context";
 import { type ClassValue, cn } from "~/lib/cn";
 import { OnlineTiming } from "~/lib/media/online-timing";
 import { PlaybackClock } from "~/lib/media/playback-clock";
+import { YoutubeBlock } from "~/lib/media/youtube-block";
 import { native } from "~/lib/native/client";
 import { report } from "~/lib/report";
 import { createRefContent } from "~/lib/utils/ref";
@@ -18,7 +19,20 @@ interface OnlineSongPlayerProps {
   class?: ClassValue;
   onCanPlayThrough?: () => void;
   onEnded?: () => void;
-  onError?: () => void;
+  /** `blocked`: YouTube probably refuses the connection, not just this song. */
+  onError?: (blocked: boolean) => void;
+}
+
+/** For all songs: what one learns about the connection helps the next. */
+const youtubeBlock = new YoutubeBlock((on) => native.youtube.useIpv4(on));
+
+class YoutubeError extends Error {
+  constructor(
+    readonly code: number,
+    videoId: string,
+  ) {
+    super(`YouTube player error ${code} for video ${videoId}`);
+  }
 }
 
 interface HostMessage {
@@ -47,8 +61,11 @@ class RemoteYTPlayer {
   state: number | null = null;
   destroyed = false;
   playing = false;
+  /** Whether it ever really played. */
+  played = false;
 
   onEnded?: () => void;
+  onPlayed?: () => void;
 
   private failureHandler?: (code: number) => void;
   private pendingFailure: number | null = null;
@@ -168,7 +185,7 @@ class RemoteYTPlayer {
               player.reportFailure(data.code as number);
             } else {
               cleanup();
-              reject(new Error(`YouTube player error ${String(data.code)} for video ${videoId}`));
+              reject(new YoutubeError(data.code as number, videoId));
             }
             break;
           }
@@ -182,6 +199,10 @@ class RemoteYTPlayer {
             if (player) {
               player.applyUpdate(data);
               player.state = (data.state as number) ?? null;
+              if (player.state === YT_PLAYING && !player.played) {
+                player.played = true;
+                player.onPlayed?.();
+              }
               // YT.PlayerState.ENDED === 0
               if (player.state === 0) player.playing = false;
               // Starting from the time sampled just above, where YouTube began advancing.
@@ -248,6 +269,8 @@ export default function OnlineSongPlayer(props: OnlineSongPlayerProps) {
   let hasSeparateVideo = false;
 
   let duration = 0;
+  /** Where to start, and the position for as long as no player is ready. */
+  let position = 0;
   const timing = new OnlineTiming(() => getAudioContext().outputLatency);
 
   const [ready, setReady] = createSignal(false);
@@ -324,13 +347,15 @@ export default function OnlineSongPlayer(props: OnlineSongPlayerProps) {
       props.onEnded?.();
     };
 
+    player.onPlayed = () => youtubeBlock.played();
+
     // Surface late failures the same way local songs surface media errors.
     // oxlint-disable-next-line solid/reactivity
     player.onFailure = (code) => {
-      console.error(`YouTube playback failed with error ${code}`);
-      report("youtube.play", { name: `YouTubeError ${code}` });
+      // Only the first one counts: it may already be loading again.
+      player.onFailure = undefined;
       videoPlayer?.pause();
-      props.onError?.();
+      void handleFailure(code, { name: `YouTubeError ${code}` }, signal, !player.played);
     };
 
     // The muted video track failing shouldn't kill the round while audio still plays.
@@ -341,27 +366,57 @@ export default function OnlineSongPlayer(props: OnlineSongPlayerProps) {
     }
 
     duration = player.duration;
+    if (position > 0) {
+      player.seekTo(position);
+      videoPlayer?.seekTo(position);
+    }
     setReady(true);
     props.onCanPlayThrough?.();
   };
 
-  onSettled(() => {
-    // The players are made once, for the videos the component was mounted with.
+  /** Loads the song, and once more if YouTube may only refuse this connection. The round waits: its clock stands still. */
+  const open = async (signal: AbortSignal) => {
+    // The players are made for the videos the component was mounted with.
     const audioId = untrack(() => props.audioYoutubeId);
     const videoId = untrack(() => props.videoYoutubeId) ?? null;
+    try {
+      await initialize(audioId, videoId, signal);
+    } catch (error) {
+      await handleFailure(error instanceof YoutubeError ? error.code : undefined, error, signal, true);
+    }
+  };
+
+  const handleFailure = async (code: number | undefined, error: unknown, signal: AbortSignal, mayRetry: boolean) => {
+    if (signal.aborted) return;
+    const again = mayRetry && (await youtubeBlock.retry(code));
+    if (signal.aborted) return;
+
+    // Not half set up: a player that did start goes too.
+    if (audioPlayer && untrack(ready)) position = audioPlayer.currentTime();
+    destroyPlayers();
+    containerRef.replaceChildren();
+    setReady(false);
+    if (again) {
+      console.warn(`YouTube refused to play (error ${code}), trying again over IPv4`);
+      await open(signal);
+      return;
+    }
+
+    if (code === undefined) console.error("Failed to initialize YouTube player:", error);
+    else console.error(`YouTube playback failed with error ${code}`);
+    report("youtube.play", code === undefined ? error : { name: `YouTubeError ${code}` });
+    const songId = untrack(() => props.audioYoutubeId ?? props.videoYoutubeId) ?? "";
+    const blocked = youtubeBlock.failed(songId, code);
+    untrack(() => props.onError?.(blocked));
+  };
+
+  onSettled(() => {
     const controller = new AbortController();
 
-    if (!audioId && !videoId) {
-      props.onError?.();
+    if (untrack(() => !props.audioYoutubeId && !props.videoYoutubeId)) {
+      props.onError?.(false);
     } else {
-      initialize(audioId, videoId, controller.signal).catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-        console.error("Failed to initialize YouTube player:", error);
-        report("youtube.play", error);
-        // Not half set up: a player that did start goes too.
-        destroyPlayers();
-        props.onError?.();
-      });
+      void open(controller.signal);
     }
 
     return () => {
@@ -405,7 +460,7 @@ export default function OnlineSongPlayer(props: OnlineSongPlayerProps) {
   createRefContent(
     () => props.ref,
     () => ({
-      getCurrentTime: () => (audioPlayer ? timing.toSong(audioPlayer.currentTime()) : 0),
+      getCurrentTime: () => timing.toSong(audioPlayer && ready() ? audioPlayer.currentTime() : position),
       getDuration: () => {
         if (audioPlayer && ready()) {
           return audioPlayer.duration || duration;
@@ -413,8 +468,8 @@ export default function OnlineSongPlayer(props: OnlineSongPlayerProps) {
         return duration;
       },
       setCurrentTime: (time: number) => {
+        position = timing.toVideo(time);
         if (audioPlayer && ready()) {
-          const position = timing.toVideo(time);
           audioPlayer.seekTo(position);
           videoPlayer?.seekTo(position);
         }
