@@ -161,7 +161,9 @@ export default function UsdbSettingsScreen() {
     >
       <div class="flex w-full grow flex-col justify-center gap-[3cqh]">
         <Menu items={menuItems()} onBack={onBack} class="h-min grow-0" />
-        <p class="mx-auto max-w-[64cqw] text-center text-base text-white/60">{t("settings.sections.usdb.youtube.why")}</p>
+        <p class="mx-auto max-w-[64cqw] text-center text-base text-white/60">
+          {t("settings.sections.usdb.youtube.why")}
+        </p>
       </div>
     </Layout>
   );
