@@ -20,7 +20,7 @@ function PrivacyPolicyComponent() {
       <div class="mb-14 flex flex-col items-start gap-4">
         <Tag>Legal</Tag>
         <h1 class="text-4xl font-bold md:text-6xl">Privacy Policy</h1>
-        <p class="text-white/50">Last updated: December 28th, 2026</p>
+        <p class="text-white/50">Last updated: December 29th, 2026</p>
       </div>
 
       <div class="space-y-12 leading-relaxed text-white/75">
