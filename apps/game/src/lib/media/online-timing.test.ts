@@ -29,3 +29,14 @@ it("keeps one latency while playing, and only reads it again when playback start
 it("says how long a paused video takes to be heard again", () => {
   expect(new OnlineTiming(() => 0.28).resumeDelay()).toBeCloseTo(0.3);
 });
+
+it("keeps the last latency when the sound device is asleep after a pause", () => {
+  let latency = 0.28;
+  const timing = new OnlineTiming(() => latency);
+  timing.refresh();
+  expect(timing.toSong(0)).toBeCloseTo(0.322);
+  latency = 0;
+  timing.refresh();
+  expect(timing.toSong(0)).toBeCloseTo(0.322);
+  expect(timing.resumeDelay()).toBeCloseTo(0.3);
+});

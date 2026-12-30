@@ -15,6 +15,7 @@ const PLAYER_DELAY_S = 0.02;
 export class OnlineTiming {
   private latency = 0;
   private playing = false;
+  private lastKnown = 0;
 
   /** `outputLatency`: Web Audio's right now, in s. 0 until it has played something. */
   constructor(private readonly outputLatency: () => number) {}
@@ -22,18 +23,24 @@ export class OnlineTiming {
   /** Reads the latency again, when playback starts: in between, a small change would make the notes jump. */
   refresh() {
     this.playing = true;
-    this.latency = 0;
+    this.latency = this.readLatency();
+  }
+
+  /** 0 also while the sound device wakes up, after a pause: it's as late as before then. */
+  private readLatency(): number {
+    this.lastKnown = this.outputLatency() || this.lastKnown;
+    return this.lastKnown;
   }
 
   /** How long a paused video takes to go on, in s: YouTube's position counts what's heard. */
   resumeDelay(): number {
-    return this.outputLatency() + PLAYER_DELAY_S;
+    return this.readLatency() + PLAYER_DELAY_S;
   }
 
   private lead() {
     // Before the first time, it's still settling.
-    if (!this.playing) return this.outputLatency() + FILE_DELAY_S;
-    this.latency ||= this.outputLatency();
+    if (!this.playing) return this.readLatency() + FILE_DELAY_S;
+    this.latency ||= this.readLatency();
     return this.latency + FILE_DELAY_S;
   }
 
