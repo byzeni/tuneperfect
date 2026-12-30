@@ -11,10 +11,9 @@ export const mediaStartMs = (song: Song) => Math.max(0, (isLocalSong(song) && so
 
 /**
  * How long the notes move before the media starts, in ms, for the first note of the sung `voices` to come up in
- * time. Usually 0: the song has an intro. Also 0 for online songs: YouTube takes its own time to start.
+ * time. Usually 0: the song has an intro.
  */
 export function countInMs(song: Song, voices: readonly number[]): number {
-  if (!isLocalSong(song)) return 0;
   const start = mediaStartMs(song);
   let first = Infinity;
   /** Lines from before a `#START` in the middle of the song mustn't come up again. */
@@ -47,20 +46,29 @@ export class CountInClock {
     this.#left = countInMs(song, voices);
   }
 
-  /** Whether the media still waits. */
+  /** Whether the song is still counted in. */
   get running(): boolean {
     return this.#left > 0;
   }
 
+  /**
+   * Whether the media has to be asked to play now, when it only moves `delayMs` later (YouTube). It then does right
+   * when the count-in is over.
+   */
+  mediaDue(delayMs: number): boolean {
+    return this.#left <= delayMs;
+  }
+
   /** The position at `now`, a frame's time, with the media at `mediaMs`. */
   frame(now: number, mediaMs: number): number {
+    // Until it has got to its start, the media reports 0. An online song's starts a little later than that.
+    const position = Math.max(this.startMs, mediaMs);
     if (this.#left > 0) {
       this.#left -= Math.min(now - (this.#lastFrame ?? now), MAX_STEP_MS);
       this.#lastFrame = now;
-      if (this.#left > 0) return this.startMs - this.#left;
+      if (this.#left > 0) return position - this.#left;
     }
-    // Until it has got to its start, the media reports 0.
-    return Math.max(this.startMs, mediaMs);
+    return position;
   }
 
   /** The frames stop: the time until the next one doesn't count. */

@@ -282,7 +282,7 @@ export function createGame(options: Accessor<CreateGameOptions>) {
 
       const now = performance.now();
       const time = countIn.frame(now, playerRef.getCurrentTime() * 1000);
-      if (!countIn.running) setCountingIn(false);
+      if (countIn.mediaDue(playerRef.getStartDelay?.() ?? 0)) setCountingIn(false);
       // What's playing reaches the ears `outputLatency` ms late (e.g. Bluetooth or a TV's audio), so
       // notes, lyrics and scoring follow the moment that's heard, like the calibration preview does.
       const songMs = time - settingsStore.general().outputLatency;
@@ -341,6 +341,8 @@ export function createGame(options: Accessor<CreateGameOptions>) {
     GameProvider: Provider,
     finish,
     result,
+    /** Whether the song is still counted in, also while that's paused. */
+    countingIn,
     /** Whether the song's media plays: not while it's counted in. */
     mediaPlaying: () => playing() && !countingIn(),
     ...values,
