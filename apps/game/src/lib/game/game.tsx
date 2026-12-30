@@ -341,6 +341,8 @@ export function createGame(options: Accessor<CreateGameOptions>) {
     GameProvider: Provider,
     finish,
     result,
+    /** Whether the song is still counted in, also while that's paused. */
+    countingIn,
     /** Whether the song's media plays: not while it's counted in. */
     mediaPlaying: () => playing() && !countingIn(),
     ...values,

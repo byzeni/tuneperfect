@@ -71,6 +71,7 @@ export default function GameScreen() {
     pause,
     resume,
     playing,
+    countingIn,
     mediaPlaying,
     started,
     skip,
@@ -265,7 +266,8 @@ export default function GameScreen() {
                       onCanPlayThrough={() => setCanPlayThrough(true)}
                       ref={setSongPlayerRef}
                       playing={mediaPlaying()}
-                      class="h-full w-full"
+                      // YouTube shows its play button while it waits. Its rules don't allow covering the player.
+                      class={cn("h-full w-full", { invisible: countingIn() })}
                       audioYoutubeId={usdbAudioYoutubeId()}
                       videoYoutubeId={usdbVideoYoutubeId()}
                       onEnded={handleEnded}
