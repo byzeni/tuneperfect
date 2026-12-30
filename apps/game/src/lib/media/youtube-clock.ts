@@ -67,11 +67,8 @@ export class YoutubeClock {
   /** The player's state changed, at `time`. */
   change(state: number | null, time: number | undefined) {
     this.reported = state;
-    if (state === YT_PLAYING) {
-      this.resuming = undefined;
-      // Not while preloading: that report can come after going back to the start.
-      if (this.wanted) this.seeked = false;
-    }
+    // Not while preloading: that report can come after going back to the start.
+    if (state === YT_PLAYING && this.wanted) this.seeked = false;
     // Before the clock starts: from where YouTube began advancing.
     if (time !== undefined) this.sample(time);
     this.sync();
@@ -84,12 +81,16 @@ export class YoutubeClock {
   }
 
   private expire() {
-    if (this.resuming && this.now() > this.resuming.until) this.resuming = undefined;
+    if (!this.resuming) return;
+    const now = this.now();
+    // Sometimes it says it's playing before the first sound is heard: the video doesn't move until then.
+    const confirmed = this.reported === YT_PLAYING && now >= this.resuming.from;
+    if (confirmed || now > this.resuming.until) this.resuming = undefined;
   }
 
   private sync() {
     this.expire();
-    const moving = this.reported === YT_PLAYING || (!!this.resuming && this.now() >= this.resuming.from);
+    const moving = this.resuming ? this.now() >= this.resuming.from : this.reported === YT_PLAYING;
     this.clock.setRunning(this.wanted && moving);
   }
 }

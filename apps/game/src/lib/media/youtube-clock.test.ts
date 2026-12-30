@@ -57,6 +57,23 @@ describe("YoutubeClock", () => {
     expect(Math.max(...steps(positions))).toBeLessThan(0.013);
   });
 
+  it("waits for the first sound also when YouTube says it's playing before that", () => {
+    const { clock, frames } = setup(0.28);
+    clock.change(YT_PAUSED, 0);
+    clock.seek(0);
+    clock.play();
+    const positions = frames(80);
+    clock.change(YT_PLAYING, 0);
+    positions.push(...frames(190));
+    expect(positions.at(-1)).toBe(0);
+
+    positions.push(...frames(100));
+    expect(positions.at(-1)).toBeCloseTo(0.09);
+    clock.sample(0.09);
+    positions.push(...frames(500));
+    expect(Math.max(...steps(positions))).toBeLessThan(0.013);
+  });
+
   it("waits for the first sound also when preloading was reported late", () => {
     const { clock, frames } = setup(0.28);
     clock.seek(0);
