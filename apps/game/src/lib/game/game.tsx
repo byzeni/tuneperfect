@@ -226,8 +226,8 @@ export function createGame(options: Accessor<CreateGameOptions>) {
 
     // A silent singer scores zero. Only a playback failure should leave the round without scores.
     setScores(() => players.map(() => ({ ...ZERO_SCORE })));
-    // Already there when it starts, with its picture showing.
-    if (countInLeft > 0 && startMs > 0) options().songPlayerRef?.setCurrentTime(startMs / 1000);
+    // Already there when it starts, and showing the picture it starts with (a video gap moves that, too).
+    if (countInLeft > 0) options().songPlayerRef?.setCurrentTime(startMs / 1000);
     setStarted(true);
     setPlaying(true);
     return true;

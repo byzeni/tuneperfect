@@ -405,6 +405,48 @@ describe("PlaybackController with a video", () => {
     expect(video.muted).toBe(true);
   });
 
+  // Like a count-in: put in place first, played later.
+  it.each([
+    { name: "no gap", start: 0, videoGap: 0, picture: 0, due: 0 },
+    { name: "a video that's ahead", start: 0, videoGap: 7600, picture: 7.6, due: 0 },
+    { name: "a start and a video that's ahead", start: 63_000, videoGap: 2000, picture: 65, due: 0 },
+    { name: "a start and a video that's behind", start: 63_000, videoGap: -700, picture: 62.3, due: 0 },
+    { name: "a video that only begins later", start: 0, videoGap: -700, picture: 0, due: 700 },
+    { name: "a video that begins later than the start", start: 5000, videoGap: -8500, picture: 0, due: 3500 },
+  ])("waits at the start and plays from there: $name", async ({ start, videoGap, picture, due }) => {
+    const { audio, video, controller, show } = setup();
+    show(fakeSong({ videoUrl: "v.mp4", start, videoGap }));
+    audio.emit("canplaythrough");
+    video.emit("canplaythrough");
+    controller.seek(start / 1000);
+    await vi.advanceTimersByTimeAsync(3000);
+
+    expect(audio.play).not.toHaveBeenCalled();
+    expect(audio.currentTime).toBe(start / 1000);
+    expect(video.currentTime).toBeCloseTo(picture);
+
+    controller.setPlaying(true);
+    await settle();
+    expect(audio.currentTime).toBe(start / 1000);
+    expect(audio.play).toHaveBeenCalledTimes(1);
+    expect(video.currentTime).toBeCloseTo(picture);
+    expect(video.play).toHaveBeenCalledTimes(due === 0 ? 1 : 0);
+    await vi.advanceTimersByTimeAsync(due);
+    expect(video.play).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits at the start of a song that only has a video", async () => {
+    const { video, controller, show } = setup();
+    show(fakeSong({ audioUrl: null, videoUrl: "v.mp4", start: 63_000 }));
+    video.emit("canplaythrough");
+    controller.seek(63);
+    controller.setPlaying(true);
+    await settle();
+
+    expect(video.currentTime).toBe(63);
+    expect(video.play).toHaveBeenCalledTimes(1);
+  });
+
   it("starts a video that begins later once it's due", async () => {
     const { audio, video, controller, show } = setup();
     show(fakeSong({ videoUrl: "v.mp4", videoGap: -2000 }));

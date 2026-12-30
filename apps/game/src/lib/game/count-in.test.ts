@@ -38,7 +38,18 @@ describe("countInMs", () => {
     const voices = [voice([note(32, 4)], [note(40, 4)])];
     expect(countInMs(local({ start: 10_000, voices }), [0])).toBe(1000);
     // It starts in the middle of a line.
-    expect(countInMs(local({ start: 10_000, voices: [voice([note(38, 1), note(40, 4)])] }), [0])).toBe(0);
+    expect(countInMs(local({ start: 10_000, voices: [voice([note(30, 4), note(40, 4)])] }), [0])).toBe(0);
+  });
+
+  it("counts in a start that's rounded to just after its first note", () => {
+    const voices = [voice([note(0, 4)])];
+    expect(countInMs(local({ gap: 62_950, start: 63_000, voices }), [0])).toBe(3000);
+    expect(countInMs(local({ gap: 62_000, start: 63_000, voices }), [0])).toBe(0);
+  });
+
+  it("copes with notes before the file's start", () => {
+    expect(countInMs(local({ gap: -200, voices: [voice([note(0, 4)])] }), [0])).toBe(3000);
+    expect(countInMs(local({ gap: -5000, voices: [voice([note(0, 4)], [note(40, 4)])] }), [0])).toBe(0);
   });
 
   it("counts from the file's start when a medley would start before it", () => {
