@@ -4,9 +4,9 @@ import type { SongPlayerRef } from "~/components/song-player";
 import { getAudioContext } from "~/lib/audio/context";
 import { type ClassValue, cn } from "~/lib/cn";
 import { OnlineTiming } from "~/lib/media/online-timing";
-import { PlaybackClock } from "~/lib/media/playback-clock";
-import { preload, type PreloadablePlayer, YT_PLAYING } from "~/lib/media/preload";
+import { preload, type PreloadablePlayer } from "~/lib/media/preload";
 import { YoutubeBlock } from "~/lib/media/youtube-block";
+import { YoutubeClock, YT_PLAYING } from "~/lib/media/youtube-clock";
 import { native } from "~/lib/native/client";
 import { report } from "~/lib/report";
 import { createRefContent } from "~/lib/utils/ref";
@@ -56,9 +56,7 @@ class RemoteYTPlayer implements PreloadablePlayer {
 
   /** Latest values pushed by the host page. */
   duration = 0;
-  state: number | null = null;
   destroyed = false;
-  playing = false;
   /** Whether it ever really played. */
   played = false;
 
@@ -85,9 +83,8 @@ class RemoteYTPlayer implements PreloadablePlayer {
   }
 
   reportFailure(code: number) {
-    this.playing = false;
+    this.clock.pause();
     this.failWaiting();
-    this.syncClock();
     if (this.failureHandler) {
       this.failureHandler(code);
     } else {
@@ -113,16 +110,11 @@ class RemoteYTPlayer implements PreloadablePlayer {
     for (const waiter of this.waiting) waiter.settle("failed");
   }
 
-  changeState(state: number | null) {
-    this.state = state;
+  private clock = new YoutubeClock();
+
+  changeState(state: number | null, time: number | undefined) {
+    this.clock.change(state, time);
     for (const waiter of this.waiting) if (waiter.state === state) waiter.settle("reached");
-  }
-
-  private clock = new PlaybackClock();
-
-  /** The clock runs while the app wants playback and YouTube reports it's really playing. */
-  syncClock() {
-    this.clock.setRunning(this.playing && this.state === YT_PLAYING);
   }
 
   /** Interpolated playback position, smooth between the host's ~4Hz updates. */
@@ -130,8 +122,11 @@ class RemoteYTPlayer implements PreloadablePlayer {
     return this.clock.position();
   }
 
-  applyUpdate(data: HostMessage) {
-    if (typeof data.time === "number") this.clock.sample(data.time);
+  sample(time: number) {
+    this.clock.sample(time);
+  }
+
+  updateDuration(data: HostMessage) {
     if (typeof data.duration === "number" && data.duration > 0) {
       this.duration = data.duration;
     }
@@ -213,25 +208,23 @@ class RemoteYTPlayer implements PreloadablePlayer {
             break;
           }
           case "time": {
-            if (player) {
-              player.applyUpdate(data);
-            }
+            player?.updateDuration(data);
+            if (typeof data.time === "number") player?.sample(data.time);
             break;
           }
           case "state": {
-            if (player) {
-              player.applyUpdate(data);
-              player.changeState((data.state as number) ?? null);
-              if (player.state === YT_PLAYING && !player.played) {
-                player.played = true;
-                player.onPlayed?.();
-              }
-              // YT.PlayerState.ENDED === 0
-              if (player.state === 0) player.playing = false;
-              // Starting from the time sampled just above, where YouTube began advancing.
-              player.syncClock();
-              if (player.state === 0) player.onEnded?.();
+            if (!player) break;
+            const state = (data.state as number) ?? null;
+            player.updateDuration(data);
+            // Before the clock: the round may read it from here on.
+            if (state === 0) player.stop();
+            player.changeState(state, typeof data.time === "number" ? data.time : undefined);
+            if (state === YT_PLAYING && !player.played) {
+              player.played = true;
+              player.onPlayed?.();
             }
+            // YT.PlayerState.ENDED === 0
+            if (state === 0) player.onEnded?.();
             break;
           }
         }
@@ -262,16 +255,17 @@ class RemoteYTPlayer implements PreloadablePlayer {
   }
 
   play() {
-    // The clock waits for YouTube to report playing (see `syncClock`).
-    this.playing = true;
-    this.syncClock();
+    this.clock.play();
     this.send({ type: "play" });
   }
 
+  /** The video ended by itself. */
+  stop() {
+    this.clock.pause();
+  }
+
   pause() {
-    // Freezes at the interpolated position; the last raw sample can be ~250ms stale.
-    this.playing = false;
-    this.syncClock();
+    this.clock.pause();
     this.send({ type: "pause" });
   }
 
@@ -288,8 +282,7 @@ class RemoteYTPlayer implements PreloadablePlayer {
     this.send({ type: "destroy" });
     this.destroyed = true;
     this.failWaiting();
-    this.playing = false;
-    this.syncClock();
+    this.clock.pause();
     window.removeEventListener("message", this.onMessage);
     this.frame.remove();
   }

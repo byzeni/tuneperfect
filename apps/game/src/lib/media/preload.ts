@@ -1,6 +1,4 @@
-/** `YT.PlayerState`: really advancing, not just asked to. */
-export const YT_PLAYING = 1;
-export const YT_PAUSED = 2;
+import { YT_PAUSED, YT_PLAYING } from "./youtube-clock";
 
 /** Longer than YouTube usually takes to start. After this the song goes on without: it then starts with a delay. */
 const START_TIMEOUT_MS = 5000;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { preload, type PreloadablePlayer, YT_PAUSED, YT_PLAYING } from "./preload";
+import { preload, type PreloadablePlayer } from "./preload";
+import { YT_PAUSED, YT_PLAYING } from "./youtube-clock";
 
 function setup(outcomes: Partial<Record<number, "reached" | "failed" | "timeout">> = {}) {
   const calls: string[] = [];
