@@ -231,7 +231,8 @@ export class PlaybackController {
       this.update();
     } else if (this.source.audioUrl) {
       this.audio.currentTime = time;
-      if (video) this.video.currentTime = time + this.videoOffset();
+      // Before 0 for a video that only starts later: it waits at its first picture.
+      if (video) this.video.currentTime = Math.max(0, time + this.videoOffset());
     } else if (video) {
       this.video.currentTime = time;
     }

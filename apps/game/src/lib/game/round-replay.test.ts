@@ -1,8 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { Song } from "~/lib/ultrastar/song";
 import { getMaxScore, getRoundTotalScore, MAX_POSSIBLE_SCORE } from "~/lib/utils/score";
 import { createTestRound, silent, singsVoice, type TestSinger, totalOf } from "~/test/round";
 import { duetSong, golden, note, practiceSong, song, songEndMs, voice } from "~/test/songs";
+
+import { countInMs } from "./count-in";
 
 /** Whole rounds through the real scoring, sung by scripted singers. */
 
@@ -48,6 +51,33 @@ describe("round replay", () => {
       perfectPhrases: 3,
       phrasesTotal: 3,
     });
+  });
+
+  it.each([
+    { name: "a wired mic", singer: {}, outputLatencyMs: 0 },
+    { name: "a slow mic", singer: { delay: 180 }, outputLatencyMs: 0 },
+    { name: "a phone", singer: { mic: "phone" as const }, outputLatencyMs: 0 },
+    { name: "Bluetooth speakers", singer: { delay: 40 }, outputLatencyMs: 250 },
+  ])("scores the very first note of a song that's counted in: $name", async ({ singer, outputLatencyMs }) => {
+    const abrupt = {
+      ...song({ voices: [voice([note(0, 4, 60), note(4, 4, 62)], [golden(12, 4, 64)])] }),
+      audioUrl: "song.mp3",
+      start: null,
+    } as Song;
+    const lead = countInMs(abrupt, [0]);
+    expect(lead).toBe(3000);
+
+    const round = createTestRound({
+      song: abrupt,
+      singers: [{ sings: singsVoice(abrupt), ...singer }],
+      outputLatencyMs,
+    });
+    await round.start(-lead);
+    round.play(songEndMs(abrupt));
+    const result = await round.finish();
+
+    expect(result!.scores[0]).toEqual(getMaxScore(abrupt.voices[0]!));
+    expect(result!.stats[0]).toMatchObject({ notesHit: 3, notesTotal: 3, maxCombo: 3, perfectPhrases: 2 });
   });
 
   it("gives a silent singer nothing but still finishes the round", async () => {

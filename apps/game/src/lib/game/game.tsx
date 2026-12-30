@@ -22,6 +22,7 @@ import type { Song } from "~/lib/ultrastar/song";
 import { roundStore, type Score } from "~/stores/round";
 import { settingsStore } from "~/stores/settings";
 
+import { CountInClock } from "./count-in";
 import { GameContext, type GameContextValue, type PlayerPresentation } from "./game-context";
 import { createLivePitch, createSimulatedLivePitch } from "./live-pitch";
 import type { NoteEvent } from "./player-context";
@@ -184,6 +185,15 @@ export function createGame(options: Accessor<CreateGameOptions>) {
     };
   };
 
+  // A song that starts right on its first line: the notes and lyrics come up before the media plays.
+  const countIn =
+    roundSong &&
+    new CountInClock(
+      roundSong,
+      players.flatMap((player) => (player ? [player.voice] : [])),
+    );
+  const [countingIn, setCountingIn] = createSignal(!!countIn?.running);
+
   const start = async () => {
     if (!session) throw new Error("No song provided");
     const wired = round.simulatedAccuracy === undefined && session.sources.native.length > 0;
@@ -200,6 +210,8 @@ export function createGame(options: Accessor<CreateGameOptions>) {
 
     // A silent singer scores zero. Only a playback failure should leave the round without scores.
     setScores(() => players.map(() => ({ ...ZERO_SCORE })));
+    // Already there when it starts, and showing the picture it starts with (a video gap moves that, too).
+    if (countIn?.running) options().songPlayerRef?.setCurrentTime(countIn.startMs / 1000);
     setStarted(true);
     setPlaying(true);
     return true;
@@ -226,6 +238,7 @@ export function createGame(options: Accessor<CreateGameOptions>) {
 
   const pause = () => {
     skipWanted = false;
+    countIn?.pause();
     if (session?.pause()) pauseFrames();
     setPlaying(false);
   };
@@ -255,6 +268,7 @@ export function createGame(options: Accessor<CreateGameOptions>) {
     playerRef.setCurrentTime(target);
   };
   const skip = () => {
+    if (countIn?.running) return;
     skipWanted = true;
     trySkip();
   };
@@ -264,18 +278,20 @@ export function createGame(options: Accessor<CreateGameOptions>) {
     () => {
       recordFrame();
       const playerRef = options().songPlayerRef;
-      if (!playerRef || !session) return;
+      if (!playerRef || !session || !countIn) return;
 
-      const time = playerRef.getCurrentTime();
+      const now = performance.now();
+      const time = countIn.frame(now, playerRef.getCurrentTime() * 1000);
+      if (!countIn.running) setCountingIn(false);
       // What's playing reaches the ears `outputLatency` ms late (e.g. Bluetooth or a TV's audio), so
       // notes, lyrics and scoring follow the moment that's heard, like the calibration preview does.
-      const songMs = time * 1000 - settingsStore.general().outputLatency;
+      const songMs = time - settingsStore.general().outputLatency;
       recordClock(songMs);
-      session.tick({ perfMs: performance.now(), songMs });
+      session.tick({ perfMs: now, songMs });
       if (skipWanted) trySkip();
       setMs(session.ms);
       setBeat(session.beat);
-      setCurrentTime(time);
+      setCurrentTime(time / 1000);
       setDuration(playerRef.getDuration());
     },
     () => started() && playing(),
@@ -325,6 +341,8 @@ export function createGame(options: Accessor<CreateGameOptions>) {
     GameProvider: Provider,
     finish,
     result,
+    /** Whether the song's media plays: not while it's counted in. */
+    mediaPlaying: () => playing() && !countingIn(),
     ...values,
   };
 }
