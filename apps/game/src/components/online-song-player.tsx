@@ -5,6 +5,7 @@ import { getAudioContext } from "~/lib/audio/context";
 import { type ClassValue, cn } from "~/lib/cn";
 import { OnlineTiming } from "~/lib/media/online-timing";
 import { PlaybackClock } from "~/lib/media/playback-clock";
+import { preload, type PreloadablePlayer, YT_PLAYING } from "~/lib/media/preload";
 import { YoutubeBlock } from "~/lib/media/youtube-block";
 import { native } from "~/lib/native/client";
 import { report } from "~/lib/report";
@@ -40,9 +41,6 @@ interface HostMessage {
   [key: string]: unknown;
 }
 
-/** `YT.PlayerState.PLAYING`: the video is actually advancing, not just asked to. */
-const YT_PLAYING = 1;
-
 /**
  * Remote-controls a YouTube embed that lives inside an HTTP-hosted child frame.
  *
@@ -51,7 +49,7 @@ const YT_PLAYING = 1;
  * Hosting the embed on a loopback page (`electron/youtube-embed`) gives it an HTTP parent,
  * at the cost of every command crossing a postMessage boundary.
  */
-class RemoteYTPlayer {
+class RemoteYTPlayer implements PreloadablePlayer {
   private frame: HTMLIFrameElement;
   private origin: string;
   private onMessage: (event: MessageEvent) => void;
@@ -69,6 +67,7 @@ class RemoteYTPlayer {
 
   private failureHandler?: (code: number) => void;
   private pendingFailure: number | null = null;
+  private waiting = new Set<{ state: number; settle: (outcome: "reached" | "failed") => void }>();
 
   /**
    * Fired when the player fails after it was ready (removed, region-blocked, embed disabled).
@@ -87,12 +86,36 @@ class RemoteYTPlayer {
 
   reportFailure(code: number) {
     this.playing = false;
+    this.failWaiting();
     this.syncClock();
     if (this.failureHandler) {
       this.failureHandler(code);
     } else {
       this.pendingFailure = code;
     }
+  }
+
+  waitFor(state: number, timeoutMs: number): Promise<"reached" | "failed" | "timeout"> {
+    if (this.destroyed || this.pendingFailure !== null) return Promise.resolve("failed");
+    return new Promise((resolve) => {
+      const settle = (outcome: "reached" | "failed" | "timeout") => {
+        clearTimeout(timer);
+        this.waiting.delete(waiter);
+        resolve(outcome);
+      };
+      const waiter = { state, settle };
+      const timer = setTimeout(() => settle("timeout"), timeoutMs);
+      this.waiting.add(waiter);
+    });
+  }
+
+  private failWaiting() {
+    for (const waiter of this.waiting) waiter.settle("failed");
+  }
+
+  changeState(state: number | null) {
+    this.state = state;
+    for (const waiter of this.waiting) if (waiter.state === state) waiter.settle("reached");
   }
 
   private clock = new PlaybackClock();
@@ -198,7 +221,7 @@ class RemoteYTPlayer {
           case "state": {
             if (player) {
               player.applyUpdate(data);
-              player.state = (data.state as number) ?? null;
+              player.changeState((data.state as number) ?? null);
               if (player.state === YT_PLAYING && !player.played) {
                 player.played = true;
                 player.onPlayed?.();
@@ -229,6 +252,15 @@ class RemoteYTPlayer {
     this.frame.contentWindow?.postMessage({ source: "tp-host", ...message }, this.origin);
   }
 
+  /** The song's clock stays where it is: nothing asked for playback yet. */
+  warmUp() {
+    this.send({ type: "play" });
+  }
+
+  setMuted(muted: boolean) {
+    this.send({ type: muted ? "mute" : "unmute" });
+  }
+
   play() {
     // The clock waits for YouTube to report playing (see `syncClock`).
     this.playing = true;
@@ -255,6 +287,7 @@ class RemoteYTPlayer {
   destroy() {
     this.send({ type: "destroy" });
     this.destroyed = true;
+    this.failWaiting();
     this.playing = false;
     this.syncClock();
     window.removeEventListener("message", this.onMessage);
@@ -370,10 +403,13 @@ export default function OnlineSongPlayer(props: OnlineSongPlayerProps) {
     }
 
     duration = player.duration;
-    if (position > 0) {
-      player.seekTo(position);
-      videoPlayer?.seekTo(position);
-    }
+    // While the song's title shows. A failure goes through `onFailure`, a failed video track is left out.
+    const [loaded] = await Promise.all([
+      preload(player, { position, audible: true }),
+      videoPlayer && preload(videoPlayer, { position, audible: false }),
+    ]);
+    signal.throwIfAborted();
+    if (!loaded) return;
     setReady(true);
     props.onCanPlayThrough?.();
   };
@@ -473,7 +509,8 @@ export default function OnlineSongPlayer(props: OnlineSongPlayerProps) {
       },
       setCurrentTime: (time: number) => {
         position = timing.toVideo(time);
-        if (audioPlayer && ready()) {
+        // It's there already at the start of a round. YouTube would load again.
+        if (audioPlayer && ready() && Math.abs(audioPlayer.currentTime() - position) > 0.01) {
           audioPlayer.seekTo(position);
           videoPlayer?.seekTo(position);
         }

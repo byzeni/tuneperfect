@@ -58,8 +58,8 @@ describe("countInMs", () => {
     expect(countInMs(early, [0])).toBe(2000);
   });
 
-  it("leaves online songs alone", () => {
-    expect(countInMs(song({ voices: [voice([note(0, 4)])] }), [0])).toBe(0);
+  it("counts in online songs, too", () => {
+    expect(countInMs(song({ gap: 1000, voices: [voice([note(0, 4)])] }), [0])).toBe(2000);
   });
 });
 
@@ -86,6 +86,16 @@ describe("CountInClock", () => {
     expect(countIn.frame(now + 10, 0)).toBe(63_000);
     expect(countIn.frame(now + 20, 63_000)).toBe(63_000);
     expect(countIn.frame(now + 40, 63_020)).toBe(63_020);
+  });
+
+  it("ends where an online song starts, without a jump", () => {
+    // YouTube's sound counts as a little ahead of its position (see `OnlineTiming`).
+    const countIn = new CountInClock(song({ voices: [voice([note(0, 4)])] }), [0]);
+    expect(countIn.frame(0, 60)).toBe(-2940);
+    let position = 0;
+    for (let now = 10; now <= 3000; now += 10) position = countIn.frame(now, 60);
+    expect(position).toBe(60);
+    expect(countIn.frame(3010, 65)).toBe(65);
   });
 
   it("goes on where it was after a pause", () => {
