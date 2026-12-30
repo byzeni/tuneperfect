@@ -43,16 +43,37 @@ describe("YoutubeClock", () => {
     expect(Math.max(...moved)).toBeLessThan(0.013);
   });
 
-  it("waits for the sound to be heard, as with Bluetooth", () => {
+  it("waits for the first sound to be heard after a seek, as with Bluetooth", () => {
     const { clock, frames } = setup(0.28);
-    clock.change(YT_PAUSED, 7);
+    clock.change(YT_PAUSED, 0.3);
+    clock.seek(0);
     clock.play();
-    expect(frames(270).at(-1)).toBe(7);
+    expect(frames(270).at(-1)).toBe(0);
 
     const positions = frames(100);
-    expect(positions.at(-1)).toBeCloseTo(7.09);
-    clock.change(YT_PLAYING, 7.09);
+    expect(positions.at(-1)).toBeCloseTo(0.09);
+    clock.change(YT_PLAYING, 0.09);
     positions.push(...frames(500));
+    expect(Math.max(...steps(positions))).toBeLessThan(0.013);
+  });
+
+  it("goes on behind the sound that played out after a pause", () => {
+    const { clock, frames } = setup(0.28);
+    clock.play();
+    clock.change(YT_PLAYING, 6.8);
+    frames(37);
+    clock.pause();
+    clock.change(YT_PAUSED, 6.837);
+    frames(2000);
+
+    // As reported with a sound device that late: the video stands at 7.18 s until that's heard.
+    clock.play();
+    const positions = frames(290);
+    clock.sample(7.182);
+    positions.push(...frames(90));
+    clock.change(YT_PLAYING, 7.219);
+    positions.push(...frames(1000));
+    expect(Math.min(...steps(positions))).toBeGreaterThan(0.007);
     expect(Math.max(...steps(positions))).toBeLessThan(0.013);
   });
 

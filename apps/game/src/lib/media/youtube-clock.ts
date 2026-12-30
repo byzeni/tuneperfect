@@ -11,17 +11,21 @@ const RESUME_REPORT_MS = 400;
  * A YouTube video's position, from what its player reports. The clock runs while the app wants playback and the
  * video really advances: one that still loads stands still.
  *
- * A paused video goes on as soon as its sound is heard, but its player calls that loading and reports the old
- * position for another quarter of a second. So the clock doesn't wait for it then.
+ * A paused video goes on right away, but its player calls that loading and reports the old position for another
+ * quarter of a second. So the clock doesn't wait for it then. Where from depends on the sound, whose position
+ * counts once it's heard: after a pause, what was on its way to the speakers has played out, and the video goes on
+ * behind that. After a seek nothing was, so the video waits for its first sound.
  */
 export class YoutubeClock {
   private readonly clock: PlaybackClock;
   private wanted = false;
+  /** Seeked since it last played. */
+  private seeked = false;
   private reported: number | null = null;
   /** Going on from a pause, not confirmed yet: from when the video moves, and until when to believe that. */
   private resuming: { from: number; until: number } | undefined;
 
-  /** `resumeDelay`: how long a paused video takes to go on right now, in s. */
+  /** `resumeDelay`: how long the first sound after a seek takes to be heard right now, in s. */
   constructor(
     private readonly resumeDelay: () => number,
     private readonly now: () => number = () => performance.now(),
@@ -35,7 +39,7 @@ export class YoutubeClock {
 
   play() {
     if (!this.wanted && this.reported === YT_PAUSED) {
-      const from = this.now() + this.resumeDelay() * 1000;
+      const from = this.now() + (this.seeked ? this.resumeDelay() * 1000 : 0);
       this.resuming = { from, until: from + RESUME_REPORT_MS };
     }
     this.wanted = true;
@@ -50,6 +54,7 @@ export class YoutubeClock {
   }
 
   seek(time: number) {
+    this.seeked = true;
     this.clock.seek(time);
   }
 
@@ -62,7 +67,10 @@ export class YoutubeClock {
   /** The player's state changed, at `time`. */
   change(state: number | null, time: number | undefined) {
     this.reported = state;
-    if (state === YT_PLAYING) this.resuming = undefined;
+    if (state === YT_PLAYING) {
+      this.resuming = undefined;
+      this.seeked = false;
+    }
     // Before the clock starts: from where YouTube began advancing.
     if (time !== undefined) this.sample(time);
     this.sync();
