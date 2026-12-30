@@ -29,3 +29,42 @@ export function countInMs(song: Song, voices: readonly number[]): number {
   if (first === Infinity) return 0;
   return Math.max(0, Math.min(COUNT_IN_MS, COUNT_IN_MS - (first - start), start - previousEnd));
 }
+
+/** A slow frame or a hidden window: nothing plays yet, so there's nothing to catch up with. */
+const MAX_STEP_MS = 100;
+
+/**
+ * The round's clock from its first frame on: runs on its own while the song is counted in, then follows the
+ * media. Goes by the media's time, in ms.
+ */
+export class CountInClock {
+  readonly startMs: number;
+  #left: number;
+  #lastFrame: number | undefined;
+
+  constructor(song: Song, voices: readonly number[]) {
+    this.startMs = mediaStartMs(song);
+    this.#left = countInMs(song, voices);
+  }
+
+  /** Whether the media still waits. */
+  get running(): boolean {
+    return this.#left > 0;
+  }
+
+  /** The position at `now`, a frame's time, with the media at `mediaMs`. */
+  frame(now: number, mediaMs: number): number {
+    if (this.#left > 0) {
+      this.#left -= Math.min(now - (this.#lastFrame ?? now), MAX_STEP_MS);
+      this.#lastFrame = now;
+      if (this.#left > 0) return this.startMs - this.#left;
+    }
+    // Until it has got to its start, the media reports 0.
+    return Math.max(this.startMs, mediaMs);
+  }
+
+  /** The frames stop: the time until the next one doesn't count. */
+  pause() {
+    this.#lastFrame = undefined;
+  }
+}

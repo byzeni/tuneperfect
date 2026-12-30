@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Song } from "~/lib/ultrastar/song";
 import { freestyle, note, song, voice } from "~/test/songs";
 
-import { countInMs, mediaStartMs } from "./count-in";
+import { CountInClock, countInMs, mediaStartMs } from "./count-in";
 
 /** 60 bars per minute: a beat is 250 ms. */
 const local = (options: Parameters<typeof song>[0] & { start?: number }) =>
@@ -60,5 +60,63 @@ describe("countInMs", () => {
 
   it("leaves online songs alone", () => {
     expect(countInMs(song({ voices: [voice([note(0, 4)])] }), [0])).toBe(0);
+  });
+});
+
+describe("CountInClock", () => {
+  /** Starts at 63 s, right on its first note. */
+  const clock = () => new CountInClock(local({ gap: 63_000, start: 63_000, voices: [voice([note(0, 4)])] }), [0]);
+  /** Frames every 10 ms from `from` for `ms`, the media still at 0. Returns the last position and time. */
+  const run = (clock: CountInClock, from: number, ms: number) => {
+    let position = 0;
+    let now = from;
+    for (; now <= from + ms; now += 10) position = clock.frame(now, 0);
+    return { position, now: now - 10 };
+  };
+
+  it("runs up to the media's start in real time, then follows the media", () => {
+    const countIn = clock();
+    expect(countIn.frame(5000, 0)).toBe(60_000);
+    expect(run(countIn, 5010, 1490).position).toBe(61_500);
+    expect(countIn.running).toBe(true);
+    const { now } = run(countIn, 6510, 1490);
+    expect(countIn.running).toBe(false);
+
+    // The media takes a moment to get going: the clock waits at its start, and never goes back.
+    expect(countIn.frame(now + 10, 0)).toBe(63_000);
+    expect(countIn.frame(now + 20, 63_000)).toBe(63_000);
+    expect(countIn.frame(now + 40, 63_020)).toBe(63_020);
+  });
+
+  it("goes on where it was after a pause", () => {
+    const countIn = clock();
+    const { now, position } = run(countIn, 0, 1000);
+    expect(position).toBe(61_000);
+    countIn.pause();
+
+    expect(countIn.frame(now + 60_000, 0)).toBe(61_000);
+    expect(countIn.frame(now + 60_010, 0)).toBe(61_010);
+  });
+
+  it("doesn't jump ahead after frames that took long", () => {
+    const countIn = clock();
+    countIn.frame(0, 0);
+    expect(countIn.frame(10_000, 0)).toBe(60_100);
+    expect(countIn.running).toBe(true);
+  });
+
+  it("follows the media right away in a song with an intro", () => {
+    const countIn = new CountInClock(local({ gap: 20_000, voices: [voice([note(0, 4)])] }), [0]);
+    expect(countIn.running).toBe(false);
+    expect(countIn.frame(0, 0)).toBe(0);
+    expect(countIn.frame(16, 16)).toBe(16);
+  });
+
+  it("starts at a later start without a count-in, too", () => {
+    const countIn = new CountInClock(local({ gap: 20_000, start: 10_000, voices: [voice([note(0, 4)])] }), [0]);
+    expect(countIn.running).toBe(false);
+    // Not at 0 for the first frames: that would score every line before the start as missed.
+    expect(countIn.frame(0, 0)).toBe(10_000);
+    expect(countIn.frame(16, 10_016)).toBe(10_016);
   });
 });
