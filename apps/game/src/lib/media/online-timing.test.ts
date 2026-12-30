@@ -12,11 +12,20 @@ it("is as far ahead of the video as a local song is of its sound", () => {
 it("keeps one latency while playing, and only reads it again when playback starts", () => {
   let latency = 0;
   const timing = new OnlineTiming(() => latency);
+  // Not playing yet: nothing to keep steady, and the latency is still settling.
   expect(timing.toSong(0)).toBeCloseTo(0.042);
+  latency = 0.15;
+  expect(timing.toSong(0)).toBeCloseTo(0.192);
+
   latency = 0.02;
+  timing.refresh();
   expect(timing.toSong(0)).toBeCloseTo(0.062);
   latency = 0.2;
   expect(timing.toSong(0)).toBeCloseTo(0.062);
   timing.refresh();
   expect(timing.toSong(0)).toBeCloseTo(0.242);
+});
+
+it("says how long a paused video takes to be heard again", () => {
+  expect(new OnlineTiming(() => 0.28).resumeDelay()).toBeCloseTo(0.3);
 });

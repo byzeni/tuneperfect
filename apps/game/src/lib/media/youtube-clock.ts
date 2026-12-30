@@ -11,17 +11,21 @@ const RESUME_REPORT_MS = 400;
  * A YouTube video's position, from what its player reports. The clock runs while the app wants playback and the
  * video really advances: one that still loads stands still.
  *
- * A paused video goes on within a few milliseconds, but its player calls that loading and reports the old position
- * for another quarter of a second. So the clock doesn't wait for it then.
+ * A paused video goes on as soon as its sound is heard, but its player calls that loading and reports the old
+ * position for another quarter of a second. So the clock doesn't wait for it then.
  */
 export class YoutubeClock {
   private readonly clock: PlaybackClock;
   private wanted = false;
   private reported: number | null = null;
-  /** Going on from a pause, not confirmed yet: until when to believe that. */
-  private resumingUntil: number | undefined;
+  /** Going on from a pause, not confirmed yet: from when the video moves, and until when to believe that. */
+  private resuming: { from: number; until: number } | undefined;
 
-  constructor(private readonly now: () => number = () => performance.now()) {
+  /** `resumeDelay`: how long a paused video takes to go on right now, in s. */
+  constructor(
+    private readonly resumeDelay: () => number,
+    private readonly now: () => number = () => performance.now(),
+  ) {
     this.clock = new PlaybackClock(now);
   }
 
@@ -30,7 +34,10 @@ export class YoutubeClock {
   }
 
   play() {
-    if (!this.wanted && this.reported === YT_PAUSED) this.resumingUntil = this.now() + RESUME_REPORT_MS;
+    if (!this.wanted && this.reported === YT_PAUSED) {
+      const from = this.now() + this.resumeDelay() * 1000;
+      this.resuming = { from, until: from + RESUME_REPORT_MS };
+    }
     this.wanted = true;
     this.sync();
   }
@@ -38,7 +45,7 @@ export class YoutubeClock {
   /** Freezes where the clock is: the last reported position can be a quarter of a second old. */
   pause() {
     this.wanted = false;
-    this.resumingUntil = undefined;
+    this.resuming = undefined;
     this.sync();
   }
 
@@ -48,13 +55,14 @@ export class YoutubeClock {
 
   /** A position the player reported. */
   sample(time: number) {
-    if (!this.resuming()) this.clock.sample(time);
+    this.expire();
+    if (!this.resuming) this.clock.sample(time);
   }
 
   /** The player's state changed, at `time`. */
   change(state: number | null, time: number | undefined) {
     this.reported = state;
-    if (state === YT_PLAYING) this.resumingUntil = undefined;
+    if (state === YT_PLAYING) this.resuming = undefined;
     // Before the clock starts: from where YouTube began advancing.
     if (time !== undefined) this.sample(time);
     this.sync();
@@ -66,12 +74,13 @@ export class YoutubeClock {
     return this.clock.position();
   }
 
-  private resuming(): boolean {
-    if (this.resumingUntil !== undefined && this.now() > this.resumingUntil) this.resumingUntil = undefined;
-    return this.resumingUntil !== undefined;
+  private expire() {
+    if (this.resuming && this.now() > this.resuming.until) this.resuming = undefined;
   }
 
   private sync() {
-    this.clock.setRunning(this.wanted && (this.reported === YT_PLAYING || this.resuming()));
+    this.expire();
+    const moving = this.reported === YT_PLAYING || (!!this.resuming && this.now() >= this.resuming.from);
+    this.clock.setRunning(this.wanted && moving);
   }
 }

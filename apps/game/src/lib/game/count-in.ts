@@ -46,9 +46,17 @@ export class CountInClock {
     this.#left = countInMs(song, voices);
   }
 
-  /** Whether the media still waits. */
+  /** Whether the song is still counted in. */
   get running(): boolean {
     return this.#left > 0;
+  }
+
+  /**
+   * Whether the media has to be asked to play now, when it only moves `delayMs` later (YouTube). It then does right
+   * when the count-in is over.
+   */
+  mediaDue(delayMs: number): boolean {
+    return this.#left <= delayMs;
   }
 
   /** The position at `now`, a frame's time, with the media at `mediaMs`. */

@@ -15,6 +15,8 @@ export interface SongPlayerRef {
   getCurrentTime: () => number;
   getDuration: () => number;
   setCurrentTime: (time: number) => void;
+  /** How long after being asked to play it really moves, in ms, if that's worth allowing for. */
+  getStartDelay?: () => number;
 }
 
 interface SongPlayerProps {

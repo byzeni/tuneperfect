@@ -98,6 +98,20 @@ describe("CountInClock", () => {
     expect(countIn.frame(3010, 65)).toBe(65);
   });
 
+  it("asks for media that starts late ahead of time", () => {
+    const countIn = clock();
+    countIn.frame(0, 0);
+    expect(countIn.mediaDue(0)).toBe(false);
+    run(countIn, 10, 2690);
+    expect(countIn.mediaDue(280)).toBe(false);
+    run(countIn, 2710, 10);
+    expect(countIn.mediaDue(280)).toBe(true);
+    expect(countIn.mediaDue(0)).toBe(false);
+    expect(countIn.running).toBe(true);
+    run(countIn, 2730, 270);
+    expect(countIn.mediaDue(0)).toBe(true);
+  });
+
   it("goes on where it was after a pause", () => {
     const countIn = clock();
     const { now, position } = run(countIn, 0, 1000);

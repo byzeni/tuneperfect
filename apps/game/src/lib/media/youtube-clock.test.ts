@@ -4,9 +4,12 @@ import { YoutubeClock, YT_PAUSED, YT_PLAYING } from "./youtube-clock";
 
 const BUFFERING = 3;
 
-function setup() {
+function setup(resumeDelay = 0) {
   let now = 0;
-  const clock = new YoutubeClock(() => now);
+  const clock = new YoutubeClock(
+    () => resumeDelay,
+    () => now,
+  );
   /** Moves on in frames of 10 ms and returns the position after each. */
   const frames = (ms: number) =>
     Array.from({ length: ms / 10 }, () => {
@@ -38,6 +41,19 @@ describe("YoutubeClock", () => {
     const moved = steps(positions);
     expect(Math.min(...moved)).toBeGreaterThan(0.007);
     expect(Math.max(...moved)).toBeLessThan(0.013);
+  });
+
+  it("waits for the sound to be heard, as with Bluetooth", () => {
+    const { clock, frames } = setup(0.28);
+    clock.change(YT_PAUSED, 7);
+    clock.play();
+    expect(frames(270).at(-1)).toBe(7);
+
+    const positions = frames(100);
+    expect(positions.at(-1)).toBeCloseTo(7.09);
+    clock.change(YT_PLAYING, 7.09);
+    positions.push(...frames(500));
+    expect(Math.max(...steps(positions))).toBeLessThan(0.013);
   });
 
   it("stops again when the video doesn't go on after all", () => {

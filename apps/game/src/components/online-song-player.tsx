@@ -110,7 +110,7 @@ class RemoteYTPlayer implements PreloadablePlayer {
     for (const waiter of this.waiting) waiter.settle("failed");
   }
 
-  private clock = new YoutubeClock();
+  private readonly clock: YoutubeClock;
 
   changeState(state: number | null, time: number | undefined) {
     this.clock.change(state, time);
@@ -132,7 +132,13 @@ class RemoteYTPlayer implements PreloadablePlayer {
     }
   }
 
-  private constructor(frame: HTMLIFrameElement, origin: string, onMessage: (event: MessageEvent) => void) {
+  private constructor(
+    frame: HTMLIFrameElement,
+    origin: string,
+    onMessage: (event: MessageEvent) => void,
+    resumeDelay: () => number,
+  ) {
+    this.clock = new YoutubeClock(resumeDelay);
     this.frame = frame;
     this.origin = origin;
     this.onMessage = onMessage;
@@ -142,10 +148,10 @@ class RemoteYTPlayer implements PreloadablePlayer {
     container: HTMLElement,
     playerUrl: string,
     videoId: string,
-    opts?: { muted?: boolean; signedIn?: boolean; signal?: AbortSignal },
+    opts: { muted?: boolean; signedIn?: boolean; signal?: AbortSignal; resumeDelay: () => number },
   ): Promise<RemoteYTPlayer> {
     return new Promise((resolve, reject) => {
-      const signal = opts?.signal;
+      const signal = opts.signal;
       if (signal?.aborted) {
         reject(signal.reason);
         return;
@@ -182,7 +188,7 @@ class RemoteYTPlayer implements PreloadablePlayer {
         switch (data.type) {
           case "boot": {
             frame.contentWindow?.postMessage(
-              { source: "tp-host", type: "init", videoId, muted: !!opts?.muted, signedIn: !!opts?.signedIn },
+              { source: "tp-host", type: "init", videoId, muted: !!opts.muted, signedIn: !!opts.signedIn },
               origin,
             );
             break;
@@ -191,7 +197,7 @@ class RemoteYTPlayer implements PreloadablePlayer {
             clearTimeout(timeout);
             // From now on the caller owns the player (and destroys it).
             signal?.removeEventListener("abort", onAbort);
-            player = new RemoteYTPlayer(frame, origin, onMessage);
+            player = new RemoteYTPlayer(frame, origin, onMessage, opts.resumeDelay);
             player.duration = (data.duration as number) ?? 0;
             resolve(player);
             break;
@@ -298,6 +304,7 @@ export default function OnlineSongPlayer(props: OnlineSongPlayerProps) {
   /** Where to start, and the position for as long as no player is ready. */
   let position = 0;
   const timing = new OnlineTiming(() => getAudioContext().outputLatency);
+  const resumeDelay = () => timing.resumeDelay();
 
   const [ready, setReady] = createSignal(false);
 
@@ -348,12 +355,16 @@ export default function OnlineSongPlayer(props: OnlineSongPlayerProps) {
 
       // Both settle before going on, so a player that came after the other one failed is still destroyed.
       const [audio, video] = await Promise.allSettled([
-        RemoteYTPlayer.create(audioContainer, playerUrl, audioId, { muted: false, signedIn, signal }).then((player) => {
-          audioPlayer = own(player);
-        }),
-        RemoteYTPlayer.create(containerRef, playerUrl, videoId, { muted: true, signedIn, signal }).then((player) => {
-          videoPlayer = own(player);
-        }),
+        RemoteYTPlayer.create(audioContainer, playerUrl, audioId, { muted: false, signedIn, signal, resumeDelay }).then(
+          (player) => {
+            audioPlayer = own(player);
+          },
+        ),
+        RemoteYTPlayer.create(containerRef, playerUrl, videoId, { muted: true, signedIn, signal, resumeDelay }).then(
+          (player) => {
+            videoPlayer = own(player);
+          },
+        ),
       ]);
       if (audio.status === "rejected") throw audio.reason;
       // The muted video failing shouldn't keep the audio from playing (like a late failure, below).
@@ -365,7 +376,7 @@ export default function OnlineSongPlayer(props: OnlineSongPlayerProps) {
       // Single player: audio-only or same ID for both
       const id = audioId || videoId;
       if (!id) throw new Error("No YouTube video to play");
-      audioPlayer = own(await RemoteYTPlayer.create(containerRef, playerUrl, id, { signedIn, signal }));
+      audioPlayer = own(await RemoteYTPlayer.create(containerRef, playerUrl, id, { signedIn, signal, resumeDelay }));
     }
 
     signal.throwIfAborted();
@@ -494,6 +505,7 @@ export default function OnlineSongPlayer(props: OnlineSongPlayerProps) {
     () => props.ref,
     () => ({
       getCurrentTime: () => timing.toSong(audioPlayer && ready() ? audioPlayer.currentTime() : position),
+      getStartDelay: () => timing.resumeDelay() * 1000,
       getDuration: () => {
         if (audioPlayer && ready()) {
           return audioPlayer.duration || duration;
