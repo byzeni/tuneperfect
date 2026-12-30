@@ -69,7 +69,8 @@ export class YoutubeClock {
     this.reported = state;
     if (state === YT_PLAYING) {
       this.resuming = undefined;
-      this.seeked = false;
+      // Not while preloading: that report can come after going back to the start.
+      if (this.wanted) this.seeked = false;
     }
     // Before the clock starts: from where YouTube began advancing.
     if (time !== undefined) this.sample(time);
