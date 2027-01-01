@@ -5,6 +5,7 @@ import { createMemo, Match, onSettled, Switch } from "solid-js";
 import KeyHints from "~/components/key-hints";
 import Layout from "~/components/layout";
 import Menu, { select, type MenuItem } from "~/components/menu";
+import { choose } from "~/components/playlists/dialog";
 import TitleBar from "~/components/title-bar";
 import { t } from "~/lib/i18n";
 import { client } from "~/lib/orpc";
@@ -41,6 +42,21 @@ export default function RouteScreen() {
     }),
   );
 
+  // Asks first: right below remote control, a player would easily kick themselves with their phone.
+  const kick = async () => {
+    const player = user();
+    if (!player) return;
+    const answer = await choose({
+      title: t("lobby.kickTitle", { name: player.username ?? "?" }),
+      description: t("lobby.kickDetails"),
+      items: [
+        { id: "no", label: t("common.no") },
+        { id: "yes", label: t("common.yes") },
+      ],
+    });
+    if (answer === "yes") void kickUserMutation.mutate({ userId: player.id });
+  };
+
   // A memo: the labels follow the language.
   const menuItems = createMemo((): MenuItem[] => [
     // Lets them drive the whole game from their phone, menus included.
@@ -54,15 +70,7 @@ export default function RouteScreen() {
     {
       type: "button",
       label: t("lobby.kick"),
-      action: () => {
-        const u = user();
-
-        if (!u) {
-          return;
-        }
-
-        void kickUserMutation.mutate({ userId: u.id });
-      },
+      action: () => void kick(),
     },
   ]);
 

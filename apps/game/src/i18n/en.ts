@@ -80,6 +80,8 @@ const en = {
     local: "On this device",
     addLocalPlayer: "Add Local Player",
     kick: "Kick",
+    kickTitle: "Kick {{name}}?",
+    kickDetails: "They can join again with the code.",
     removeFromLobby: "Remove from Lobby",
     unknownPlayer: "Unknown Player",
     club: "Club",
