@@ -1,13 +1,16 @@
 import { createEventListener } from "@solid-primitives/event-listener";
 import { useQueryClient } from "@tanstack/solid-query";
-import { Outlet, useNavigate } from "@tanstack/solid-router";
-import { createEffect, createMemo, onCleanup } from "solid-js";
+import { Outlet, useNavigate, useRouter } from "@tanstack/solid-router";
+import { createEffect, createMemo, onCleanup, untrack } from "solid-js";
 
 import { sessionQueryOptions, useSessionQuery } from "~/lib/auth";
-import { startConnection, stopConnection } from "~/stores/connection";
+import { t } from "~/lib/i18n";
+import { notify } from "~/lib/toast";
+import { connectionStore, startConnection, stopConnection } from "~/stores/connection";
 
 export default function AuthLayout() {
   const navigate = useNavigate();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const session = useSessionQuery();
 
@@ -25,10 +28,28 @@ export default function AuthLayout() {
     },
     { equals: (a, b) => a?.userId === b?.userId && a?.lobbyId === b?.lobbyId },
   );
+  const onRemoved = () => {
+    notify({ message: t("lobby.removed"), intent: "warning" });
+    // The lobby pages' guard sends us to the join page, other pages stay open.
+    void router.invalidate();
+  };
   createEffect(lobbyMember, (member, previous) => {
+    // Leaving stops the connection first. If it's still wanted, the game removed this player or closed the lobby.
+    const removed = previous && untrack(() => session.data?.lobbyId === null && connectionStore.status() !== "idle");
     // A different lobby is a different game: start over (the first run continues `beforeLoad`'s start).
     if (previous || !member) stopConnection();
     if (member) startConnection(member.userId);
+    // After this update: navigating changes the router's state, which the same pages are just being updated from.
+    if (removed) queueMicrotask(onRemoved);
+  });
+
+  // Nobody tells a phone that it was removed, its connection just ends. So ask with every failed attempt.
+  const trouble = createMemo(() => {
+    const status = connectionStore.status();
+    return status === "reconnecting" || status === "failed" ? connectionStore.reconnectAttempts() + 1 : 0;
+  });
+  createEffect(trouble, (trouble) => {
+    if (trouble) void queryClient.invalidateQueries(sessionQueryOptions());
   });
 
   onCleanup(() => {

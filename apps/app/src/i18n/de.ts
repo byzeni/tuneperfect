@@ -381,6 +381,7 @@ const de: Dict = {
     leave: "Lobby verlassen",
     leaveTitle: "Lobby verlassen?",
     leaveDescription: "Du kannst jederzeit mit dem Code im Spiel wieder beitreten.",
+    removed: "Du bist nicht mehr in der Lobby. Du kannst mit dem Code im Spiel wieder beitreten.",
     inviteToClub: "In Club einladen",
     selectClub: "Club auswählen",
     selectClubDescription: "Wähle den Club aus, zu dem du {{ username }} einladen möchtest:",

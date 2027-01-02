@@ -42,11 +42,14 @@ export default function LobbyScreen() {
   const leaveLobby = useMutation(() =>
     client.lobby.leaveLobby.mutationOptions({
       onError: () => notify({ message: t("error.unknown"), intent: "error" }),
-      onSuccess: () =>
-        Promise.all([
+      onSuccess: () => {
+        // Before the session says so, or it looks like the game removed us.
+        connectionStore.stopConnection();
+        return Promise.all([
           queryClient.invalidateQueries(sessionQueryOptions()),
           queryClient.invalidateQueries(client.lobby.currentLobby.queryOptions()),
-        ]),
+        ]);
+      },
     }),
   );
 

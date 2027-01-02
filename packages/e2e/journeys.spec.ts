@@ -86,6 +86,9 @@ test("sign in, restore the session, join the TV, queue a song and leave", async 
   await page.getByRole("button", { name: "Leave lobby" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Leave lobby" }).click();
   await expect(lobbyCode).toBeVisible();
+  // Only someone the game removed is told so.
+  await page.waitForTimeout(500);
+  await expect(page.getByText("You're no longer in the lobby", { exact: false })).toBeHidden();
 
   // A background session check may be refreshing cookies when the user signs out.
   await page.goto("/edit-profile");
@@ -119,6 +122,48 @@ test("sign in, restore the session, join the TV, queue a song and leave", async 
   await page.reload();
   await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
   expect(pageErrors).toEqual([]);
+  expect(diagnostics).toEqual([]);
+});
+
+test("a phone removed by the game goes back to the join page and says why", async ({ page, game }) => {
+  const diagnostics = solidDiagnostics(page);
+  const email = "kicked@example.invalid";
+  addUser("Kicked", email);
+  const code = game.getByText(/^[A-HJ-NP-Z2-9]{8}$/);
+  await expect(code).toBeVisible();
+  await signIn(page, email);
+  const lobbyCode = page.getByLabel("Lobby code");
+  const removed = page.getByText("You're no longer in the lobby", { exact: false });
+  const join = async () => {
+    await lobbyCode.fill((await code.innerText()).trim());
+    await expect(page.getByRole("link", { name: /Browse songs/ })).toBeVisible({ timeout: 25_000 });
+  };
+  await join();
+  await game.getByRole("button", { name: "Lobby", exact: true }).click();
+  await game.getByRole("button", { name: /Kicked/ }).click();
+  await expect(game.getByText("Remote Control", { exact: true })).toBeVisible();
+  await game.keyboard.press("ArrowRight");
+  await expect(game.getByText("Yes", { exact: true })).toBeVisible();
+
+  // With remote control the phone is right above "Kick": one wrong press must not remove its own player.
+  await page.getByRole("link", { name: /^Controller/ }).click();
+  const press = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  const question = game.getByText("Kick Kicked?", { exact: true });
+  await press("Down");
+  await press("OK");
+  await expect(question).toBeVisible();
+  await press("OK");
+  await expect(question).toBeHidden();
+  await expect(game.getByRole("button", { name: "Kick", exact: true })).toBeVisible();
+  await expect(removed).toBeHidden();
+
+  await press("OK");
+  await expect(question).toBeVisible();
+  await press("Down");
+  await press("OK");
+  await expect(lobbyCode).toBeVisible();
+  await expect(removed).toBeVisible();
+  await join();
   expect(diagnostics).toEqual([]);
 });
 

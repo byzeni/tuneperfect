@@ -83,6 +83,8 @@ const de = {
     local: "Auf diesem Gerät",
     addLocalPlayer: "Lokalen Spieler hinzufügen",
     kick: "Kicken",
+    kickTitle: "{{name}} kicken?",
+    kickDetails: "Mit dem Code ist ein neuer Beitritt möglich.",
     removeFromLobby: "Aus Lobby entfernen",
     unknownPlayer: "Unbekannter Spieler",
     club: "Club",

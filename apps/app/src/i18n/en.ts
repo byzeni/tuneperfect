@@ -378,6 +378,7 @@ const en = {
     leave: "Leave lobby",
     leaveTitle: "Leave the lobby?",
     leaveDescription: "You can join again any time with the code shown in the game.",
+    removed: "You're no longer in the lobby. You can join again with the code shown in the game.",
     inviteToClub: "Invite to club",
     selectClub: "Select club",
     selectClubDescription: "Choose which club to invite {{ username }} to:",
